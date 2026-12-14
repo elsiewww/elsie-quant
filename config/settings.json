@@ -1,7 +1,7 @@
 {
   "data_file": "data/prices.csv",
   "train": [
-    "2020-01-01",
+    "2010-01-01",
     "2022-12-31"
   ],
   "validate": [

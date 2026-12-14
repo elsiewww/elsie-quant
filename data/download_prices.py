@@ -19,7 +19,7 @@ STOCKS = pd.read_csv(os.path.join(HERE, "..", "config", "universe.csv"))["ticker
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--start", default="2018-01-01")
+    ap.add_argument("--start", default="2008-01-01")
     a = ap.parse_args()
     tickers = ETFS + STOCKS
     frames, failed = [], []
