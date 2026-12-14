@@ -106,17 +106,20 @@ def snapshot():
         if i is not None:
             local = i.index  # exchange-local timestamps
             days = sorted(set(local.date))
-            last, last_t = float(i.iloc[-1]), local[-1]
             today = days[-1]
+            last, last_t = float(i.iloc[-1]), local[-1]
             if t in us:
-                # prev = last official close before the latest print's date
-                if d is not None:
-                    before = d[d.index.date < today]
-                    prev = float(before.iloc[-1]) if len(before) else None
                 ny = last_t.tz_convert("America/New_York") if last_t.tzinfo else last_t
                 mins = ny.hour * 60 + ny.minute
                 session = "pre" if mins < 570 else ("post" if mins >= 960 else "regular")
-            elif len(days) > 1:
+            elif d is not None and d.index[-1].date() >= today:
+                # the daily bar for the same session exists: its close is the official one
+                # (15-minute bars can miss the closing auction)
+                last = float(d.iloc[-1])
+            if d is not None:
+                before = d[d.index.date < today]
+                prev = float(before.iloc[-1]) if len(before) else None
+            if prev is None and len(days) > 1:
                 prev = float(i[local.date == days[-2]].iloc[-1])
         if last is None and d is not None:
             last, last_t = float(d.iloc[-1]), d.index[-1]
