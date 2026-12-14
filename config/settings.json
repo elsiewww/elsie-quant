@@ -35,7 +35,7 @@
     "stock_trend_filter": null,
     "core_sleeve": {
       "ticker": "SPY",
-      "weight": 0.0
+      "weight": 0.7
     }
   },
   "trader": {
