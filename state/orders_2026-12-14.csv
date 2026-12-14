@@ -1,2 +1,2 @@
-created,ticker,side,qty,limit,status,reasons
-2026-12-14,BIL,BUY,1092,92.44,BLOCKED,daily turnover cap 50% exceeded
+created,ticker,side,qty,limit,status
+2026-12-14,BIL,BUY,1087,92.44,QUEUED

@@ -1,1 +1,10 @@
-[]
+[
+  {
+    "created": "2026-12-14",
+    "ticker": "BIL",
+    "side": "BUY",
+    "qty": 1087,
+    "limit": 92.44,
+    "status": "QUEUED"
+  }
+]
