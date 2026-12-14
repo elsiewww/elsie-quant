@@ -1,0 +1,31 @@
+name: research-backtest
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - run: python data/download_prices.py
+      - name: Miner (train 2020-2022, report validate 2023-2026)
+        run: python -m quantlab.miner --combos | tee reports/miner_output.txt
+      - name: Screener walk-forward backtest on validation window
+        run: python -m quantlab.screener --backtest | tee reports/screener_backtest.txt
+      - name: Classic rule backtests (MA cross, RSI divergence)
+        run: python -m quantlab.rules_backtest | tee reports/rules_backtest.txt
+      - name: Commit results
+        run: |
+          cp data/download_log.txt reports/ || true
+          git config user.name "quant-bot"
+          git config user.email "quant-bot@users.noreply.github.com"
+          git add state reports
+          git diff --cached --quiet || git commit -m "research run $(date -u +%F)"
+          git push

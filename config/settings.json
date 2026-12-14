@@ -1,0 +1,47 @@
+{
+  "data_file": "data/prices.csv",
+  "train": ["2020-01-01", "2022-12-31"],
+  "validate": ["2023-01-01", "2026-12-31"],
+  "horizon_days": 5,
+  "miner_gates": {
+    "min_abs_ic": 0.015,
+    "min_ic_t": 1.5,
+    "min_hit_ratio": 0.52,
+    "max_turnover": 0.60,
+    "max_corr_to_library": 0.80
+  },
+  "validation_gate": {
+    "min_ic_same_sign": 0.005
+  },
+  "screener": {
+    "max_factors": 4,
+    "dedup_value_corr": 0.70,
+    "dedup_text_sim": 0.55,
+    "dedup_text_and_corr": 0.45,
+    "top_n_stocks": 15,
+    "exposure_by_regime": {
+      "bull_calm": 1.00,
+      "bull_volatile": 0.80,
+      "bear_calm": 0.60,
+      "bear_volatile": 0.30
+    },
+    "defensive_asset": null
+  },
+  "trader": {
+    "mode": "paper",
+    "starting_cash": 100000,
+    "long_only": true,
+    "max_weight_per_name": 0.10,
+    "max_weight_per_sector": 0.35,
+    "max_gross_exposure": 1.00,
+    "max_order_pct_adv": 0.01,
+    "max_price_deviation": 0.05,
+    "max_daily_turnover": 0.50,
+    "max_orders_per_day": 40,
+    "min_order_notional": 200,
+    "kill_switch_drawdown": 0.15,
+    "blacklist": [],
+    "commission_bps": 1.0,
+    "slippage_bps": 5.0
+  }
+}
