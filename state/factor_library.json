@@ -1,7 +1,7 @@
 {
-  "generated": "2026-12-14T22:37:49",
+  "generated": "2026-12-14T22:40:43",
   "train": [
-    "2020-01-01",
+    "2010-01-01",
     "2022-12-31"
   ],
   "validate": [
@@ -15,5 +15,73 @@
     "max_turnover": 0.6,
     "max_corr_to_library": 0.8
   },
-  "factors": []
+  "factors": [
+    {
+      "name": "amihud_21",
+      "family": "liquidity",
+      "direction": 1,
+      "hypothesis": "illiquid stocks earn a premium",
+      "source": "Amihud (2002) JFM",
+      "tags": [
+        "liquidity",
+        "volume"
+      ],
+      "status": "probation",
+      "train": {
+        "n": 156,
+        "ic_mean": 0.01846717550720518,
+        "ic_t": 1.993683157341953,
+        "icir_ann": 0.5529482192942577,
+        "hit_ratio": 0.5897435897435898,
+        "turnover": 0.21026793020590634,
+        "ls_ann_ret": 0.05352006309895101,
+        "ls_sharpe": 0.587367200874042
+      },
+      "validate": {
+        "n": 47,
+        "ic_mean": -0.00518170177099669,
+        "ic_t": -0.2786677400753473,
+        "icir_ann": -0.14080834358623145,
+        "hit_ratio": 0.46808510638297873,
+        "turnover": 0.20671113718071843,
+        "ls_ann_ret": 0.007531775336384659,
+        "ls_sharpe": 0.06533820697130291
+      },
+      "added": "2026-12-14T22:39:54"
+    },
+    {
+      "name": "ma_gap_50_ema10",
+      "family": "trend",
+      "direction": -1,
+      "hypothesis": "price above 50d average signals trend continuation, smoothed 10d",
+      "source": "Brock, Lakonishok & LeBaron (1992) JF",
+      "tags": [
+        "moving average",
+        "trend",
+        "smoothed"
+      ],
+      "status": "validated",
+      "train": {
+        "n": 156,
+        "ic_mean": 0.02595922975052196,
+        "ic_t": 1.7754642229418036,
+        "icir_ann": 0.49242517642834616,
+        "hit_ratio": 0.5705128205128205,
+        "turnover": 0.5651562337458481,
+        "ls_ann_ret": 0.07533609804236485,
+        "ls_sharpe": 0.56069263001619
+      },
+      "validate": {
+        "n": 47,
+        "ic_mean": 0.02332180778644933,
+        "ic_t": 0.8191902057003283,
+        "icir_ann": 0.413929563269645,
+        "hit_ratio": 0.425531914893617,
+        "turnover": 0.5623497117475658,
+        "ls_ann_ret": 0.10135672033406506,
+        "ls_sharpe": 0.5285294741075974
+      },
+      "added": "2026-12-14T22:40:43"
+    }
+  ]
 }
