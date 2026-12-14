@@ -17,8 +17,8 @@ from datetime import datetime
 import numpy as np
 import pandas as pd
 
-from .data import ROOT, load_panel, load_settings
-from .factors import Candidate, zoo
+from .data import ROOT, load_panel, load_settings, membership
+from .factors import Candidate, smooth_candidate, zoo
 from .metrics import evaluate, forward_returns, rebalance_dates
 
 LIB_PATH = os.path.join(ROOT, "state", "factor_library.json")
@@ -64,6 +64,7 @@ def run(combos: bool = False, verbose: bool = True) -> dict:
     g, h = s["miner_gates"], s["horizon_days"]
     panel = load_panel()
     stocks = panel.stocks
+    member = membership(panel)
     fwd = forward_returns(panel.close[stocks], h)
     idx = panel.close.index
     tr = rebalance_dates(idx[(idx >= s["train"][0]) & (idx <= s["train"][1])], h)
@@ -73,7 +74,7 @@ def run(combos: bool = False, verbose: bool = True) -> dict:
     library, log, values = [], [], {}
 
     def consider(c: Candidate):
-        f = c.fn(panel)[stocks].replace([np.inf, -np.inf], np.nan)
+        f = c.fn(panel)[stocks].replace([np.inf, -np.inf], np.nan).where(member)
         m = evaluate(f, fwd, tr, h)
         if m.get("n", 0) < 10:
             log.append({"name": c.name, "verdict": "reject", "reasons": "too few observations"}); return
@@ -110,11 +111,18 @@ def run(combos: bool = False, verbose: bool = True) -> dict:
     # Evaluate strongest-first so the novelty gate keeps the better of two twins.
     pre = []
     for c in cands:
-        f = c.fn(panel)[stocks].replace([np.inf, -np.inf], np.nan)
+        f = c.fn(panel)[stocks].replace([np.inf, -np.inf], np.nan).where(member)
         m = evaluate(f, fwd, tr, h)
         pre.append((abs(m.get("ic_t", 0)), c))
     for _, c in sorted(pre, key=lambda x: -x[0]):
         consider(c)
+    # Turnover repair: a candidate that failed ONLY the turnover gate gets one
+    # EMA-smoothed retry (one variant per idea, to limit multiple testing).
+    turnover_only = [r["name"] for r in log if r.get("verdict") == "reject"
+                     and r.get("reasons", "").startswith("turnover") and ";" not in r.get("reasons", "")]
+    by_name = {c.name: c for c in cands}
+    for n in turnover_only:
+        consider(smooth_candidate(by_name[n], 10))
     if combos:
         passed = [c for c in cands if getattr(c, "passed", False)]
         for c in combo_candidates(passed):

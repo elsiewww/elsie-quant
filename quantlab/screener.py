@@ -21,8 +21,8 @@ from collections import Counter
 import numpy as np
 import pandas as pd
 
-from .data import ROOT, SECTOR, load_panel, load_settings
-from .factors import zoo
+from .data import ROOT, SECTOR, load_panel, load_settings, membership
+from .factors import resolve
 from .metrics import forward_returns, perf_summary, rank_ic_series, rebalance_dates
 
 LIB_PATH = os.path.join(ROOT, "state", "factor_library.json")
@@ -64,17 +64,17 @@ def text_similarity(texts: dict[str, str]) -> pd.DataFrame:
 
 # ------------------------------------------------------------------ factor values
 def library_factors(panel, lib: dict) -> dict[str, pd.DataFrame]:
-    by_name = {c.name: c for c in zoo()}
+    dirs = {x["name"]: x["direction"] for x in lib["factors"]}
+    member = membership(panel)
     out = {}
     for f in lib["factors"]:
         if "+" in f["name"]:
             a, b = f["name"].split("+")
-            dirs = {x["name"]: x["direction"] for x in lib["factors"]}
-            da, db = dirs.get(a, 1), dirs.get(b, 1)
-            v = by_name[a].fn(panel).rank(axis=1, pct=True) * da + by_name[b].fn(panel).rank(axis=1, pct=True) * db
+            v = (resolve(a).fn(panel).rank(axis=1, pct=True) * dirs.get(a, 1)
+                 + resolve(b).fn(panel).rank(axis=1, pct=True) * dirs.get(b, 1))
         else:
-            v = by_name[f["name"]].fn(panel)
-        out[f["name"]] = (v[panel.stocks] * f["direction"]).replace([np.inf, -np.inf], np.nan)
+            v = resolve(f["name"]).fn(panel)
+        out[f["name"]] = (v[panel.stocks] * f["direction"]).replace([np.inf, -np.inf], np.nan).where(member)
     return out
 
 
@@ -110,7 +110,8 @@ class Screener:
         hist = self.ic.loc[:known_until]
         rh = self.regime.reindex(hist.index)
         same = hist[rh == reg]
-        use = same if len(same) >= 26 else hist   # fall back to all history if regime is rare
+        min_obs = 12 if self.h >= 21 else 26
+        use = same if len(same) >= min_obs else hist   # fall back to all history if regime is rare
         score = (use.mean() / use.std() * np.sqrt(len(use))).dropna().sort_values(ascending=False)
         chosen, dropped = [], []
         for name in score.index:
@@ -252,10 +253,10 @@ def main():
             print(f"variant {label:16s}", perf_summary(rv))
         r, log = backtest(panel, *s["validate"])
         spy = panel.close["SPY"].pct_change().reindex(r.index)
-        ew = panel.close[panel.stocks].pct_change(fill_method=None).mean(axis=1).reindex(r.index)
+        ew = panel.close[panel.stocks].pct_change(fill_method=None).where(membership(panel).shift(1, fill_value=False)).mean(axis=1).reindex(r.index)
         print("strategy", perf_summary(r))
         print("SPY     ", perf_summary(spy))
-        print("EW S&P100", perf_summary(ew))
+        print("EW S&P500 members", perf_summary(ew))
         os.makedirs(os.path.join(ROOT, "reports"), exist_ok=True)
         pd.DataFrame({"strategy": r, "SPY": spy, "EW": ew}).to_csv(os.path.join(ROOT, "reports", "screener_backtest_daily.csv"))
         log.to_csv(os.path.join(ROOT, "reports", "screener_backtest_rebalances.csv"), index=False)

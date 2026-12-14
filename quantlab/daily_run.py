@@ -50,9 +50,12 @@ def main():
         json.dump(t, fh, indent=2, ensure_ascii=False)
     stamp(f"screener: regime={t['regime']} factors={[f['name'] for f in t['factors']]} exposure={t['exposure']}")
 
-    # weekly rebalance on the first trading day of the week; other days only hold
+    # rebalance on the first trading day of the month (horizon >= 21d) or week; other days only hold
     prev = panel.close.index[-2]
-    rebalance = asof.isocalendar().week != prev.isocalendar().week
+    if load_settings()["horizon_days"] >= 21:
+        rebalance = asof.month != prev.month
+    else:
+        rebalance = asof.isocalendar().week != prev.isocalendar().week
     summ = trader.run(os.path.join(ROOT, "state", f"targets_{t['asof']}.json"), verbose=False, rebalance=rebalance)
     stamp(f"trader: rebalance={rebalance} filled={summ['filled']} queued={summ['queued']} blocked={summ['blocked']} "
           f"equity={summ['equity']:.0f} dd={summ['drawdown']:.1%}")

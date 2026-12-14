@@ -12,7 +12,7 @@ from typing import Callable
 import numpy as np
 import pandas as pd
 
-from .data import Panel
+from .data import SECTOR, Panel
 
 
 @dataclass
@@ -166,7 +166,7 @@ def parkinson_lowvol(n):
 JT = "Jegadeesh & Titman (1993) JF; Carhart (1997)"
 
 
-def zoo() -> list[Candidate]:
+def _base_zoo() -> list[Candidate]:
     C = Candidate
     out = [
         C("mom_12_1", "momentum", "past 12m winners skipping last month keep winning", JT, mom(252, 21), ["trend", "price"]),
@@ -198,3 +198,43 @@ def zoo() -> list[Candidate]:
         C("frog_in_pan", "momentum", "momentum from continuous small moves persists more", "Da, Gurun & Warachka (2014) RFS", frog_in_pan(), ["trend", "information discreteness"]),
     ]
     return out
+
+
+def sector_neutral(fn):
+    """Percentile rank minus its sector mean: removes industry bets from a signal."""
+    def f(p):
+        v = fn(p)[p.stocks].replace([np.inf, -np.inf], np.nan)
+        r = v.rank(axis=1, pct=True)
+        sec = pd.Series({t: SECTOR.get(t, "Other") for t in r.columns})
+        return r - r.T.groupby(sec).transform("mean").T
+    return f
+
+
+def zoo(include_neutral: bool = True) -> list[Candidate]:
+    base = _base_zoo()
+    if not include_neutral:
+        return base
+    sn = [Candidate(c.name + "_sn", c.family, c.hypothesis + " within sector", c.source,
+                    sector_neutral(c.fn), c.tags + ["sector-neutral"]) for c in base]
+    return base + sn
+
+
+def smoothed(fn, span=10):
+    """EMA of the daily signal: keeps the idea, cuts turnover (miner 'turnover repair')."""
+    return lambda p: fn(p).ewm(span=span, min_periods=span).mean()
+
+
+def smooth_candidate(c: Candidate, span=10) -> Candidate:
+    return Candidate(f"{c.name}_ema{span}", c.family, c.hypothesis + f", smoothed {span}d", c.source,
+                     smoothed(c.fn, span), c.tags + ["smoothed"])
+
+
+def resolve(name: str) -> Candidate:
+    """Rebuild a library factor from its name: base[_sn][_emaN], or a+b combos."""
+    by_name = {c.name: c for c in zoo()}
+    if name in by_name:
+        return by_name[name]
+    if "_ema" in name:
+        base, span = name.rsplit("_ema", 1)
+        return smooth_candidate(resolve(base), int(span))
+    raise KeyError(name)

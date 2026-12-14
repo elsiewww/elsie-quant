@@ -60,3 +60,22 @@ def load_panel(path: str | None = None) -> Panel:
         keep = wide["close"]["SPY"].notna()
         wide = {k: v.loc[keep] for k, v in wide.items()}
     return Panel(**wide)
+
+
+def membership(panel: "Panel") -> pd.DataFrame:
+    """True where the stock was already in the S&P 500 on that date (from date_added).
+
+    Cuts the worst look-ahead of a back-filled universe: a stock can't be picked
+    before it joined the index. Stocks that LEFT the index are still missing, so
+    some survivorship bias remains.
+    """
+    u = pd.read_csv(os.path.join(ROOT, "config", "universe.csv"))
+    added = dict(zip(u["ticker"], pd.to_datetime(u["date_added"], errors="coerce")))
+    idx = panel.close.index
+    cols = panel.stocks
+    m = pd.DataFrame(True, index=idx, columns=cols)
+    for t in cols:
+        d = added.get(t)
+        if d is not None and not pd.isna(d):
+            m.loc[idx < d, t] = False
+    return m

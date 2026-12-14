@@ -8,7 +8,7 @@
     "2023-01-01",
     "2026-12-31"
   ],
-  "horizon_days": 5,
+  "horizon_days": 21,
   "miner_gates": {
     "min_abs_ic": 0.015,
     "min_ic_t": 1.5,
