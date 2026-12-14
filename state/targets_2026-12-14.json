@@ -1,16 +1,17 @@
 {
   "asof": "2026-12-14",
   "regime": "bear_volatile",
-  "regime_obs": 76,
+  "regime_obs": 0,
   "factors": [],
-  "dropped": [
-    {
-      "factor": "rsi_14",
-      "reason": "non-positive IC t (-1.81) in regime bear_volatile"
-    }
-  ],
+  "dropped": [],
   "exposure": 1.0,
   "weights": {
-    "BIL": 1.0
+    "SPY": 0.21,
+    "BIL": 0.79
+  },
+  "core_sleeve": {
+    "ticker": "SPY",
+    "weight": 0.7,
+    "exposure": 0.3
   }
 }

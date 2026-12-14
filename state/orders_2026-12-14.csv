@@ -1,2 +1,3 @@
-created,ticker,side,qty,limit,status
-2026-12-14,BIL,BUY,1087,92.44,QUEUED
+created,ticker,side,qty,limit,status,reasons
+2026-12-14,BIL,BUY,858,92.44,QUEUED,
+2026-12-14,SPY,BUY,30,704.4,BLOCKED,name weight 20.9% > 10%
