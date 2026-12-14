@@ -21,9 +21,12 @@ jobs:
         run: python -m quantlab.screener --backtest | tee reports/screener_backtest.txt
       - name: Classic rule backtests (MA cross, RSI divergence)
         run: python -m quantlab.rules_backtest | tee reports/rules_backtest.txt
+      - name: Rule backtests from the backtest thread (MA cross / RSI divergence)
+        run: python backtest/backtest.py --prices-csv data/prices.csv | tee reports/backtest_thread_output.txt
       - name: Commit results
         run: |
           cp data/download_log.txt reports/ || true
+          git add backtest/results || true
           git config user.name "quant-bot"
           git config user.email "quant-bot@users.noreply.github.com"
           git add state reports
