@@ -23,5 +23,5 @@ Repository: `elsiewww/elsie-quant`. Code: `quantlab/screener.py`. Input: `state/
 6. Tell Elsie: regime, chosen factors (validated / probation), dropped ones with reasons, top weights, exposure, and what changed since the last targets file.
 
 ## Rules
-- Probation factors may be used but must be labelled as such.
+- Probation factors (failed validation) are watch-only by default (`screener.use_probation: false`): tracked and reported, zero weight.
 - Don't hand-edit weights; change config/settings.json and say so.

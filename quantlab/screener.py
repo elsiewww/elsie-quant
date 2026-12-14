@@ -115,6 +115,9 @@ class Screener:
         score = (use.mean() / use.std() * np.sqrt(len(use))).dropna().sort_values(ascending=False)
         chosen, dropped = [], []
         for name in score.index:
+            if self.meta[name]["status"] != "validated" and not self.cfg.get("use_probation", False):
+                dropped.append({"factor": name, "reason": f"status {self.meta[name]['status']}: watch only (use_probation=false)"})
+                continue
             if score[name] <= 0:
                 dropped.append({"factor": name, "reason": f"non-positive IC t ({score[name]:.2f}) in regime {reg}"})
                 continue

@@ -36,7 +36,8 @@
     "core_sleeve": {
       "ticker": "SPY",
       "weight": 0.7
-    }
+    },
+    "use_probation": false
   },
   "trader": {
     "mode": "paper",
