@@ -140,6 +140,25 @@ class Screener:
                 "dropped": dropped}
 
     def targets(self, asof) -> dict:
+        """核心+卫星: core_sleeve.weight 的资金按 regime 档位持有 core_sleeve.ticker (默认 SPY),
+        其余资金走因子组合; 两部分没投出去的钱都进 defensive_asset."""
+        t = self._factor_targets(asof)
+        core = self.cfg.get("core_sleeve") or {}
+        cw = float(core.get("weight", 0) or 0)
+        if cw <= 0:
+            return t
+        da = self.cfg.get("defensive_asset")
+        expo = self.cfg["exposure_by_regime"][t["regime"]]
+        w = {k: v * (1 - cw) for k, v in t["weights"].items() if k != da}
+        tk = core.get("ticker", "SPY")
+        w[tk] = w.get(tk, 0) + cw * expo
+        w = {k: round(v, 4) for k, v in w.items() if v > 0}
+        if da:
+            w[da] = round(1 - sum(w.values()), 4)
+        return {**t, "core_sleeve": {"ticker": tk, "weight": cw, "exposure": expo},
+                "exposure": round(sum(w.values()), 4), "weights": w}
+
+    def _factor_targets(self, asof) -> dict:
         sel = self.select(asof)
         d = pd.Timestamp(sel["asof"])
         if not sel["factors"]:
@@ -222,7 +241,9 @@ def main():
     if a.backtest:
         # 对照: 去掉 BIL 防御资产 / 去掉个股趋势过滤, 看各自贡献
         import copy
-        for label, patch in {"no_bil": {"defensive_asset": None}, "no_trend_filter": {"stock_trend_filter": None}}.items():
+        for label, patch in {"no_bil": {"defensive_asset": None}, "no_trend_filter": {"stock_trend_filter": None},
+                             "core50": {"core_sleeve": {"ticker": "SPY", "weight": 0.5}},
+                             "core70": {"core_sleeve": {"ticker": "SPY", "weight": 0.7}}}.items():
             if all(s["screener"].get(k) == v for k, v in patch.items()):
                 continue
             sv = copy.deepcopy(s)

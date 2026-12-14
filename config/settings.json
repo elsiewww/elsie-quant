@@ -32,7 +32,11 @@
       "bear_volatile": 0.3
     },
     "defensive_asset": "BIL",
-    "stock_trend_filter": null
+    "stock_trend_filter": null,
+    "core_sleeve": {
+      "ticker": "SPY",
+      "weight": 0.0
+    }
   },
   "trader": {
     "mode": "paper",
