@@ -1,0 +1,43 @@
+{
+  "last_day": "2026-12-14",
+  "params": {
+    "MA交叉": {
+      "fast": 10,
+      "slow": 200
+    },
+    "RSI背离": {
+      "rsi_max": 40,
+      "max_hold": 20,
+      "exit_rsi": 70
+    },
+    "MA交叉+ATR止损(改进)": {
+      "fast": 10,
+      "slow": 200
+    },
+    "RSI背离+200日线过滤(改进)": {
+      "rsi_max": 40,
+      "max_hold": 20,
+      "exit_rsi": 70
+    },
+    "趋势+背离组合(改进)": {
+      "fast": 10,
+      "slow": 200,
+      "rsi_max": 40,
+      "max_hold": 20,
+      "exit_rsi": 70
+    }
+  },
+  "tickers": [
+    "SPY",
+    "QQQ",
+    "IWM",
+    "AAPL",
+    "MSFT",
+    "NVDA",
+    "AMZN",
+    "JPM",
+    "XOM",
+    "JNJ"
+  ],
+  "cost_one_way": 0.0005
+}
