@@ -1,1 +1,1 @@
-candidates=27 accepted=0 -> /home/runner/work/elsie-quant/elsie-quant/state/factor_library.json
+candidates=56 accepted=0 -> /home/runner/work/elsie-quant/elsie-quant/state/factor_library.json
