@@ -54,4 +54,9 @@ def load_panel(path: str | None = None) -> Panel:
     df = df.drop_duplicates(["date", "ticker"], keep="last")
     wide = {c: df.pivot(index="date", columns="ticker", values=c).sort_index()
             for c in ["open", "high", "low", "close", "volume"]}
+    # 去掉美股休市日 (如 2026-05-25 阵亡将士纪念日): 有的代码(^VIX 等)那天有报价, 会造出一整行 NaN,
+    # 让 200 日均线在之后 200 天全是 NaN, regime 停在休市前一天.
+    if "SPY" in wide["close"]:
+        keep = wide["close"]["SPY"].notna()
+        wide = {k: v.loc[keep] for k, v in wide.items()}
     return Panel(**wide)

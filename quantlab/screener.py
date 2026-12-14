@@ -143,7 +143,8 @@ class Screener:
         sel = self.select(asof)
         d = pd.Timestamp(sel["asof"])
         if not sel["factors"]:
-            return {**sel, "exposure": 0.0, "weights": {}}
+            da = self.cfg.get("defensive_asset")
+            return {**sel, "exposure": 1.0 if da else 0.0, "weights": {da: 1.0} if da else {}}
         wts = np.array([max(f["score_t"], 0.1) for f in sel["factors"]])
         comp = sum(self.vals[f["name"]].loc[d].rank(pct=True) * w for f, w in zip(sel["factors"], wts)) / wts.sum()
         comp = comp.dropna()
@@ -167,8 +168,9 @@ class Screener:
         tf = self.cfg.get("stock_trend_filter")
         if tf:
             # backtest/ 规则回测: 样本内 "SPY 开关 + 个股 10/200 均线" 优于只用 SPY 开关 (夏普 0.56 vs 0.46)
-            px = self.p.close.loc[:asof, list(w.index)]
-            up = px.rolling(tf["fast"]).mean().iloc[-1] > px.rolling(tf["slow"]).mean().iloc[-1]
+            px = self.p.close.loc[:asof, list(w.index)].ffill(limit=3)
+            slow = px.rolling(tf["slow"], min_periods=int(tf["slow"] * 0.9)).mean().iloc[-1]
+            up = px.rolling(tf["fast"]).mean().iloc[-1] > slow
             dropped_tf = [t for t in w.index if not up.get(t, False)]
             w = w[[t for t in w.index if up.get(t, False)]]
             sel = {**sel, "trend_filtered": dropped_tf}

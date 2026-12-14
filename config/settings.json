@@ -32,10 +32,7 @@
       "bear_volatile": 0.3
     },
     "defensive_asset": "BIL",
-    "stock_trend_filter": {
-      "fast": 10,
-      "slow": 200
-    }
+    "stock_trend_filter": null
   },
   "trader": {
     "mode": "paper",
