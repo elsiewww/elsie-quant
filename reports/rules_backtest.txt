@@ -1,0 +1,12 @@
+                        trades  win_rate  profit_factor   cagr  max_dd  bh_cagr
+rule          period                                                           
+ma_cross      train        2.0     0.500          5.414  0.206  -0.326    0.150
+              validate     2.0     0.500          1.282  0.101  -0.297    0.219
+ma_cross_fast train        7.0     0.310          2.521  0.077  -0.262    0.150
+              validate    10.5     0.423          3.515  0.132  -0.265    0.219
+ma_rsi_combo  train        1.0     0.417          0.913  0.000  -0.023    0.150
+              validate     3.0     0.667          1.599  0.007  -0.048    0.219
+rsi2_trend    train       20.0     0.750          1.425  0.029  -0.138    0.150
+              validate    36.0     0.636          1.739  0.037  -0.114    0.219
+rsi_div       train        7.0     0.472          1.348  0.014  -0.184    0.150
+              validate     5.5     0.586          1.987  0.014  -0.103    0.219

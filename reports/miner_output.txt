@@ -1,0 +1,2 @@
+candidates=27 accepted=1 -> /home/runner/work/elsie-quant/elsie-quant/state/factor_library.json
+  rsi_14                       dir=+1 trainIC=0.0304 hit=0.57 to=0.40 valIC=-0.0013 [probation]
