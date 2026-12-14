@@ -20,11 +20,12 @@ Repository: `elsiewww/elsie-quant`. Code: `quantlab/factors.py` (candidate zoo),
    - hit ratio (share of weeks with IC > 0) ≥ 0.52
    - top-quintile turnover ≤ 0.60 per rebalance
    - novelty: |rank corr| with every factor already accepted ≤ 0.80 (stronger factors are tried first, so the better twin wins)
-   Direction is set from the sign of the training IC.
+   Direction is set from the sign of the training IC. Every candidate is also tried sector-neutral (`_sn`). A candidate that fails ONLY turnover gets one EMA10-smoothed retry (`_ema10`); no further variants, to limit multiple testing.
 5. **Validation status (2023-2026):** IC ≥ 0.005 with the same sign → `validated`; otherwise `probation`. Never retune thresholds or parameters on the validation window; if you change gates, say so and why.
 6. **Report**: read `state/miner_log.csv` and `state/factor_library.json`. Tell Elsie which candidates entered, which were rejected and the exact failing gate, and train vs validation IC. Compare with the paper's reported number and flag big decay (McLean & Pontiff: ~58% post-publication decay is normal).
 7. Commit `quantlab/factors.py`, `RESEARCH_NOTES.md`, `state/` on a branch and open a PR.
 
 ## Rules
-- No look-ahead, no survivorship claims: the universe is today's S&P 500 back-filled, so note the survivorship bias in any result.
+- No look-ahead. Keep the membership mask on: without it the 2023-2026 result of amihud_21_sn was 28%/yr, with it 5.6%. Stocks that left the index are still missing, so state the remaining survivorship bias in any result.
+- An empty library is a valid outcome (as of 2026-12-14 it is empty). Report it; don't loosen gates to fill it without Elsie's say-so.
 - Don't present a paper's headline number as achievable; always show our own replication next to it.

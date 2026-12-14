@@ -18,7 +18,7 @@ Sells are processed before buys. Each block is written to `state/orders_YYYY-MM-
 - **20:30 pre-market** (08:30 ET): pull latest `reports/daily_*.md`; regime; overnight futures/news on held names; pending orders in `state/pending_orders.json`; any kill-switch or drawdown warning.
 - **22:30 open** (09:30 ET): pending orders fill at the open with a 1% limit; expired orders listed in `state/blotter.csv`.
 - **00:30–03:00 intraday**: watch held names for > 2× ATR moves or news; no discretionary trades outside the system; note anything for the journal.
-- **05:30 close** (after 16:00 ET, the Actions run): data refresh → miner (weekly) → screener → trader. Rebalance only on the first trading day of the week; other days hold and only check risk.
+- **05:30 close** (after 16:00 ET, the Actions run): data refresh → miner (weekly) → screener → trader. Rebalance only on the first trading day of the month (horizon 21d); other days hold and only check risk.
 - **After the run**: report equity, drawdown, fills, queued, blocked orders with reasons, and the regime change if any.
 
 ## Running by hand
