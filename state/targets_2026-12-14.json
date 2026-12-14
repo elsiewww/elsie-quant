@@ -1,0 +1,16 @@
+{
+  "asof": "2026-12-14",
+  "regime": "bear_volatile",
+  "regime_obs": 76,
+  "factors": [],
+  "dropped": [
+    {
+      "factor": "rsi_14",
+      "reason": "non-positive IC t (-1.81) in regime bear_volatile"
+    }
+  ],
+  "exposure": 1.0,
+  "weights": {
+    "BIL": 1.0
+  }
+}
