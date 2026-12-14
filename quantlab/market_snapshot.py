@@ -23,7 +23,7 @@ from .data import ROOT
 WATCH = [
     # Asia
     ("^N225", "日经225", "asia"), ("1306.T", "东证指数 ETF", "asia"), ("^HSI", "恒生指数", "asia"),
-    ("^HSTECH", "恒生科技", "asia"), ("000001.SS", "上证指数", "asia"), ("399006.SZ", "创业板指", "asia"),
+    ("HSTECH.HK", "恒生科技", "asia"), ("000001.SS", "上证指数", "asia"), ("399006.SZ", "创业板指", "asia"),
     ("000688.SS", "科创50", "asia"), ("^KS11", "韩国 KOSPI", "asia"), ("^TWII", "台湾加权", "asia"),
     # Europe
     ("^FTSE", "伦敦 FTSE 100", "europe"), ("^GDAXI", "德国 DAX", "europe"), ("^STOXX50E", "欧洲斯托克50", "europe"),
@@ -67,10 +67,10 @@ def _daily(tickers):
     return pd.DataFrame()
 
 
-def _intraday(tickers):
+def _intraday(tickers, prepost):
     for attempt in range(3):
         try:
-            return yf.download(tickers, period="5d", interval="5m", prepost=True, group_by="ticker",
+            return yf.download(tickers, period="5d", interval="15m", prepost=prepost, group_by="ticker",
                                auto_adjust=False, progress=False, threads=True)
         except Exception as e:
             print("retry intraday", e); time.sleep(5 * (attempt + 1))
@@ -85,39 +85,52 @@ def _col(df, t):
 
 
 def snapshot():
+    """Daily bars give the 5-day change; 15-minute bars give the latest print, because Yahoo's
+    daily bar for some Asian indices lags a day. US names include pre/post-market prints."""
     tickers = [t for t, _, _ in WATCH]
     daily = _daily(tickers)
-    intra = _intraday([t for t, _, g in WATCH if g in US_GROUPS or g == "futures"])
+    us = [t for t, _, g in WATCH if g in US_GROUPS]
+    intra_us = _intraday(us, True)
+    intra_rest = _intraday([t for t in tickers if t not in us], False)
     out = []
     for t, label, group in WATCH:
-        d = _col(daily, t)
         row = {"ticker": t, "label": label, "group": group}
-        if d is None:
+        d = _col(daily, t)
+        i = _col(intra_us if t in us else intra_rest, t)
+        if d is None and i is None:
             row["error"] = "no data"; out.append(row); continue
-        d.index = pd.to_datetime(d.index).tz_localize(None)
-        last, last_t = float(d.iloc[-1]), d.index[-1]
-        prev = float(d.iloc[-2]) if len(d) > 1 else None
-        five = float(d.iloc[-6]) if len(d) > 5 else None
-        i = _col(intra, t)
-        session = "regular"
-        if i is not None and len(i):
-            ts = i.index[-1]
-            ts_ny = ts.tz_convert("America/New_York") if ts.tzinfo else ts
-            if pd.Timestamp(ts_ny.date()) > pd.Timestamp(last_t.date()):
-                # a newer intraday print than the last daily bar: today's pre-market (or overnight futures)
-                prev, last = last, float(i.iloc[-1])
-                five = float(d.iloc[-5]) if len(d) > 4 else five
-            elif group in US_GROUPS:
-                last = float(i.iloc[-1])
-            mins = ts_ny.hour * 60 + ts_ny.minute
-            if group in US_GROUPS:
+        if d is not None:
+            d.index = pd.to_datetime(d.index).tz_localize(None)
+        last = prev = five = None
+        last_t, session = None, "regular"
+        if i is not None:
+            local = i.index  # exchange-local timestamps
+            days = sorted(set(local.date))
+            last, last_t = float(i.iloc[-1]), local[-1]
+            today = days[-1]
+            if t in us:
+                # prev = last official close before the latest print's date
+                if d is not None:
+                    before = d[d.index.date < today]
+                    prev = float(before.iloc[-1]) if len(before) else None
+                ny = last_t.tz_convert("America/New_York") if last_t.tzinfo else last_t
+                mins = ny.hour * 60 + ny.minute
                 session = "pre" if mins < 570 else ("post" if mins >= 960 else "regular")
-            last_t = ts_ny
+            elif len(days) > 1:
+                prev = float(i[local.date == days[-2]].iloc[-1])
+        if last is None and d is not None:
+            last, last_t = float(d.iloc[-1]), d.index[-1]
+        if prev is None and d is not None and len(d) > 1:
+            prev = float(d.iloc[-2]) if d.index[-1].date() >= getattr(last_t, "date", lambda: last_t)() else float(d.iloc[-1])
+        if d is not None and len(d) > 5:
+            five = float(d.iloc[-6])
+        if hasattr(last_t, "tzinfo") and last_t.tzinfo is not None:
+            last_t = last_t.tz_convert("America/New_York")
         row.update({
             "last": round(last, 4), "prev_close": round(prev, 4) if prev else None,
             "chg_pct": _pct(last, prev) if prev else None, "chg5_pct": _pct(last, five) if five else None,
             "as_of": str(last_t), "session": session,
-            "spark": [round(float(x), 4) for x in d.tail(10).tolist()],
+            "spark": [round(float(x), 4) for x in d.tail(10).tolist()] if d is not None else [],
         })
         out.append(row)
     by = {r["ticker"]: r for r in out}
