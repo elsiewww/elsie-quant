@@ -1,0 +1,504 @@
+ticker,sector,name,date_added
+MMM,Indust,3M,1957-03-04
+AOS,Indust,A. O. Smith,2017-07-26
+ABT,Health,Abbott Laboratories,1957-03-04
+ABBV,Health,AbbVie,2012-12-31
+ACN,Tech,Accenture,2011-07-06
+ADBE,Tech,Adobe Inc.,1997-05-05
+AMD,Tech,Advanced Micro Devices,2017-03-20
+AFL,Fin,Aflac,1999-05-28
+A,Health,Agilent Technologies,2000-06-05
+APD,Material,Air Products,1985-04-30
+ABNB,ConsDisc,Airbnb,2023-09-18
+AKAM,Tech,Akamai Technologies,2007-07-12
+ALB,Material,Albemarle Corporation,2016-07-01
+ARE,RealEst,Alexandria Real Estate Equities,2017-03-20
+ALGN,Health,Align Technology,2017-06-19
+ALLE,Indust,Allegion,2013-12-02
+LNT,Util,Alliant Energy,2016-07-01
+ALL,Fin,Allstate,1995-07-13
+GOOGL,Comm,Alphabet Inc. (Class A),2006-04-03
+GOOG,Comm,Alphabet Inc. (Class C),2014-04-03
+MO,ConsStap,Altria,1957-03-04
+AMZN,ConsDisc,Amazon,2005-11-18
+AMCR,Material,Amcor,2019-06-07
+AEE,Util,Ameren,1991-09-19
+AEP,Util,American Electric Power,1957-03-04
+AXP,Fin,American Express,1976-06-30
+AIG,Fin,American International Group,1980-03-31
+AMT,RealEst,American Tower,2007-11-19
+AWK,Util,American Water Works,2016-03-04
+AMP,Fin,Ameriprise Financial,2005-10-03
+AME,Indust,Ametek,2013-09-23
+AMGN,Health,Amgen,1992-01-02
+APH,Tech,Amphenol,2008-09-30
+ADI,Tech,Analog Devices,1999-10-12
+AON,Fin,Aon plc,1996-04-23
+APA,Energy,APA Corporation,1997-07-28
+APO,Fin,Apollo Global Management,2024-12-23
+AAPL,Tech,Apple Inc.,1982-11-30
+AMAT,Tech,Applied Materials,1995-03-16
+APP,Comm,AppLovin,2025-09-22
+APTV,ConsDisc,Aptiv,2012-12-24
+ACGL,Fin,Arch Capital Group,2022-11-01
+ADM,ConsStap,Archer Daniels Midland,1957-03-04
+ARES,Fin,Ares Management,2025-12-11
+ANET,Tech,Arista Networks,2018-08-28
+AJG,Fin,Arthur J. Gallagher & Co.,2016-05-31
+AIZ,Fin,Assurant,2007-04-10
+T,Comm,AT&T,1983-11-30
+ATO,Util,Atmos Energy,2019-02-15
+ADSK,Tech,Autodesk,1989-12-01
+ADP,Indust,Automatic Data Processing,1981-03-31
+AZO,ConsDisc,AutoZone,1997-01-02
+AVY,Material,Avery Dennison,1987-12-31
+AXON,Indust,Axon Enterprise,2023-05-04
+BKR,Energy,Baker Hughes,2017-07-07
+BALL,Material,Ball Corporation,1984-10-31
+BAC,Fin,Bank of America,1976-06-30
+BAX,Health,Baxter International,1972-09-30
+BDX,Health,Becton Dickinson,1972-09-30
+BRK-B,Fin,Berkshire Hathaway,2010-02-16
+BBY,ConsDisc,Best Buy,1999-06-29
+BIIB,Health,Biogen,2003-11-13
+BLK,Fin,BlackRock,2011-04-04
+BX,Fin,Blackstone Inc.,2023-09-18
+XYZ,Fin,"Block, Inc.",2025-07-23
+BE,Indust,Bloom Energy,2026-09-21
+BNY,Fin,BNY Mellon,1995-03-31
+BA,Indust,Boeing,1957-03-04
+BKNG,ConsDisc,Booking Holdings,2009-11-06
+BSX,Health,Boston Scientific,1995-02-24
+BMY,Health,Bristol Myers Squibb,1957-03-04
+AVGO,Tech,Broadcom,2014-05-08
+BR,Indust,Broadridge Financial Solutions,2018-06-18
+BRO,Fin,Brown & Brown,2021-09-20
+BF-B,ConsStap,Brown–Forman,1982-10-31
+BG,ConsStap,Bunge Global,2023-03-15
+BXP,RealEst,"BXP, Inc.",2006-04-03
+CHRW,Indust,C.H. Robinson,2007-03-02
+CDNS,Tech,Cadence Design Systems,2017-09-18
+CPT,RealEst,Camden Property Trust,2022-04-04
+COF,Fin,Capital One,1998-07-01
+CAH,Health,Cardinal Health,1997-05-27
+CCL,ConsDisc,Carnival Corporation,1998-12-22
+CARR,Indust,Carrier Global,2020-04-03
+CVNA,ConsDisc,Carvana,2025-12-22
+CASY,ConsStap,Casey's,2026-04-09
+CAT,Indust,Caterpillar Inc.,1957-03-04
+CBOE,Fin,Cboe Global Markets,2017-03-01
+CBRE,RealEst,CBRE Group,2006-11-10
+CDW,Tech,CDW Corporation,2019-09-23
+COR,Health,Cencora,2001-08-30
+CNC,Health,Centene Corporation,2016-03-30
+CNP,Util,CenterPoint Energy,1985-07-31
+CF,Material,CF Industries,2008-08-27
+CRL,Health,Charles River Laboratories,2021-05-14
+SCHW,Fin,Charles Schwab Corporation,1997-06-02
+CHTR,Comm,Charter Communications,2016-09-08
+CVX,Energy,Chevron Corporation,1957-03-04
+CMG,ConsDisc,Chipotle Mexican Grill,2011-04-28
+CB,Fin,Chubb Limited,2010-07-15
+CHD,ConsStap,Church & Dwight,2015-12-29
+CIEN,Tech,Ciena,2026-02-09
+CI,Health,Cigna,1976-06-30
+CINF,Fin,Cincinnati Financial,1997-12-18
+CTAS,Indust,Cintas,2001-03-01
+CSCO,Tech,Cisco,1993-12-01
+C,Fin,Citigroup,1988-05-31
+CFG,Fin,Citizens Financial Group,2016-01-29
+CLX,ConsStap,Clorox,1969-03-31
+CME,Fin,CME Group,2006-08-11
+CMS,Util,CMS Energy,1957-03-04
+KO,ConsStap,Coca-Cola Company (The),1957-03-04
+CTSH,Tech,Cognizant,2006-11-17
+COHR,Tech,Coherent Corp.,2026-03-23
+COIN,Fin,Coinbase,2025-05-19
+CL,ConsStap,Colgate-Palmolive,1957-03-04
+CMCSA,Comm,Comcast,2002-11-19
+FIX,Indust,Comfort Systems USA,2025-12-22
+COP,Energy,ConocoPhillips,1957-03-04
+ED,Util,Consolidated Edison,1957-03-04
+STZ,ConsStap,Constellation Brands,2005-07-01
+CEG,Util,Constellation Energy,2022-02-02
+COO,Health,Cooper Companies (The),2016-09-23
+CPRT,Indust,Copart,2018-07-02
+GLW,Tech,Corning Inc.,1995-02-27
+CPAY,Fin,Corpay,2018-06-20
+CSGP,RealEst,CoStar Group,2022-09-19
+COST,ConsStap,Costco,1993-10-01
+CRH,Material,CRH plc,2025-12-22
+CRWD,Tech,CrowdStrike,2024-06-24
+CCI,RealEst,Crown Castle,2012-03-14
+CSX,Indust,CSX Corporation,1957-03-04
+CMI,Indust,Cummins,1965-03-31
+CVS,Health,CVS Health,1957-03-04
+DHR,Health,Danaher Corporation,1998-11-18
+DRI,ConsDisc,Darden Restaurants,1995-05-31
+DDOG,Tech,Datadog,2025-07-09
+DVA,Health,DaVita,2008-07-31
+DECK,ConsDisc,Deckers Brands,2024-03-18
+DE,Indust,Deere & Company,1957-03-04
+DELL,Tech,Dell Technologies,2024-09-23
+DAL,Indust,Delta Air Lines,2013-09-11
+DVN,Energy,Devon Energy,2000-08-30
+DXCM,Health,Dexcom,2020-05-12
+FANG,Energy,Diamondback Energy,2018-12-03
+DLR,RealEst,Digital Realty,2016-05-18
+DG,ConsStap,Dollar General,2012-12-03
+DLTR,ConsStap,Dollar Tree,2011-12-19
+D,Util,Dominion Energy,2016-11-30
+DPZ,ConsDisc,Domino's,2020-05-12
+DASH,ConsDisc,DoorDash,2025-03-24
+DOV,Indust,Dover Corporation,1985-10-31
+DOW,Material,Dow Inc.,2019-04-01
+DHI,ConsDisc,D. R. Horton,2005-06-22
+DTE,Util,DTE Energy,1957-03-04
+DUK,Util,Duke Energy,1976-06-30
+DD,Indust,DuPont,2019-06-03
+ETN,Indust,Eaton Corporation,1957-03-04
+EBAY,ConsDisc,eBay Inc.,2002-07-22
+ECHO,Comm,EchoStar,2026-03-23
+ECL,Material,Ecolab,1989-01-31
+EIX,Util,Edison International,1957-03-04
+EW,Health,Edwards Lifesciences,2011-04-01
+ELV,Health,Elevance Health,2002-07-25
+EME,Indust,Emcor,2025-09-22
+EMR,Indust,Emerson Electric,1965-03-31
+ETR,Util,Entergy,1957-03-04
+EOG,Energy,EOG Resources,2000-11-02
+EQT,Energy,EQT Corporation,2022-10-03
+EFX,Indust,Equifax,1997-06-19
+EQIX,RealEst,Equinix,2015-03-20
+ERIE,Fin,Erie Indemnity,2024-09-23
+ESS,RealEst,Essex Property Trust,2014-04-02
+EL,ConsStap,Estée Lauder Companies (The),2006-01-05
+EG,Fin,Everest Group,2017-06-19
+EVRG,Util,Evergy,2018-06-05
+P,Tech,Everpure,2026-09-21
+ES,Util,Eversource Energy,2009-07-24
+EXC,Util,Exelon,1957-03-04
+EXE,Energy,Expand Energy,2025-03-24
+EXPE,ConsDisc,Expedia Group,2007-10-02
+EXPD,Indust,Expeditors International,2007-10-10
+EXR,RealEst,Extra Space Storage,2016-01-19
+XOM,Energy,ExxonMobil,1957-03-04
+FFIV,Tech,"F5, Inc.",2010-12-20
+FDS,Fin,FactSet,2021-12-20
+FICO,Tech,Fair Isaac,2023-03-20
+FAST,Indust,Fastenal,2008-09-15
+FRT,RealEst,Federal Realty Investment Trust,2016-02-01
+FDX,Indust,FedEx,1980-12-31
+FDXF,Indust,FedEx Freight,2026-06-01
+FERG,Indust,Ferguson Enterprises,2026-08-05
+FIS,Fin,Fidelity National Information Services,2006-11-10
+FITB,Fin,Fifth Third Bancorp,1996-03-29
+FSLR,Tech,First Solar,2022-12-19
+FE,Util,FirstEnergy,1997-11-28
+FISV,Fin,Fiserv,2001-04-02
+FLEX,Tech,Flex Ltd.,2026-06-22
+F,ConsDisc,Ford Motor Company,1957-03-04
+FTNT,Tech,Fortinet,2018-10-11
+FTV,Indust,Fortive,2016-07-01
+FOXA,Comm,Fox Corporation (Class A),2019-03-19
+FOX,Comm,Fox Corporation (Class B),2019-03-19
+BEN,Fin,Franklin Resources,1998-04-30
+FCX,Material,Freeport-McMoRan,2011-07-01
+GRMN,ConsDisc,Garmin,2012-12-12
+IT,Tech,Gartner,2017-04-05
+GE,Indust,GE Aerospace,1957-03-04
+GEHC,Health,GE HealthCare,2023-01-04
+GEV,Indust,GE Vernova,2024-04-02
+GEN,Tech,Gen Digital,2003-03-25
+GNRC,Indust,Generac,2021-03-22
+GD,Indust,General Dynamics,1957-03-04
+GIS,ConsStap,General Mills,1957-03-04
+GM,ConsDisc,General Motors,2013-06-06
+GPC,ConsDisc,Genuine Parts Company,1973-12-31
+GILD,Health,Gilead Sciences,2004-07-01
+GPN,Fin,Global Payments,2016-04-25
+GL,Fin,Globe Life,1989-04-30
+GDDY,Tech,GoDaddy,2024-06-24
+GS,Fin,Goldman Sachs,2002-07-22
+HAL,Energy,Halliburton,1957-03-04
+HIG,Fin,Hartford (The),1957-03-04
+HAS,ConsDisc,Hasbro,1984-09-30
+HCA,Health,HCA Healthcare,2015-01-27
+DOC,RealEst,Healthpeak Properties,2008-03-31
+HSIC,Health,Henry Schein,2015-03-17
+HSY,ConsStap,Hershey Company (The),1957-03-04
+HPE,Tech,Hewlett Packard Enterprise,2015-11-02
+HLT,ConsDisc,Hilton Worldwide,2017-06-19
+HD,ConsDisc,Home Depot (The),1988-03-31
+HONA,Indust,Honeywell Aerospace,2026-06-29
+HON,Indust,Honeywell Technologies,1957-03-04
+HRL,ConsStap,Hormel Foods,2009-03-04
+HST,RealEst,Host Hotels & Resorts,2007-03-20
+HWM,Indust,Howmet Aerospace,2016-10-21
+HPQ,Tech,HP Inc.,1974-12-31
+HUBB,Indust,Hubbell Incorporated,2023-10-18
+HUM,Health,Humana,2012-12-10
+HBAN,Fin,Huntington Bancshares,1997-08-28
+HII,Indust,Huntington Ingalls Industries,2018-01-03
+IBM,Tech,IBM,1957-03-04
+IEX,Indust,IDEX Corporation,2019-08-09
+IDXX,Health,Idexx Laboratories,2017-01-05
+ITW,Indust,Illinois Tool Works,1986-02-28
+ILMN,Health,"Illumina, Inc.",2026-09-21
+INCY,Health,Incyte,2017-02-28
+IR,Indust,Ingersoll Rand,2020-03-03
+PODD,Health,Insulet Corporation,2023-03-15
+INTC,Tech,Intel,1976-12-31
+IBKR,Fin,Interactive Brokers,2025-08-28
+ICE,Fin,Intercontinental Exchange,2007-09-26
+IFF,Material,International Flavors & Fragrances,1976-03-31
+IP,Material,International Paper,1957-03-04
+INTU,Tech,Intuit,2000-12-05
+ISRG,Health,Intuitive Surgical,2008-06-02
+IVZ,Fin,Invesco,2008-08-21
+INVH,RealEst,Invitation Homes,2022-09-19
+IQV,Health,IQVIA,2017-08-29
+IRM,RealEst,Iron Mountain,2009-01-06
+JBHT,Indust,J.B. Hunt,2015-07-01
+JBL,Tech,Jabil,2023-12-18
+JKHY,Fin,Jack Henry & Associates,2018-11-13
+J,Indust,Jacobs Solutions,2007-10-26
+JNJ,Health,Johnson & Johnson,1973-06-30
+JCI,Indust,Johnson Controls,2010-08-27
+JPM,Fin,JPMorgan Chase,1975-06-30
+KDP,ConsStap,Keurig Dr Pepper,2022-06-21
+KEY,Fin,KeyCorp,1994-03-01
+KEYS,Tech,Keysight Technologies,2018-11-06
+KMB,ConsStap,Kimberly-Clark,1957-03-04
+KIM,RealEst,Kimco Realty,2006-04-04
+KMI,Energy,Kinder Morgan,2012-05-25
+KKR,Fin,KKR & Co.,2024-06-24
+KLAC,Tech,KLA Corporation,1997-09-30
+KHC,ConsStap,Kraft Heinz,2015-07-06
+KR,ConsStap,Kroger,1957-03-04
+LHX,Indust,L3Harris,2008-09-22
+LH,Health,Labcorp,2004-11-01
+LRCX,Tech,Lam Research,2012-06-29
+LVS,ConsDisc,Las Vegas Sands,2019-10-03
+LDOS,Indust,Leidos,2019-08-09
+LEN,ConsDisc,Lennar,2005-10-04
+LII,Indust,Lennox International,2024-12-23
+LLY,Health,Lilly (Eli),1970-12-31
+LIN,Material,Linde plc,1992-07-01
+LYV,Comm,Live Nation Entertainment,2019-12-23
+LMT,Indust,Lockheed Martin,1957-03-04
+L,Fin,Loews Corporation,1995-05-31
+LOW,ConsDisc,Lowe's,1984-02-29
+LULU,ConsDisc,Lululemon Athletica,2023-10-18
+LITE,Tech,Lumentum,2026-03-23
+LYB,Material,LyondellBasell,2012-09-05
+MTB,Fin,M&T Bank,2004-02-23
+MPC,Energy,Marathon Petroleum,2011-07-01
+MAR,ConsDisc,Marriott International,1998-05-29
+MRSH,Fin,Marsh McLennan,1987-08-31
+MLM,Material,Martin Marietta Materials,2014-07-02
+MRVL,Tech,Marvell Technology,2026-06-22
+MAS,Indust,Masco,1981-06-30
+MA,Fin,Mastercard,2008-07-18
+MKC,ConsStap,McCormick & Company,2003-03-20
+MCD,ConsDisc,McDonald's,1970-06-30
+MCK,Health,McKesson,1999-01-13
+MDT,Health,Medtronic,1986-10-31
+MRK,Health,Merck & Co.,1957-03-04
+META,Comm,Meta Platforms,2013-12-23
+MET,Fin,MetLife,2000-12-11
+MTD,Health,Mettler Toledo,2016-09-06
+MGM,ConsDisc,MGM Resorts,2017-07-26
+MCHP,Tech,Microchip Technology,2007-09-07
+MU,Tech,Micron Technology,1994-09-27
+MSFT,Tech,Microsoft,1994-06-01
+MAA,RealEst,Mid-America Apartment Communities,2016-12-02
+MRNA,Health,Moderna,2021-07-21
+MDLZ,ConsStap,Mondelez International,2012-10-02
+MPWR,Tech,Monolithic Power Systems,2021-02-12
+MNST,ConsStap,Monster Beverage,2012-06-28
+MCO,Fin,Moody's Corporation,1998-07-01
+MS,Fin,Morgan Stanley,1993-07-29
+MOS,Material,Mosaic Company (The),2011-09-26
+MSI,Tech,Motorola Solutions,1957-03-04
+MSCI,Fin,MSCI,2018-04-04
+NDAQ,Fin,"Nasdaq, Inc.",2008-10-22
+NTAP,Tech,NetApp,1999-06-25
+NFLX,Comm,Netflix,2010-12-20
+NEM,Material,Newmont,1969-06-30
+NWSA,Comm,News Corp (Class A),2013-08-01
+NWS,Comm,News Corp (Class B),2015-09-18
+NEE,Util,NextEra Energy,1976-06-30
+NKE,ConsDisc,"Nike, Inc.",1988-11-30
+NI,Util,NiSource,2000-11-02
+NDSN,Indust,Nordson Corporation,2022-02-15
+NSC,Indust,Norfolk Southern,1957-03-04
+NTRS,Fin,Northern Trust,1998-01-30
+NOC,Indust,Northrop Grumman,1957-03-04
+NCLH,ConsDisc,Norwegian Cruise Line Holdings,2017-10-13
+NRG,Util,NRG Energy,2010-01-29
+NUE,Material,Nucor,1985-04-30
+NVDA,Tech,Nvidia,2001-11-30
+NVR,ConsDisc,"NVR, Inc.",2019-09-26
+NXPI,Tech,NXP Semiconductors,2021-03-22
+ORLY,ConsDisc,O'Reilly Automotive,2009-03-27
+OXY,Energy,Occidental Petroleum,1957-03-04
+OKTA,Tech,"Okta, Inc.",2026-11-04
+ODFL,Indust,Old Dominion,2019-12-09
+OMC,Comm,Omnicom Group,1997-12-31
+ON,Tech,ON Semiconductor,2022-06-21
+OKE,Energy,Oneok,2010-03-15
+ORCL,Tech,Oracle Corporation,1989-08-31
+OTIS,Indust,Otis Worldwide,2020-04-03
+PCAR,Indust,Paccar,1980-12-31
+PKG,Material,Packaging Corporation of America,2017-07-26
+PLTR,Tech,Palantir Technologies,2024-09-23
+PANW,Tech,Palo Alto Networks,2023-06-20
+PH,Indust,Parker Hannifin,1985-11-30
+PAYX,Indust,Paychex,1998-10-01
+PYPL,Fin,PayPal,2015-07-20
+PNR,Indust,Pentair,2012-10-01
+PEP,ConsStap,PepsiCo,1957-03-04
+PFE,Health,Pfizer,1957-03-04
+PCG,Util,PG&E Corporation,2022-10-03
+PM,ConsStap,Philip Morris International,2008-03-31
+PSX,Energy,Phillips 66,2012-05-01
+PNW,Util,Pinnacle West Capital,1999-10-04
+PNC,Fin,PNC Financial Services,1988-04-30
+PPG,Material,PPG Industries,1957-03-04
+PPL,Util,PPL Corporation,2001-10-01
+PFG,Fin,Principal Financial Group,2002-07-22
+PG,ConsStap,Procter & Gamble,1957-03-04
+PGR,Fin,Progressive Corporation,1997-08-04
+PLD,RealEst,Prologis,2003-07-17
+PRU,Fin,Prudential Financial,2002-07-22
+PTC,Tech,PTC Inc.,2021-04-20
+PEG,Util,Public Service Enterprise Group,1957-03-04
+PSA,RealEst,Public Storage,2005-08-19
+PHM,ConsDisc,PulteGroup,1984-04-30
+Q,Tech,Qnity Electronics,2025-11-03
+QCOM,Tech,Qualcomm,1999-07-22
+PWR,Indust,Quanta Services,2009-07-01
+DGX,Health,Quest Diagnostics,2002-12-12
+RL,ConsDisc,Ralph Lauren Corporation,2007-02-02
+RJF,Fin,Raymond James Financial,2017-03-20
+RDDT,Comm,Reddit,2026-08-18
+O,RealEst,Realty Income,2015-04-07
+REG,RealEst,Regency Centers,2017-03-02
+REGN,Health,Regeneron Pharmaceuticals,2013-05-01
+RF,Fin,Regions Financial Corporation,1998-08-28
+RSG,Indust,Republic Services,2008-12-05
+RMD,Health,ResMed,2017-07-26
+RVTY,Health,Revvity,1985-05-31
+HOOD,Fin,Robinhood Markets,2025-09-22
+RKT,Fin,Rocket Companies,2026-12-04
+ROK,Indust,Rockwell Automation,2000-03-12
+ROL,Indust,"Rollins, Inc.",2018-10-01
+ROP,Tech,Roper Technologies,2009-12-23
+ROST,ConsDisc,Ross Stores,2009-12-21
+RCL,ConsDisc,Royal Caribbean Group,2014-12-05
+RTX,Indust,RTX Corporation,1957-03-04
+SPGI,Fin,S&P Global,1957-03-04
+CRM,Tech,Salesforce,2008-09-15
+SNDK,Tech,Sandisk,2025-11-28
+SBAC,RealEst,SBA Communications,2017-09-01
+SLB,Energy,Schlumberger,1957-03-04
+STX,Tech,Seagate Technology,2012-07-02
+SRE,Util,Sempra,2017-03-17
+NOW,Tech,ServiceNow,2019-11-21
+SN,ConsDisc,SharkNinja,2026-12-02
+SHW,Material,Sherwin-Williams,1964-06-30
+SPG,RealEst,Simon Property Group,2002-06-26
+SKYD,Comm,Skydance,1994-09-30
+SWKS,Tech,Skyworks Solutions,2015-03-12
+SJM,ConsStap,J.M. Smucker Company (The),2008-11-06
+SW,Material,Smurfit Westrock,2024-07-08
+SNA,Indust,Snap-on,1982-09-30
+SOLV,Health,Solventum,2024-04-01
+SO,Util,Southern Company,1957-03-04
+LUV,Indust,Southwest Airlines,1994-07-01
+SWK,Indust,Stanley Black & Decker,1982-09-30
+SBUX,ConsDisc,Starbucks,2000-06-07
+STT,Fin,State Street Corporation,2003-03-14
+STLD,Material,Steel Dynamics,2022-12-22
+STE,Health,Steris,2019-12-23
+SYK,Health,Stryker Corporation,2000-12-12
+SMCI,Tech,Supermicro,2024-03-18
+SYF,Fin,Synchrony Financial,2015-11-18
+SNPS,Tech,Synopsys,2017-03-16
+SYY,ConsStap,Sysco,1986-12-31
+TMUS,Comm,T-Mobile US,2019-07-15
+TROW,Fin,T. Rowe Price,2019-07-29
+TTWO,Comm,Take-Two Interactive,2018-03-19
+TPR,ConsDisc,"Tapestry, Inc.",2004-09-01
+TRGP,Energy,Targa Resources,2022-10-12
+TGT,ConsStap,Target Corporation,1976-12-31
+TEL,Tech,TE Connectivity,2011-10-17
+TDY,Tech,Teledyne Technologies,2020-06-22
+TER,Tech,Teradyne,2020-09-21
+TSLA,ConsDisc,"Tesla, Inc.",2020-12-21
+TXN,Tech,Texas Instruments,2001-03-12
+TPL,Energy,Texas Pacific Land Corporation,2024-11-26
+TXT,Indust,Textron,1978-12-31
+TMO,Health,Thermo Fisher Scientific,2004-08-03
+TJX,ConsDisc,TJX Companies,1985-09-30
+TKO,Comm,TKO Group Holdings,2025-03-24
+TSCO,ConsDisc,Tractor Supply,2014-01-24
+TT,Indust,Trane Technologies,2010-11-17
+TDG,Indust,TransDigm Group,2016-06-03
+TRV,Fin,Travelers Companies (The),2002-08-21
+TRMB,Tech,Trimble Inc.,2021-01-21
+TFC,Fin,Truist Financial,1997-12-04
+TWLO,Tech,Twilio,2026-10-06
+TYL,Tech,Tyler Technologies,2020-06-22
+TSN,ConsStap,Tyson Foods,2005-08-10
+USB,Fin,U.S. Bancorp,1999-11-01
+UBER,Indust,Uber,2023-12-18
+UDR,RealEst,"UDR, Inc.",2016-03-07
+ULTA,ConsDisc,Ulta Beauty,2016-04-18
+UNP,Indust,Union Pacific Corporation,1957-03-04
+UAL,Indust,United Airlines Holdings,2015-09-03
+UPS,Indust,United Parcel Service,2002-07-22
+URI,Indust,United Rentals,2014-09-20
+UNH,Health,UnitedHealth Group,1994-07-01
+UHS,Health,Universal Health Services,2014-09-20
+VLO,Energy,Valero Energy,2002-12-20
+VEEV,Health,Veeva Systems,2026-05-07
+VTR,RealEst,Ventas,2009-03-04
+VLTO,Indust,Veralto,2023-10-02
+VRSN,Tech,Verisign,2006-02-01
+VRSK,Indust,Verisk Analytics,2015-10-08
+VZ,Comm,Verizon,1983-11-30
+VRTX,Health,Vertex Pharmaceuticals,2013-09-23
+VRT,Indust,Vertiv,2026-03-23
+VTRS,Health,Viatris,2004-04-23
+VICI,RealEst,Vici Properties,2022-06-08
+V,Fin,Visa Inc.,2009-12-21
+VST,Util,Vistra Corp.,2024-05-08
+VMRK,RealEst,Vivmark Residential,2001-12-03
+VMC,Material,Vulcan Materials Company,1999-06-30
+VYLR,ConsStap,Vylor,2026-10-01
+WRB,Fin,W. R. Berkley Corporation,2019-12-05
+GWW,Indust,W. W. Grainger,1981-06-30
+WAB,Indust,Wabtec,2019-02-27
+WMT,ConsStap,Walmart,1982-08-31
+DIS,Comm,Walt Disney Company (The),1976-06-30
+WM,Indust,Waste Management,1998-08-31
+WAT,Health,Waters Corporation,2002-01-02
+WEC,Util,WEC Energy Group,2008-10-31
+WFC,Fin,Wells Fargo,1976-06-30
+WELL,RealEst,Welltower,2009-01-30
+WST,Health,West Pharmaceutical Services,2020-05-22
+WDC,Tech,Western Digital,2009-07-01
+WY,RealEst,Weyerhaeuser,1979-10-01
+WSM,ConsDisc,"Williams-Sonoma, Inc.",2025-03-24
+WMB,Energy,Williams Companies,1975-03-31
+WTW,Fin,Willis Towers Watson,2016-01-05
+WDAY,Tech,"Workday, Inc.",2024-12-23
+WYNN,ConsDisc,Wynn Resorts,2008-11-14
+XEL,Util,Xcel Energy,1957-03-04
+XYL,Indust,Xylem Inc.,2011-11-01
+YUM,ConsDisc,Yum! Brands,1997-10-06
+ZBRA,Tech,Zebra Technologies,2019-12-23
+ZBH,Health,Zimmer Biomet,2001-08-07
+ZTS,Health,Zoetis,2013-06-21
