@@ -56,6 +56,10 @@
     "slippage_bps": 5.0,
     "cash_equivalents": [
       "BIL"
-    ]
+    ],
+    "core_tickers": [
+      "SPY"
+    ],
+    "max_weight_core": 0.75
   }
 }

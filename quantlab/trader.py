@@ -96,7 +96,11 @@ class Compliance:
             val = {k: q * self.last.get(k, 0) for k, q in holdings_after.items()}
             cash_eq = set(c.get("cash_equivalents", []))
             w_name = val.get(t, 0) / self.equity
-            if t not in cash_eq and w_name > c["max_weight_per_name"] + 0.005:
+            # 核心仓的宽基 ETF (如 SPY) 不受单票上限, 改用 max_weight_core 限制
+            if t in set(c.get("core_tickers", [])):
+                if w_name > c.get("max_weight_core", 1.0) + 0.005:
+                    v.append(f"core weight {w_name:.1%} > {c.get('max_weight_core', 1.0):.0%}")
+            elif t not in cash_eq and w_name > c["max_weight_per_name"] + 0.005:
                 v.append(f"name weight {w_name:.1%} > {c['max_weight_per_name']:.0%}")
             sec = SECTOR.get(t)
             if sec:
@@ -198,6 +202,10 @@ def run(targets_path=None, verbose=True, rebalance=True):
             hold = after
             accepted.append({**o, "status": "QUEUED"})
 
+    # 再平衡日: 未成交的旧挂单作废, 由今天的新订单替代 (避免同一天重跑时重复下单)
+    if rebalance and still:
+        blot.extend({**o, "fill_date": None, "fill_px": None, "status": "CANCELLED (replaced by new rebalance)"} for o in still)
+        still = []
     _save(PENDING, still + accepted)
     _save(ACCT, acct)
     _append_blotter(blot)
