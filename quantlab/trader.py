@@ -86,7 +86,8 @@ class Compliance:
         if self.n_accepted >= c["max_orders_per_day"]:
             v.append("max orders per day reached")
         cap = 1.0 if self.initial_build else c["max_daily_turnover"]
-        if (self.turnover_used + notional) / self.equity > cap:
+        # 现金等价物 (BIL) 的买卖相当于现金调度, 不占换手额度
+        if t not in set(c.get("cash_equivalents", [])) and (self.turnover_used + notional) / self.equity > cap:
             v.append(f"daily turnover cap {c['max_daily_turnover']:.0%} exceeded")
         dd = self.equity / self.peak - 1
         if o["side"] == "BUY" and dd < -c["kill_switch_drawdown"]:
@@ -112,7 +113,8 @@ class Compliance:
         return v
 
     def accept(self, o):
-        self.turnover_used += abs(o["qty"]) * o["limit"]
+        if o["ticker"] not in set(self.c.get("cash_equivalents", [])):
+            self.turnover_used += abs(o["qty"]) * o["limit"]
         self.n_accepted += 1
 
 
@@ -163,7 +165,10 @@ def run(targets_path=None, verbose=True, rebalance=True):
         files = sorted(glob.glob(os.path.join(ROOT, "state", "targets_*.json")))
         targets_path = files[-1] if files else None
     tgt = _load(targets_path, {"weights": {}}) if targets_path else {"weights": {}}
-    want = {t: int(w * equity / last[t]) for t, w in tgt["weights"].items() if t in last and last[t] > 0}
+    cash_eq = set(cfg.get("cash_equivalents", []))
+    # 现金等价物留 0.5% 现金缓冲, 否则 100% 买入时手续费+滑点会让成交时现金不足
+    want = {t: int(w * equity * (0.995 if t in cash_eq else 1.0) / last[t])
+            for t, w in tgt["weights"].items() if t in last and last[t] > 0}
     if not rebalance:  # hold current book; only fills, marking and risk checks today
         want = dict(acct["positions"])
     tickers = set(want) | set(acct["positions"])
