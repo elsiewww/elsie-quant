@@ -1,0 +1,156 @@
+"""Global market snapshot for the daily briefs (runs on GitHub Actions; Yahoo is reachable there).
+
+Writes reports/market/snapshot.json (latest) and reports/market/snapshot_<UTC stamp>.json.
+Each quote: last price, previous close, change %, 5-day change %, time of the last price.
+US names use 5-minute bars with pre/post market included, so before 9:30 ET the
+"last" is the pre-market price and after 16:00 ET it is the after-hours price.
+
+usage: python -m quantlab.market_snapshot
+"""
+from __future__ import annotations
+
+import json
+import os
+import time
+from datetime import datetime, timezone
+
+import pandas as pd
+import yfinance as yf
+
+from .data import ROOT
+
+# (ticker, label, group). Groups decide where the dashboard and the brief show them.
+WATCH = [
+    # Asia
+    ("^N225", "日经225", "asia"), ("1306.T", "东证指数 ETF", "asia"), ("^HSI", "恒生指数", "asia"),
+    ("^HSTECH", "恒生科技", "asia"), ("000001.SS", "上证指数", "asia"), ("399006.SZ", "创业板指", "asia"),
+    ("000688.SS", "科创50", "asia"), ("^KS11", "韩国 KOSPI", "asia"), ("^TWII", "台湾加权", "asia"),
+    # Europe
+    ("^FTSE", "伦敦 FTSE 100", "europe"), ("^GDAXI", "德国 DAX", "europe"), ("^STOXX50E", "欧洲斯托克50", "europe"),
+    # FX / rates / carry
+    ("JPY=X", "美元/日元", "fx"), ("CNY=X", "美元/人民币", "fx"), ("EURJPY=X", "欧元/日元", "fx"),
+    ("DX-Y.NYB", "美元指数", "fx"), ("^TNX", "美债10年收益率", "fx"), ("^IRX", "美债3月收益率", "fx"),
+    # US futures, vol, commodities, crypto
+    ("ES=F", "标普500期货", "futures"), ("NQ=F", "纳指100期货", "futures"), ("RTY=F", "罗素2000期货", "futures"),
+    ("YM=F", "道指期货", "futures"), ("^VIX", "VIX", "futures"), ("CL=F", "原油", "futures"),
+    ("GC=F", "黄金", "futures"), ("BTC-USD", "比特币", "futures"),
+    # AI chain outside the US
+    ("2330.TW", "台积电", "ai_asia"), ("8035.T", "东京电子", "ai_asia"), ("6857.T", "爱德万测试", "ai_asia"),
+    ("9984.T", "软银集团", "ai_asia"), ("6920.T", "Lasertec", "ai_asia"), ("000660.KS", "SK 海力士", "ai_asia"),
+    ("005930.KS", "三星电子", "ai_asia"), ("9988.HK", "阿里巴巴", "ai_asia"), ("0700.HK", "腾讯", "ai_asia"),
+    ("9888.HK", "百度", "ai_asia"), ("0981.HK", "中芯国际", "ai_asia"), ("1810.HK", "小米", "ai_asia"),
+    ("688256.SS", "寒武纪", "ai_asia"), ("ASML.AS", "ASML", "ai_europe"), ("SAP.DE", "SAP", "ai_europe"),
+    ("ARM", "ARM", "ai_europe"),
+    # US (pre/post market aware)
+    ("SPY", "SPY", "us"), ("QQQ", "QQQ", "us"), ("IWM", "IWM", "us"), ("SMH", "半导体 SMH", "us"),
+    ("NVDA", "英伟达", "us_ai"), ("AVGO", "博通", "us_ai"), ("META", "Meta", "us_ai"), ("ORCL", "甲骨文", "us_ai"),
+    ("MSFT", "微软", "us_ai"), ("GOOGL", "谷歌", "us_ai"), ("AMZN", "亚马逊", "us_ai"), ("AMD", "AMD", "us_ai"),
+    ("TSM", "台积电 ADR", "us_ai"), ("MU", "美光", "us_ai"), ("PLTR", "Palantir", "us_ai"), ("TSLA", "特斯拉", "us_ai"),
+]
+US_GROUPS = {"us", "us_ai"}
+
+
+def _pct(a, b):
+    try:
+        return round((float(a) / float(b) - 1) * 100, 2)
+    except Exception:
+        return None
+
+
+def _daily(tickers):
+    for attempt in range(3):
+        try:
+            return yf.download(tickers, period="15d", interval="1d", group_by="ticker",
+                               auto_adjust=False, progress=False, threads=True)
+        except Exception as e:  # network hiccup
+            print("retry daily", e); time.sleep(5 * (attempt + 1))
+    return pd.DataFrame()
+
+
+def _intraday(tickers):
+    for attempt in range(3):
+        try:
+            return yf.download(tickers, period="5d", interval="5m", prepost=True, group_by="ticker",
+                               auto_adjust=False, progress=False, threads=True)
+        except Exception as e:
+            print("retry intraday", e); time.sleep(5 * (attempt + 1))
+    return pd.DataFrame()
+
+
+def _col(df, t):
+    if df is None or df.empty or t not in df.columns.get_level_values(0):
+        return None
+    s = df[t]["Close"].dropna()
+    return s if len(s) else None
+
+
+def snapshot():
+    tickers = [t for t, _, _ in WATCH]
+    daily = _daily(tickers)
+    intra = _intraday([t for t, _, g in WATCH if g in US_GROUPS or g == "futures"])
+    out = []
+    for t, label, group in WATCH:
+        d = _col(daily, t)
+        row = {"ticker": t, "label": label, "group": group}
+        if d is None:
+            row["error"] = "no data"; out.append(row); continue
+        d.index = pd.to_datetime(d.index).tz_localize(None)
+        last, last_t = float(d.iloc[-1]), d.index[-1]
+        prev = float(d.iloc[-2]) if len(d) > 1 else None
+        five = float(d.iloc[-6]) if len(d) > 5 else None
+        i = _col(intra, t)
+        session = "regular"
+        if i is not None and len(i):
+            ts = i.index[-1]
+            ts_ny = ts.tz_convert("America/New_York") if ts.tzinfo else ts
+            if pd.Timestamp(ts_ny.date()) > pd.Timestamp(last_t.date()):
+                # a newer intraday print than the last daily bar: today's pre-market (or overnight futures)
+                prev, last = last, float(i.iloc[-1])
+                five = float(d.iloc[-5]) if len(d) > 4 else five
+            elif group in US_GROUPS:
+                last = float(i.iloc[-1])
+            mins = ts_ny.hour * 60 + ts_ny.minute
+            if group in US_GROUPS:
+                session = "pre" if mins < 570 else ("post" if mins >= 960 else "regular")
+            last_t = ts_ny
+        row.update({
+            "last": round(last, 4), "prev_close": round(prev, 4) if prev else None,
+            "chg_pct": _pct(last, prev) if prev else None, "chg5_pct": _pct(last, five) if five else None,
+            "as_of": str(last_t), "session": session,
+            "spark": [round(float(x), 4) for x in d.tail(10).tolist()],
+        })
+        out.append(row)
+    by = {r["ticker"]: r for r in out}
+    jpy = by.get("JPY=X", {})
+    # Yen carry gauge: a fast yen rally (USD/JPY falling) has preceded carry unwinds (e.g. Aug 2024).
+    carry = {"usdjpy": jpy.get("last"), "chg_pct": jpy.get("chg_pct"), "chg5_pct": jpy.get("chg5_pct"), "flag": "calm"}
+    c1, c5 = jpy.get("chg_pct") or 0, jpy.get("chg5_pct") or 0
+    if c1 <= -1.0 or c5 <= -2.5:
+        carry["flag"] = "yen_surge"   # carry-unwind risk for US high-beta / AI names
+    elif c1 <= -0.5 or c5 <= -1.2:
+        carry["flag"] = "yen_firming"
+    vix = by.get("^VIX", {}).get("last")
+    return {"generated_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            "quotes": out, "carry": carry, "vix": vix,
+            "missing": [r["ticker"] for r in out if r.get("error")]}
+
+
+def main():
+    snap = snapshot()
+    d = os.path.join(ROOT, "reports", "market")
+    os.makedirs(d, exist_ok=True)
+    with open(os.path.join(d, "snapshot.json"), "w", encoding="utf-8") as fh:
+        json.dump(snap, fh, ensure_ascii=False, indent=1)
+    stamp = snap["generated_utc"].replace(":", "").replace("-", "")[:13]
+    with open(os.path.join(d, f"snapshot_{stamp}.json"), "w", encoding="utf-8") as fh:
+        json.dump(snap, fh, ensure_ascii=False)
+    # keep two weeks of dated snapshots
+    cutoff = time.time() - 14 * 86400
+    for f in os.listdir(d):
+        if f.startswith("snapshot_") and os.path.getmtime(os.path.join(d, f)) < cutoff:
+            os.remove(os.path.join(d, f))
+    print(f"{len(snap['quotes'])} quotes, missing={snap['missing']}, carry={snap['carry']}")
+
+
+if __name__ == "__main__":
+    main()

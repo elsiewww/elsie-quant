@@ -21,11 +21,13 @@ jobs:
         run: python -m quantlab.screener --backtest | tee reports/screener_backtest.txt
       - name: Classic rule backtests (MA cross, RSI divergence)
         run: python -m quantlab.rules_backtest | tee reports/rules_backtest.txt
+      - name: Dashboard data
+        run: python dashboard/build.py
       - name: Commit results
         run: |
           cp data/download_log.txt reports/ || true
           git config user.name "quant-bot"
           git config user.email "quant-bot@users.noreply.github.com"
-          git add state reports data/prices.csv.gz
+          git add state reports dashboard/data.json data/prices.csv.gz
           git diff --cached --quiet || git commit -m "research run $(date -u +%F)"
           git pull --rebase -X theirs origin main && git push
