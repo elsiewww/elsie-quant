@@ -57,6 +57,8 @@ class Panel:
 def load_panel(path: str | None = None) -> Panel:
     if path is None:
         path = os.path.join(ROOT, load_settings()["data_file"])
+        if not os.path.exists(path) and os.path.exists(path + ".gz"):
+            path = path + ".gz"
     df = pd.read_csv(path, parse_dates=["date"])
     df["date"] = pd.to_datetime(df["date"]).dt.tz_localize(None).dt.normalize()
     df = df.drop_duplicates(["date", "ticker"], keep="last")

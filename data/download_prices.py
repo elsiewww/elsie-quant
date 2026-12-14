@@ -48,6 +48,8 @@ def main():
             frames.append(sub[["date", "ticker", "open", "high", "low", "close", "volume"]])
     out = pd.concat(frames).sort_values(["ticker", "date"])
     out.to_csv(os.path.join(HERE, "prices.csv"), index=False)
+    # compressed snapshot committed to the repo so research sessions can work offline
+    out.to_csv(os.path.join(HERE, "prices.csv.gz"), index=False, float_format="%.6g", compression="gzip")
     g = out.groupby("ticker")["date"].agg(["count", "min", "max"])
     with open(os.path.join(HERE, "download_log.txt"), "w") as fh:
         fh.write(g.to_string() + f"\n\nfailed: {failed}\n")
