@@ -93,15 +93,20 @@ class Compliance:
             v.append(f"KILL SWITCH: drawdown {dd:.1%} beyond -{c['kill_switch_drawdown']:.0%}, buys halted")
         if o["side"] == "BUY":
             val = {k: q * self.last.get(k, 0) for k, q in holdings_after.items()}
+            cash_eq = set(c.get("cash_equivalents", []))
             w_name = val.get(t, 0) / self.equity
-            if w_name > c["max_weight_per_name"] + 0.005:
+            if t not in cash_eq and w_name > c["max_weight_per_name"] + 0.005:
                 v.append(f"name weight {w_name:.1%} > {c['max_weight_per_name']:.0%}")
             sec = SECTOR.get(t)
             if sec:
                 w_sec = sum(x for k, x in val.items() if SECTOR.get(k) == sec) / self.equity
                 if w_sec > c["max_weight_per_sector"] + 0.005:
                     v.append(f"sector {sec} weight {w_sec:.1%} > {c['max_weight_per_sector']:.0%}")
-            gross = sum(abs(x) for x in val.values()) / self.equity
+            # 现金等价物 (如 BIL) 不计入风险敞口, 但总持仓仍不能超过 100% 净值
+            gross = sum(abs(x) for k, x in val.items() if k not in cash_eq) / self.equity
+            total = sum(abs(x) for x in val.values()) / self.equity
+            if total > 1.0 + 0.005:
+                v.append(f"total holdings {total:.1%} > 100% of equity (no leverage)")
             if gross > c["max_gross_exposure"] + 0.005:
                 v.append(f"gross exposure {gross:.1%} > {c['max_gross_exposure']:.0%}")
         return v

@@ -10,7 +10,7 @@ import pandas as pd
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 ETFS = {
-    "SPY", "QQQ", "IWM", "DIA", "TLT", "IEF", "GLD", "HYG", "XLK", "XLF", "XLE", "XLV",
+    "SPY", "QQQ", "IWM", "DIA", "BIL", "TLT", "IEF", "GLD", "HYG", "XLK", "XLF", "XLE", "XLV",
     "XLY", "XLP", "XLI", "XLB", "XLU", "XLRE", "XLC", "SMH", "MTUM", "VLUE", "QUAL",
     "USMV", "SIZE", "IWF", "^VIX",
 }

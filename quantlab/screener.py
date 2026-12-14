@@ -164,6 +164,14 @@ class Screener:
         for name, tot in w.groupby(sec).sum().items():
             if tot > sec_cap:
                 w[sec == name] *= sec_cap / tot
+        tf = self.cfg.get("stock_trend_filter")
+        if tf:
+            # backtest/ 规则回测: 样本内 "SPY 开关 + 个股 10/200 均线" 优于只用 SPY 开关 (夏普 0.56 vs 0.46)
+            px = self.p.close.loc[:asof, list(w.index)]
+            up = px.rolling(tf["fast"]).mean().iloc[-1] > px.rolling(tf["slow"]).mean().iloc[-1]
+            dropped_tf = [t for t in w.index if not up.get(t, False)]
+            w = w[[t for t in w.index if up.get(t, False)]]
+            sel = {**sel, "trend_filtered": dropped_tf}
         expo = self.cfg["exposure_by_regime"][sel["regime"]]
         w = w * expo
         out = {k: round(float(v), 4) for k, v in w.items() if v > 0}
@@ -173,8 +181,8 @@ class Screener:
 
 
 # ------------------------------------------------------------------ walk-forward backtest
-def backtest(panel, start, end, cost_bps=6.0):
-    sc = Screener(panel)
+def backtest(panel, start, end, cost_bps=6.0, settings=None):
+    sc = Screener(panel, settings=settings)
     idx = panel.close.loc[start:end].index
     rets = panel.close.pct_change(fill_method=None)
     rebal = set(idx[::sc.h])
@@ -210,6 +218,15 @@ def main():
     panel = load_panel()
     s = load_settings()
     if a.backtest:
+        # 对照: 去掉 BIL 防御资产 / 去掉个股趋势过滤, 看各自贡献
+        import copy
+        for label, patch in {"no_bil": {"defensive_asset": None}, "no_trend_filter": {"stock_trend_filter": None}}.items():
+            if all(s["screener"].get(k) == v for k, v in patch.items()):
+                continue
+            sv = copy.deepcopy(s)
+            sv["screener"].update(patch)
+            rv, _ = backtest(panel, *s["validate"], settings=sv)
+            print(f"variant {label:16s}", perf_summary(rv))
         r, log = backtest(panel, *s["validate"])
         spy = panel.close["SPY"].pct_change().reindex(r.index)
         ew = panel.close[panel.stocks].pct_change(fill_method=None).mean(axis=1).reindex(r.index)
