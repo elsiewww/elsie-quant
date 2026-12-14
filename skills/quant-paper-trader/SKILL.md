@@ -11,7 +11,7 @@ Repository: `elsiewww/elsie-quant`. Code: `quantlab/trader.py`, `quantlab/daily_
 Paper only. `config/settings.json` → `trader.mode` must stay `"paper"`; trader.py refuses anything else. Never connect a real broker, store broker keys, or place real orders without Elsie's explicit go-ahead in this conversation.
 
 ## Compliance: an order is BLOCKED (not sent) if any rule fails
-unknown/no-price ticker · blacklisted · outside approved universe · stale price (> 4 days) · short sale when long_only · limit > 5% from last close · notional < $200 · notional > 1% of 20-day dollar ADV · > 40 orders/day · daily turnover > 50% of equity (first build from cash exempt) · KILL SWITCH: equity drawdown > 15% halts all buys · post-trade name weight > 10% · sector > 35% · gross exposure > 100%.
+unknown/no-price ticker · blacklisted · outside approved universe · stale price (> 4 days) · short sale when long_only · limit > 5% from last close · notional < $200 · notional > 1% of 20-day dollar ADV · > 40 orders/day · daily turnover > 50% of equity (first build from cash exempt) · KILL SWITCH: equity drawdown > 15% halts all buys · post-trade name weight > 10% · sector > 35% · gross exposure > 100% · total holdings > 100% of equity. Cash equivalents (BIL) are exempt from the name cap and from gross exposure.
 Sells are processed before buys. Each block is written to `state/orders_YYYY-MM-DD.csv` with every violated rule.
 
 ## Daily checklist (send as a time-stamped checklist; Beijing times, US winter hours)

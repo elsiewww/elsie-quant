@@ -15,7 +15,7 @@ Repository: `elsiewww/elsie-quant`. Code: `quantlab/factors.py` (candidate zoo),
 1. **Collect ideas from papers.** Search arXiv (q-fin.PM, q-fin.ST, q-fin.TR) and classic journals with keyword combos: `momentum`, `reversal`, `low volatility`, `factor zoo`, `alpha mining LLM`, `RSI`, `MACD`, `trend factor`, `anomaly replication`. For each paper record: title + link, factor definition, market/period, reported excess return / IC / Sharpe. Append to `RESEARCH_NOTES.md`. Only keep ideas computable from daily OHLCV (no fundamentals unless a data source is added).
 2. **Write the candidate** in `quantlab/factors.py` → `zoo()`: a `Candidate(name, family, hypothesis, source, fn, tags)`. `fn(panel)` must use only data up to date t (no `shift(-k)`). Write the hypothesis as one plain sentence: the screener uses it for semantic dedup.
 3. **Run the miner**: `python data/download_prices.py` (if data is stale) then `python -m quantlab.miner --combos`.
-4. **Gates (all on TRAIN 2020-2022 only, weekly 5-day forward returns, S&P 100):**
+4. **Gates (all on TRAIN 2020-2022 only, weekly 5-day forward returns, S&P 500 universe from config/universe.csv):**
    - |mean rank IC| ≥ 0.015 and IC t-stat ≥ 1.5
    - hit ratio (share of weeks with IC > 0) ≥ 0.52
    - top-quintile turnover ≤ 0.60 per rebalance
@@ -26,5 +26,5 @@ Repository: `elsiewww/elsie-quant`. Code: `quantlab/factors.py` (candidate zoo),
 7. Commit `quantlab/factors.py`, `RESEARCH_NOTES.md`, `state/` on a branch and open a PR.
 
 ## Rules
-- No look-ahead, no survivorship claims: the universe is today's S&P 100 back-filled, so note the survivorship bias in any result.
+- No look-ahead, no survivorship claims: the universe is today's S&P 500 back-filled, so note the survivorship bias in any result.
 - Don't present a paper's headline number as achievable; always show our own replication next to it.
