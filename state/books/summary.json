@@ -1,52 +1,35 @@
 {
  "trader": {
-  "days": 0,
-  "equity": 96473.37,
-  "day_pnl": 168.95,
-  "asof": "2026-12-14",
-  "ret": -0.0353,
-  "trades_today": [
-   {
-    "date": "2026-12-14",
-    "ticker": "AVGO",
-    "side": "BUY",
-    "qty": 13,
-    "px": 353.2265,
-    "tag": "ai_long",
-    "pnl": null,
-    "note": "回踩后收盘站上前高",
-    "live": false
-   }
-  ],
+  "days": 1,
+  "equity": 96762.96,
+  "day_pnl": 289.59,
+  "asof": "2026-12-15",
+  "ret": -0.0324,
+  "trades_today": [],
   "queued": []
  },
  "small": {
-  "days": 0,
-  "equity": 5720.63,
-  "day_pnl": -30.08,
-  "asof": "2026-12-14",
-  "ret": -0.0466,
-  "trades_today": [
+  "days": 1,
+  "equity": 5686.74,
+  "day_pnl": -33.89,
+  "asof": "2026-12-15",
+  "ret": -0.0522,
+  "trades_today": [],
+  "queued": [
    {
-    "date": "2026-12-14",
-    "ticker": "BIL",
-    "side": "SELL",
-    "qty": 1.1866,
-    "px": 91.4742,
+    "ticker": "SPY",
+    "dq": 0.1019000000000001,
     "tag": "core",
-    "pnl": 0.02,
-    "note": "",
-    "live": false
+    "frac": true
    }
-  ],
-  "queued": []
+  ]
  },
  "trend": {
-  "days": 0,
-  "equity": 99451.36,
+  "days": 1,
+  "equity": 99462.17,
   "day_pnl": 10.81,
-  "asof": "2026-12-14",
-  "ret": -0.0055,
+  "asof": "2026-12-15",
+  "ret": -0.0054,
   "trades_today": [],
   "queued": []
  }

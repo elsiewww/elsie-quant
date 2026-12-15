@@ -1,18 +1,1 @@
-[
-  {
-    "created": "2026-12-14",
-    "ticker": "BIL",
-    "side": "BUY",
-    "qty": 858,
-    "limit": 92.44,
-    "status": "QUEUED"
-  },
-  {
-    "created": "2026-12-14",
-    "ticker": "SPY",
-    "side": "BUY",
-    "qty": 30,
-    "limit": 704.4,
-    "status": "QUEUED"
-  }
-]
+[]

@@ -1,3 +1,5 @@
 created,ticker,side,qty,limit,status,fill_date,fill_px
 2026-12-14,BIL,BUY,1087,92.44,CANCELLED (replaced by new rebalance),,
 2026-12-14,BIL,BUY,858,92.44,CANCELLED (replaced by new rebalance),,
+2026-12-14,BIL,BUY,858,92.44,FILLED,2026-12-15,91.5758
+2026-12-14,SPY,BUY,30,704.4,FILLED,2026-12-15,701.5006
