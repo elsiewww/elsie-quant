@@ -91,6 +91,42 @@
         "ls_net_sharpe": 0.3877736627392047
       },
       "added": "2026-12-15T23:15:51"
+    },
+    {
+      "name": "g.corr.intra~vol.126_sn",
+      "family": "generated",
+      "direction": -1,
+      "hypothesis": "rolling correlation of intra~vol over 126d, within sector",
+      "source": "quantlab.gen (machine-generated, |t|>=3)",
+      "tags": [
+        "generated"
+      ],
+      "status": "validated",
+      "train": {
+        "n": 156,
+        "ic_mean": 0.02114450902059228,
+        "ic_t": 3.0923114653700585,
+        "icir_ann": 0.8576528883151485,
+        "hit_ratio": 0.6217948717948718,
+        "turnover": 0.32007833347853565,
+        "ls_ann_ret": 0.03424374731735473,
+        "ls_sharpe": 0.5061885593983301,
+        "ls_net_ann_ret": 0.01887998731038502,
+        "ls_net_sharpe": 0.2790825866554372
+      },
+      "validate": {
+        "n": 47,
+        "ic_mean": 0.008526601686689428,
+        "ic_t": 0.8213695817799926,
+        "icir_ann": 0.4150307827209744,
+        "hit_ratio": 0.5319148936170213,
+        "turnover": 0.32762373413185353,
+        "ls_ann_ret": 0.003415848996407611,
+        "ls_sharpe": 0.05100051798575755,
+        "ls_net_ann_ret": -0.01231009024192135,
+        "ls_net_sharpe": -0.18379646742279204
+      },
+      "added": "2026-12-15T23:23:39"
     }
   ]
 }

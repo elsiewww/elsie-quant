@@ -1,11 +1,16 @@
 {
   "asof": "2026-12-15",
   "regime": "bear_volatile",
-  "regime_obs": 32,
+  "regime_obs": 36,
   "factors": [
     {
       "name": "ma_gap_50_ema10",
-      "score_t": 2.77,
+      "score_t": 3.2,
+      "status": "validated"
+    },
+    {
+      "name": "g.corr.intra~vol.126_sn",
+      "score_t": 2.92,
       "status": "validated"
     }
   ],
@@ -17,23 +22,23 @@
   ],
   "exposure": 1.0,
   "weights": {
-    "SOXL": 0.0025,
-    "SNDK": 0.0023,
-    "COIN": 0.0077,
-    "NVDA": 0.0029,
-    "NOW": 0.0036,
-    "INTC": 0.0026,
-    "SMCI": 0.0031,
-    "TQQQ": 0.0056,
-    "MRVL": 0.0026,
-    "LRCX": 0.0031,
-    "TER": 0.0028,
-    "DELL": 0.0026,
-    "LITE": 0.0023,
-    "FIS": 0.0082,
-    "TWLO": 0.0037,
+    "LRCX": 0.0039,
+    "INTC": 0.0033,
+    "TER": 0.0036,
+    "MRVL": 0.0033,
+    "MCHP": 0.0047,
+    "LYB": 0.009,
+    "WSM": 0.0077,
+    "FCX": 0.0073,
+    "ADI": 0.0047,
+    "ROST": 0.009,
+    "VRT": 0.0042,
+    "STX": 0.0035,
+    "CAT": 0.0074,
+    "APTV": 0.009,
+    "ON": 0.0047,
     "SPY": 0.21,
-    "BIL": 0.7344
+    "BIL": 0.7047
   },
   "core_sleeve": {
     "ticker": "SPY",

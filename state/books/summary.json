@@ -34,7 +34,7 @@
   "queued": []
  },
  "aggr": {
-  "days": 240,
+  "days": 0,
   "equity": 4402.61,
   "day_pnl": 0.48,
   "asof": "2026-12-15",
@@ -43,7 +43,7 @@
   "queued": []
  },
  "aggr_vt": {
-  "days": 240,
+  "days": 0,
   "equity": 4770.03,
   "day_pnl": 0.52,
   "asof": "2026-12-15",
