@@ -225,6 +225,65 @@ def books(factor_book):
     return out
 
 
+def plan(bks):
+    """Progress against docs/milestones.json (the PRD's measurable milestones)."""
+    ms = jload(P("docs", "milestones.json")) or {}
+    lf = ms.get("live_from", "2026-12-15")
+    reg_rows = []
+    if os.path.exists(P("state", "mining", "registry.csv")):
+        with open(P("state", "mining", "registry.csv"), encoding="utf-8") as fh:
+            reg_rows = list(csv.DictReader(fh))
+    daily = jload(P("state", "mining", "daily.json")) or []
+    acc = jload(P("state", "mining", "accepted.json")) or []
+    lib = jload(P("state", "factor_library.json")) or {"factors": []}
+    spy = {}
+    for b in bks:
+        spy.update(dict(b.get("spy") or []))
+    live, limits = [], ms.get("limits", {})
+    for b in bks:
+        h = b["hist"]
+        base = [x for x in h if x[0] < lf] or h[:1]
+        lv = [x for x in h if x[0] >= lf]
+        if not base or not lv:
+            continue
+        b0, d0 = base[-1][1], base[-1][0]
+        pk, dd = b0, 0.0
+        for _, e in lv:
+            pk = max(pk, e); dd = max(dd, 1 - e / pk)
+        s0, s1 = spy.get(d0), spy.get(lv[-1][0])
+        spk, sdd = s0 or 0, 0.0
+        for d, _ in lv:
+            if spy.get(d):
+                spk = max(spk, spy[d]); sdd = max(sdd, 1 - spy[d] / spk)
+        ret, sret = lv[-1][1] / b0 - 1, (s1 / s0 - 1) if s0 and s1 else None
+        live.append({"key": b["key"], "name": b["name"], "days": len(lv), "ret": ret, "spy": sret,
+                     "dd": dd, "spy_dd": sdd, "max_dd": abs(b.get("max_dd") or 0),
+                     "limit": limits.get(b["key"]), "trades": sum(1 for t in b["trades"] if t["date"] >= lf)})
+    latest = max((b.get("asof") or "" for b in bks), default="")
+    metrics = {
+        "tested_total": len(reg_rows),
+        "gen_validated": sum(1 for x in acc if x.get("status") == "validated"),
+        "lib_validated": sum(1 for x in lib["factors"] if x.get("status") == "validated"),
+        "books_live": sum(1 for x in live if x["days"] > 0),
+        "uptodate": int(bool(bks) and all(b.get("asof") == latest for b in bks)),
+        "limits_ok": int(all(x["limit"] is None or abs(x["max_dd"]) <= x["limit"] for x in live)),
+        "beat_spy": sum(1 for x in live if x["days"] >= 20 and x["spy"] is not None and x["ret"] >= x["spy"] and x["dd"] <= x["spy_dd"]),
+        "trader_live_trades": next((x["trades"] for x in live if x["key"] == "trader"), 0),
+        "live_days": max((x["days"] for x in live), default=0),
+        "monthly_reviews": len(glob.glob(P("reports", "reviews", "*-monthly.md"))),
+    }
+    mls = []
+    for m in ms.get("milestones", []):
+        checks = [{**c, "value": metrics.get(c["metric"], 0), "ok": metrics.get(c["metric"], 0) >= c["target"]}
+                  for c in m["checks"]]
+        mls.append({**m, "checks": checks, "done": all(c["ok"] for c in checks)})
+    reviews = sorted(os.path.basename(f)[:-3] for f in glob.glob(P("reports", "reviews", "*.md")))
+    return {"live_from": lf, "metrics": metrics, "milestones": mls, "live": live,
+            "mining": daily[-15:], "daily_target": ms.get("daily", {}), "weekly_target": ms.get("weekly", {}),
+            "reviews": reviews[-6:], "latest_accepted": acc[-5:] and [
+                {"name": x["name"], "status": x["status"], "t": x["train"].get("ic_t"), "hyp": x["hypothesis"]} for x in acc[-5:]]}
+
+
 def main():
     data = {
         "built_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
@@ -235,6 +294,12 @@ def main():
         "small_account": jload(P("state", "small_account.json")),
     }
     data["books"] = books(data["paper"])
+    fb = next((b for b in data["books"] if b["key"] == "factor"), None)
+    if fb and not fb.get("spy"):
+        ref = next((b for b in data["books"] if b.get("spy")), None)
+        if ref:
+            fb["spy"] = ref["spy"]
+    data["plan"] = plan(data["books"])
     with open(P("dashboard", "data.json"), "w", encoding="utf-8") as fh:
         json.dump(data, fh, ensure_ascii=False, separators=(",", ":"), default=str)
     print("dashboard/data.json", os.path.getsize(P("dashboard", "data.json")), "bytes")

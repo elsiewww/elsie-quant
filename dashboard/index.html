@@ -71,7 +71,7 @@ nav.scroll a:hover{color:var(--acc)}
   <p class="sub" id="asof">正在读取数据…</p>
   <p class="note">模拟盘，不是投资建议；不下任何真实订单。数据来自 Yahoo Finance，每个交易日收盘后由 GitHub Actions 自动跑。</p>
   <div class="kpis" id="kpis"></div>
-  <nav class="scroll"><a href="#books">账户</a><a href="#today">最新成交</a><a href="#detail">持仓和成交明细</a><a href="#backtest">回测</a><a href="#factors">因子</a></nav>
+  <nav class="scroll"><a href="#books">账户</a><a href="#plan">计划和进度</a><a href="#today">最新成交</a><a href="#detail">持仓和成交明细</a><a href="#backtest">回测</a><a href="#factors">因子</a></nav>
 </div></header>
 
 <section class="band" id="books"><div class="wrap panel">
@@ -80,6 +80,17 @@ nav.scroll a:hover{color:var(--acc)}
   <div class="legend" id="bklegend"></div>
   <div class="chart" id="bkchart"><svg height="300"></svg><div class="tip"></div></div>
   <div class="scroll" style="margin-top:14px"><table class="stack" id="bktab"></table></div>
+</div></section>
+
+<section class="band" id="plan"><div class="wrap panel">
+  <h2>计划和进度</h2>
+  <p class="sub" id="plsub"></p>
+  <div class="kpis" id="plkpi"></div>
+  <div class="scroll" style="margin-top:18px"><table class="stack" id="pltab"></table></div>
+  <div class="grid" style="margin-top:18px">
+    <div><h3>实跑以来（对比 SPY）</h3><div class="scroll"><table class="stack" id="pllive"></table></div></div>
+    <div><h3>每天测试的因子</h3><div class="scroll"><table class="stack" id="plmine"></table></div></div>
+  </div>
 </div></section>
 
 <section class="band" id="today"><div class="wrap grid">
@@ -206,11 +217,24 @@ function renderBooks(D){
   $('#dtabs').onclick=e=>{const x=e.target.closest('button');x&&show(+x.dataset.i)};show(0);
 }
 
+function renderPlan(D){
+  const P=D.plan;if(!P)return;const m=P.metrics;
+  $('#plsub').innerHTML=`每个交易日测试 ${P.daily_target.tested||40} 个新因子、调仓、记账；每天做一项改进；每周六、每月 1 日对照里程碑复盘。完整计划见仓库 <a href="https://github.com/elsiewww/elsie-quant/blob/main/docs/PRD.md">docs/PRD.md</a>。`;
+  const last=(P.mining||[]).slice(-1)[0]||{};
+  const wk=(P.mining||[]).slice(-5).reduce((x,r)=>x+r.tested,0);
+  $('#plkpi').innerHTML=[[last.tested??0,`最近一天测试的因子（${esc(last.date||'—')}）`],[`${wk}`,`最近 5 天，周目标 ${P.weekly_target.tested||200}`],[m.tested_total,'累计测试'],[m.gen_validated,'机器生成并通过验证'],[m.lib_validated,'因子库里已验证'],[m.live_days,'实跑交易日']].map(([v,l])=>`<div class="kpi"><b>${esc(v)}</b><span>${l}</span></div>`).join('');
+  const fmtv=(c)=>['uptodate','limits_ok'].includes(c.metric)?(c.value?'是':'否'):esc(c.value)+' / '+esc(c.target);
+  $('#pltab').innerHTML='<thead><tr><th>里程碑</th><th>截止</th><th>标准</th><th class="r">现在</th><th>状态</th></tr></thead><tbody>'+P.milestones.map(ms=>ms.checks.map((c,i)=>`<tr><td>${i?'':`<b>${esc(ms.id)}</b> ${esc(ms.name)}`}</td><td class="num">${i?'':esc(ms.due)}</td><td>${esc(c.label)}</td><td class="r num">${fmtv(c)}</td><td class="${c.ok?'up':''}">${c.ok?'✓ 达到':'进行中'}</td></tr>`).join('')).join('')+'</tbody>';
+  $('#pllive').innerHTML='<thead><tr><th>账户</th><th class="r">交易日</th><th class="r">收益</th><th class="r">SPY</th><th class="r">回撤</th><th class="r">上限</th></tr></thead><tbody>'+P.live.map(x=>`<tr><td>${esc(short(x))}</td><td class="r num">${x.days}</td><td class="r num ${cls(x.ret)}">${sp(x.ret*100)}</td><td class="r num ${cls(x.spy)}">${x.spy==null?'—':sp(x.spy*100)}</td><td class="r num">${pct(x.dd)}</td><td class="r num">${x.limit?pct(x.limit):'—'}</td></tr>`).join('')+'</tbody>';
+  $('#plmine').innerHTML='<thead><tr><th>日期</th><th class="r">测试</th><th class="r">通过</th><th class="r">已验证</th><th class="r">还没测的</th></tr></thead><tbody>'+([...(P.mining||[])].reverse().slice(0,10).map(r=>`<tr><td class="num">${esc(r.date)}</td><td class="r num">${r.tested}</td><td class="r num">${r.accepted}</td><td class="r num">${r.validated}</td><td class="r num">${r.left}</td></tr>`).join('')||'<tr><td colspan="5" class="empty">还没有记录</td></tr>')+'</tbody>';
+}
+
 function render(D){
   const P=D.paper,B=D.backtest,M=D.market,F=D.factors,bm=B.metrics.computed||{};
   const t=P.targets||{};
   $('#asof').textContent=`看板更新于 ${new Date(D.built_utc).toLocaleString('zh-CN',{timeZone:'America/New_York'})}（纽约时间）`;
   const s=bm.strategy||{},q=bm.SPY||{};
+  renderPlan(D);
   const BK=D.books||[];
   const tot=BK.reduce((x,b)=>x+b.day_pnl,0);
   $('#headline').textContent=BK.length?`模拟交易员：${BK.length} 个账户，最新一个交易日合计 ${tot>=0?'+':'−'}${money(Math.abs(tot))}`:'模拟交易员';

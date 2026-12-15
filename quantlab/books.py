@@ -307,6 +307,20 @@ def strat_small(bk, p, ind, d):
             bk["orders"].append({"kind": "opt_open", "vol": _vix(p, d), "ticker": "SPY", "dq": -1})
 
 
+HALT_DD, RESUME_DD = 0.10, 0.05   # PRD guardrail: no new trader entries past a 10% drawdown
+
+
+def _halted(bk, eq):
+    """Stop new entries once equity is 10% below its peak; resume under 5%. Exits keep running."""
+    peak = max([bk["start_cash"], eq] + [x["equity"] for x in bk["hist"]])
+    dd = 1 - eq / peak
+    if dd > HALT_DD:
+        bk["halt"] = True
+    elif dd < RESUME_DD:
+        bk["halt"] = False
+    return bk.get("halt", False)
+
+
 AI = ["AVGO", "META", "ORCL"]
 SHORTS = ["SPY", "IWM"]
 
@@ -328,6 +342,8 @@ def strat_trader(bk, p, ind, d):
             why = "收盘站回 20 日线" if c[t] > ma20[t] else "持有满 10 个交易日"
             bk["orders"].append({"ticker": t, "dq": -v["qty"], "full_exit": True, "tag": "short_rally", "note": why})
 
+    if _halted(bk, eq):
+        return
     exiting = {o["ticker"] for o in bk["orders"]}
     ai_risk = sum(v["qty"] * v["r"] for t, v in bk["pos"].items() if t in AI and t not in exiting)
     for t in AI:

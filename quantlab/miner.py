@@ -128,6 +128,12 @@ def run(combos: bool = False, verbose: bool = True) -> dict:
         for c in combo_candidates(passed):
             consider(c)
 
+    # keep factors the daily generator accepted (quantlab/gen.py); they were checked when added
+    gen_path = os.path.join(ROOT, "state", "mining", "accepted.json")
+    if os.path.exists(gen_path):
+        have = {x["name"] for x in library}
+        library += [x for x in json.load(open(gen_path)) if x["name"] not in have]
+
     os.makedirs(os.path.dirname(LIB_PATH), exist_ok=True)
     with open(LIB_PATH, "w", encoding="utf-8") as fh:
         json.dump({"generated": datetime.now().isoformat(timespec="seconds"),

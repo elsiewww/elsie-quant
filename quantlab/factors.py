@@ -231,6 +231,9 @@ def smooth_candidate(c: Candidate, span=10) -> Candidate:
 
 def resolve(name: str) -> Candidate:
     """Rebuild a library factor from its name: base[_sn][_emaN], or a+b combos."""
+    if name.startswith("g."):
+        from .gen import build, describe
+        return Candidate(name, "generated", describe(name), "quantlab.gen", build(name), ["generated"])
     by_name = {c.name: c for c in zoo()}
     if name in by_name:
         return by_name[name]

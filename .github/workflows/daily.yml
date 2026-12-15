@@ -18,6 +18,8 @@ jobs:
       - run: pip install -r requirements.txt
       - name: Download prices
         run: python data/download_prices.py
+      - name: Factor generator (40 new candidates a day)
+        run: python -m quantlab.gen --n 40
       - name: Miner (weekly) + screener + paper trader
         run: python -m quantlab.daily_run --skip-download
       - name: Paper trader books (trading plan, small account, trend)
