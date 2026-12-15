@@ -176,7 +176,8 @@ def books(factor_book):
     """Paper trader books (state/books/*.json) in one shape, plus the factor book."""
     out = []
     files = sorted(glob.glob(P("state", "books", "*.json")))
-    raw = [jload(f) for f in files]
+    raw = [jload(f) for f in files if os.path.basename(f) != "summary.json"]
+    raw = [b for b in raw if b and "key" in b]
     tick = {t for b in raw if b for t in b.get("pos", {})}
     closes, _ = last_closes(tick)
     order = {"trader": 0, "small": 1, "trend": 2}
