@@ -1,8 +1,6 @@
 name: fundamentals
 on:
   workflow_dispatch:
-  schedule:
-    - cron: "0 14 * * 0"   # Sundays: refresh SEC EDGAR fundamentals, re-test the factors
 permissions:
   contents: write
 jobs:
@@ -17,6 +15,8 @@ jobs:
           cache: pip
       - run: pip install -r requirements.txt
       - name: Download SEC EDGAR companyfacts + Yahoo splits
+        env:
+          SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}   # "Name contact@email", SEC requires a real contact
         run: |
           set -o pipefail
           python data/download_fundamentals.py 2>&1 | tee reports/fundamentals_download.txt
