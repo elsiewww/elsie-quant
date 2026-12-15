@@ -1,6 +1,8 @@
 name: fundamentals
 on:
   workflow_dispatch:
+  schedule:
+    - cron: "0 14 * * 0"   # Sundays: refresh SEC EDGAR fundamentals, re-test the factors
 permissions:
   contents: write
 jobs:
