@@ -25,4 +25,4 @@ jobs:
           git config user.email "quant-bot@users.noreply.github.com"
           git add reports/market dashboard/data.json
           git diff --cached --quiet || git commit -m "market snapshot $(date -u +%FT%H%MZ)"
-          git pull --rebase -X theirs origin main && git push
+          git pull --rebase --autostash -X theirs origin main && git push
