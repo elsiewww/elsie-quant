@@ -13,6 +13,9 @@ def rebalance_dates(index: pd.DatetimeIndex, h: int) -> pd.DatetimeIndex:
     return index[::h]
 
 
+COST_BPS = 10.0   # per side, per trade; large-cap US stocks
+
+
 def rank_ic_series(f: pd.DataFrame, fwd: pd.DataFrame, dates) -> pd.Series:
     f, fwd = f.loc[dates], fwd.loc[dates]
     fr = f.rank(axis=1)
@@ -57,15 +60,20 @@ def evaluate(f: pd.DataFrame, fwd: pd.DataFrame, dates, h: int) -> dict:
         return {"n": len(ic)}
     sp = quantile_spread(f, fwd, dates)
     per_year = 252 / h
+    to = top_turnover(f, dates)
+    # long-short spread after costs: both legs, in and out, COST_BPS each way
+    net = sp - 4 * (0 if np.isnan(to) else to) * COST_BPS / 1e4
     return {
         "n": int(len(ic)),
         "ic_mean": float(ic.mean()),
         "ic_t": float(ic.mean() / ic.std() * np.sqrt(len(ic))),
         "icir_ann": float(ic.mean() / ic.std() * np.sqrt(per_year)),
         "hit_ratio": float((ic > 0).mean()),
-        "turnover": top_turnover(f, dates),
+        "turnover": to,
         "ls_ann_ret": float(sp.mean() * per_year),
         "ls_sharpe": float(sp.mean() / sp.std() * np.sqrt(per_year)) if sp.std() > 0 else np.nan,
+        "ls_net_ann_ret": float(net.mean() * per_year),
+        "ls_net_sharpe": float(net.mean() / net.std() * np.sqrt(per_year)) if net.std() > 0 else np.nan,
     }
 
 

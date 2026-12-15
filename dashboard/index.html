@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#e9eaec,#141517);--panel:light-dark(#ffffff,#1d1f22);--ink:light-dark(#111214,#eceef0);--sub:light-dark(#55595f,#a3a8ae);--line:light-dark(#d3d5d9,#2e3135);--acc:light-dark(#e04400,#ff6a26);--spy:light-dark(#257de0,#338ced);--ew:light-dark(#8a8f96,#7d838a);--c1:light-dark(#257de0,#338ced);--c2:light-dark(#f47230,#e76624);--c3:light-dark(#00b894,#00a888);--c4:light-dark(#f2a600,#d28e05);--up:light-dark(#0a7d2c,#3fbf62);--dn:light-dark(#c8282a,#ef6466)}
+:root{color-scheme:light dark;--bg:light-dark(#e9eaec,#141517);--panel:light-dark(#ffffff,#1d1f22);--ink:light-dark(#111214,#eceef0);--sub:light-dark(#55595f,#a3a8ae);--line:light-dark(#d3d5d9,#2e3135);--acc:light-dark(#e04400,#ff6a26);--spy:light-dark(#257de0,#338ced);--ew:light-dark(#8a8f96,#7d838a);--c1:light-dark(#257de0,#338ced);--c2:light-dark(#f47230,#e76624);--c3:light-dark(#00b894,#00a888);--c4:light-dark(#f2a600,#d28e05);--c5:light-dark(#ee7fac,#e24d8b);--c6:light-dark(#008a17,#0aac23);--up:light-dark(#0a7d2c,#3fbf62);--dn:light-dark(#c8282a,#ef6466)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Geist,system-ui,-apple-system,"PingFang SC","Noto Sans SC",sans-serif;overflow-x:clip}
@@ -77,8 +77,12 @@ nav.scroll a:hover{color:var(--acc)}
 <section class="band" id="books"><div class="wrap panel">
   <h2>各账户收益</h2>
   <p class="sub" id="bksub"></p>
+  <h3 style="margin-top:14px">$5,000 激进账户（3 倍）</h3>
+  <div class="legend" id="aglegend"></div>
+  <div class="chart" id="agchart"><svg height="260"></svg><div class="tip"></div></div>
+  <h3 style="margin-top:18px">其他账户</h3>
   <div class="legend" id="bklegend"></div>
-  <div class="chart" id="bkchart"><svg height="300"></svg><div class="tip"></div></div>
+  <div class="chart" id="bkchart"><svg height="260"></svg><div class="tip"></div></div>
   <div class="scroll" style="margin-top:14px"><table class="stack" id="bktab"></table></div>
 </div></section>
 
@@ -179,8 +183,10 @@ const KIND={premarket:'开盘前',preclose:'收盘前',postclose:'收盘后复�
 function bname(id){const m=id.match(/^(\d{4}-\d{2}-\d{2})-(\w+)/);return m?`${m[1].slice(5)} ${KIND[m[2]]||m[2]}`:id}
 
 const COL=['var(--c1)','var(--c2)','var(--c3)','var(--c4)'];
+const BCOL={aggr:'var(--c5)',aggr_vt:'var(--c6)',trader:'var(--c1)',small:'var(--c2)',trend:'var(--c3)',factor:'var(--c4)'};
+const bc=(b,i)=>BCOL[b.key]||COL[i%4];
 const SIDE={BUY:'买入',SELL:'卖出',SHORT:'卖空'};
-const TAG={ai_long:'AI 多单',short_rally:'空反弹',core:'核心仓',options:'期权',trend:'趋势',factor:'因子',exit:'止损/止盈'};
+const TAG={ai_long:'AI 多单',short_rally:'空反弹',core:'核心仓',options:'期权',trend:'趋势',factor:'因子',exit:'止损/止盈',lev3:'3 倍趋势',lev_vt:'控波动 3 倍'};
 const short=b=>b.name.split('：')[0];
 const signed=v=>v==null?'—':(v>=0?'+':'−')+money(Math.abs(v));
 function renderBooks(D){
@@ -188,12 +194,15 @@ function renderBooks(D){
   if(!BK.length){$('#bksub').textContent='还没有账户数据。';return}
   const t0=BK[0].hist[0]?.[0];
   $('#bksub').textContent=`${t0} 起按规则逐日回放；2026-12-15 起每个交易日收盘后实跑。收盘出信号，下个开盘价成交（含 5bp 滑点和 1bp 手续费），止损止盈按当天最高最低价触发。`;
-  const ser=BK.map((b,i)=>({name:short(b),c:COL[i%4],pts:b.hist.map(h=>[h[0],(h[1]/b.start-1)*100])}));
-  const ref=BK.find(b=>b.spy&&b.spy.length);
-  if(ref){const s0=ref.spy[0][1];ser.push({name:'SPY 买入持有',c:'var(--ew)',dash:true,pts:ref.spy.map(h=>[h[0],(h[1]/s0-1)*100])})}
-  $('#bklegend').innerHTML=ser.map(s=>`<span><i style="${s.dash?'height:0;border-top:2px dashed '+s.c:'background:'+s.c}"></i>${esc(s.name)}</span>`).join('');
-  line($('#bkchart'),ser,{fmt:v=>(v>0?'+':'')+v.toFixed(1)+'%'});
-  $('#bktab').innerHTML='<thead><tr><th>账户</th><th class="r">起始</th><th class="r">净值</th><th class="r">累计</th><th class="r">最新一天</th><th class="r">最大回撤</th><th class="r">成交笔数</th></tr></thead><tbody>'+BK.map((b,i)=>`<tr><td><i style="display:inline-block;width:10px;height:10px;border-radius:2px;background:${COL[i%4]};margin-right:8px"></i>${esc(b.name)}</td><td class="r num">${money(b.start)}</td><td class="r num">${money(b.equity)}</td><td class="r num ${cls(b.ret)}">${sp(b.ret*100)}</td><td class="r num ${cls(b.day_pnl)}">${signed(b.day_pnl)}</td><td class="r num">${pct(b.max_dd)}</td><td class="r num">${b.n_trades}</td></tr>`).join('')+'</tbody>';
+  const ref=BK.find(b=>b.spy&&b.spy.length&&b.key!=='factor');
+  const chart=(list,lg,ch)=>{const ser=list.map(b=>({name:short(b),c:bc(b,BK.indexOf(b)),pts:b.hist.map(h=>[h[0],(h[1]/b.start-1)*100])}));
+    if(ref){const t0=list[0]?.hist[0]?.[0];const sp0=ref.spy.filter(h=>!t0||h[0]>=t0);const s0=sp0[0]?.[1];if(s0)ser.push({name:'SPY 买入持有',c:'var(--ew)',dash:true,pts:sp0.map(h=>[h[0],(h[1]/s0-1)*100])})}
+    $(lg).innerHTML=ser.map(s=>`<span><i style="${s.dash?'height:0;border-top:2px dashed '+s.c:'background:'+s.c}"></i>${esc(s.name)}</span>`).join('');
+    line($(ch),ser,{fmt:v=>(v>0?'+':'')+v.toFixed(1)+'%'});};
+  const AG=BK.filter(b=>b.key.startsWith('aggr'));
+  if(AG.length)chart(AG,'#aglegend','#agchart');else{$('#agchart').innerHTML='<p class="note">等下一次每日运行下载到 TQQQ 数据后开始（从 2026-01-02 按规则回放，12-16 起实跑）。</p>'}
+  chart(BK.filter(b=>!b.key.startsWith('aggr')),'#bklegend','#bkchart');
+  $('#bktab').innerHTML='<thead><tr><th>账户</th><th class="r">起始</th><th class="r">净值</th><th class="r">累计</th><th class="r">最新一天</th><th class="r">最大回撤</th><th class="r">成交笔数</th></tr></thead><tbody>'+BK.map((b,i)=>`<tr><td><i style="display:inline-block;width:10px;height:10px;border-radius:2px;background:${bc(b,i)};margin-right:8px"></i>${esc(b.name)}</td><td class="r num">${money(b.start)}</td><td class="r num">${money(b.equity)}</td><td class="r num ${cls(b.ret)}">${sp(b.ret*100)}</td><td class="r num ${cls(b.day_pnl)}">${signed(b.day_pnl)}</td><td class="r num">${pct(b.max_dd)}</td><td class="r num">${b.n_trades}</td></tr>`).join('')+'</tbody>';
   const last=BK.map(b=>b.asof).filter(Boolean).sort().pop();
   $('#tdh').textContent=`最新一个交易日的成交（${last}）`;
   const td=BK.flatMap(b=>b.trades.filter(x=>x.date===last).map(x=>({...x,book:short(b)})));

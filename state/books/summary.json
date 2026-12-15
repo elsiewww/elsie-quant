@@ -1,6 +1,6 @@
 {
  "trader": {
-  "days": 1,
+  "days": 0,
   "equity": 96762.96,
   "day_pnl": 289.59,
   "asof": "2026-12-15",
@@ -9,7 +9,7 @@
   "queued": []
  },
  "small": {
-  "days": 1,
+  "days": 0,
   "equity": 5686.74,
   "day_pnl": -33.89,
   "asof": "2026-12-15",
@@ -25,7 +25,7 @@
   ]
  },
  "trend": {
-  "days": 1,
+  "days": 0,
   "equity": 99462.17,
   "day_pnl": 10.81,
   "asof": "2026-12-15",

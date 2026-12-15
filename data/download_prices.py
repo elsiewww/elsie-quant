@@ -13,7 +13,7 @@ import yfinance as yf
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 
-ETFS = "SPY QQQ IWM DIA BIL TLT IEF GLD HYG XLK XLF XLE XLV XLY XLP XLI XLB XLU XLRE XLC SMH MTUM VLUE QUAL USMV SIZE IWF ^VIX".split()
+ETFS = "SPY QQQ IWM DIA BIL TLT IEF GLD HYG XLK XLF XLE XLV XLY XLP XLI XLB XLU XLRE XLC SMH MTUM VLUE QUAL USMV SIZE IWF TQQQ UPRO SPXL QLD SSO SOXL TMF ^VIX".split()
 STOCKS = pd.read_csv(os.path.join(HERE, "..", "config", "universe.csv"))["ticker"].tolist()
 
 

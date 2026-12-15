@@ -47,6 +47,13 @@ BOOKS = {
                       "赚到一半或剩 21 天平仓，亏到收入的 2 倍止损；期权累计亏掉一半预算就停。"},
     "trend": {"name": "趋势：SPY 均线 10/200", "cash": 100_000,
               "desc": "10 日线在 200 日线上方满仓 SPY，否则全部 BIL。回测里唯一在验证期站得住的规则。"},
+    # Elsie 2026-12-15: "$5,000 给你…小资金 3 倍…目标是发财". Picked by backtest/leverage/REPORT.md.
+    "aggr": {"name": "激进 3 倍：$5,000", "cash": 5_000, "live_from": "2026-12-16", "needs": ["TQQQ", "QQQ", "BIL"],
+             "desc": "QQQ 收盘在 200 日线上方时满仓 TQQQ（3 倍纳指），跌破就全部换成 BIL，零碎股。"
+                     "2008–2026 合成回测年化 +29%，最大回撤 −58%，一年内回撤超过 50% 的概率约 15%。"},
+    "aggr_vt": {"name": "3 倍·控波动：$5,000", "cash": 5_000, "live_from": "2026-12-16", "needs": ["TQQQ", "QQQ", "BIL"],
+                "desc": "QQQ 在 200 日线上方时，杠杆 = 45% ÷ QQQ 近 20 日年化波动，最多 3 倍（用 TQQQ 和 QQQ 配出来），其余 BIL；"
+                        "跌破 200 日线全部 BIL。回测年化 +27%，最大回撤 −47%。和激进账户对照。"},
 }
 
 
@@ -99,7 +106,8 @@ def load_book(k):
             return json.load(fh)
     b = BOOKS[k]
     return {"key": k, "name": b["name"], "desc": b["desc"], "start_cash": b["cash"], "cash": float(b["cash"]),
-            "pos": {}, "opt": None, "opt_pnl": 0.0, "orders": [], "hist": [], "trades": [], "last": None}
+            "pos": {}, "opt": None, "opt_pnl": 0.0, "orders": [], "hist": [], "trades": [], "last": None,
+            "live_from": b.get("live_from", LIVE_FROM)}
 
 
 def save_book(bk):
@@ -112,7 +120,7 @@ def save_book(bk):
 def _trade(bk, d, t, side, qty, px, tag, pnl=None, note=""):
     bk["trades"].append({"date": str(d.date()), "ticker": t, "side": side, "qty": round(qty, 4), "px": round(px, 4),
                          "tag": tag, "pnl": None if pnl is None else round(pnl, 2), "note": note,
-                         "live": str(d.date()) >= LIVE_FROM})
+                         "live": str(d.date()) >= bk.get("live_from", LIVE_FROM)})
 
 
 def _move(bk, d, t, dq, px, tag, note=""):
@@ -259,7 +267,7 @@ def _close_spread(bk, p, d, why, settle=False):
 
 # ---------- strategies: read today's close, queue orders for tomorrow ----------
 
-def _target_orders(bk, p, d, weights, tag, frac=False):
+def _target_orders(bk, p, d, weights, tag, frac=False, band=0.01):
     """Orders that move the book to target weights (sells first)."""
     last = p.close.loc[d]
     eq = _equity(bk, p, d)
@@ -268,7 +276,7 @@ def _target_orders(bk, p, d, weights, tag, frac=False):
         want = weights.get(t, 0) * eq / px
         want = round(want, 4) if frac else math.floor(want)
         dq = want - bk["pos"].get(t, {}).get("qty", 0.0)
-        if abs(dq * px) < max(25, 0.01 * eq):            # don't churn small differences
+        if abs(dq * px) < max(25, band * eq):            # don't churn small differences
             continue
         bk["orders"].append({"ticker": t, "dq": dq, "tag": tag, "frac": frac})
 
@@ -368,7 +376,24 @@ def strat_trader(bk, p, ind, d):
                                      "note": "200 日线下方，反弹到 20 日线失败"})
 
 
-STRATS = {"trader": strat_trader, "small": strat_small, "trend": strat_trend}
+def strat_aggr(bk, p, ind, d):
+    up = p.close.at[d, "QQQ"] > ind.ma[200].at[d, "QQQ"]
+    _target_orders(bk, p, d, {"TQQQ": 0.995} if up else {"BIL": 0.995}, "lev3", frac=True)
+
+
+def strat_aggr_vt(bk, p, ind, d):
+    i = p.close.index.get_loc(d)
+    r = p.close["QQQ"].iloc[i - 20:i + 1].pct_change().dropna()
+    up = p.close.at[d, "QQQ"] > ind.ma[200].at[d, "QQQ"]
+    lev = min(3.0, 0.45 / (r.std() * math.sqrt(252))) if up and r.std() > 0 else 0.0
+    w3 = min(max((lev - 1) / 2, 0), 1)
+    w1 = min(lev, 1) - w3
+    w = {"TQQQ": w3 * 0.995, "QQQ": w1 * 0.995, "BIL": (1 - w3 - w1) * 0.995}
+    _target_orders(bk, p, d, {k: v for k, v in w.items() if v > 0.001}, "lev_vt", frac=True, band=0.08)
+
+
+STRATS = {"trader": strat_trader, "small": strat_small, "trend": strat_trend,
+          "aggr": strat_aggr, "aggr_vt": strat_aggr_vt}
 
 
 # ---------- driver ----------
@@ -388,6 +413,11 @@ def run(reset=False, verbose=True):
     days = p.close.index[p.close.index >= REPLAY_FROM]
     out = {}
     for k in BOOKS:
+        miss = [t for t in BOOKS[k].get("needs", []) if t not in p.close.columns or p.close[t].loc[REPLAY_FROM:].isna().all()]
+        if miss:   # wait for the data instead of replaying a year of cash
+            if verbose:
+                print(f"{k}: waiting for {miss} in data/prices.csv")
+            continue
         bk = None if reset else load_book(k)
         if bk is None or reset:
             if os.path.exists(_path(k)):

@@ -14,7 +14,8 @@
     "min_ic_t": 1.5,
     "min_hit_ratio": 0.52,
     "max_turnover": 0.6,
-    "max_corr_to_library": 0.8
+    "max_corr_to_library": 0.8,
+    "min_net_sharpe_if_high_turnover": 0.5
   },
   "validation_gate": {
     "min_ic_same_sign": 0.005

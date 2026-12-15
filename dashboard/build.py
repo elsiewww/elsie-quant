@@ -180,7 +180,7 @@ def books(factor_book):
     raw = [b for b in raw if b and "key" in b]
     tick = {t for b in raw if b for t in b.get("pos", {})}
     closes, _ = last_closes(tick)
-    order = {"trader": 0, "small": 1, "trend": 2}
+    order = {"aggr": 0, "aggr_vt": 1, "trader": 2, "small": 3, "trend": 4}
     for b in sorted((b for b in raw if b), key=lambda b: order.get(b["key"], 9)):
         h = b["hist"]
         eq = h[-1]["equity"] if h else b["start_cash"]
@@ -200,7 +200,7 @@ def books(factor_book):
                     "max_dd": _mdd(vals), "cash": b["cash"], "asof": b.get("last"),
                     "hist": [[x["date"], x["equity"]] for x in h], "spy": [[x["date"], x["spy"]] for x in h],
                     "positions": pos, "option": opt, "orders": b["orders"], "trades": b["trades"][-60:],
-                    "n_trades": len(b["trades"]), "live_from": "2026-12-15"})
+                    "n_trades": len(b["trades"]), "live_from": b.get("live_from", "2026-12-15")})
     # the screener/factor account (quantlab/trader.py) in the same shape
     fb = factor_book
     if fb and fb.get("history"):
@@ -242,8 +242,9 @@ def plan(bks):
     live, limits = [], ms.get("limits", {})
     for b in bks:
         h = b["hist"]
-        base = [x for x in h if x[0] < lf] or h[:1]
-        lv = [x for x in h if x[0] >= lf]
+        blf = b.get("live_from") or lf
+        base = [x for x in h if x[0] < blf] or h[:1]
+        lv = [x for x in h if x[0] >= blf]
         if not base or not lv:
             continue
         b0, d0 = base[-1][1], base[-1][0]
@@ -258,7 +259,7 @@ def plan(bks):
         ret, sret = lv[-1][1] / b0 - 1, (s1 / s0 - 1) if s0 and s1 else None
         live.append({"key": b["key"], "name": b["name"], "days": len(lv), "ret": ret, "spy": sret,
                      "dd": dd, "spy_dd": sdd, "max_dd": abs(b.get("max_dd") or 0),
-                     "limit": limits.get(b["key"]), "trades": sum(1 for t in b["trades"] if t["date"] >= lf)})
+                     "limit": limits.get(b["key"]), "trades": sum(1 for t in b["trades"] if t["date"] >= blf)})
     latest = max((b.get("asof") or "" for b in bks), default="")
     metrics = {
         "tested_total": len(reg_rows),

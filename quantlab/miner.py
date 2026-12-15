@@ -54,8 +54,12 @@ def check_gates(m: dict, g: dict) -> list[str]:
         fails.append(f"|IC t| {abs(m['ic_t']):.2f} < {g['min_ic_t']}")
     if m["hit_ratio"] < g["min_hit_ratio"]:
         fails.append(f"hit {m['hit_ratio']:.3f} < {g['min_hit_ratio']}")
-    if m["turnover"] > g["max_turnover"]:
-        fails.append(f"turnover {m['turnover']:.2f} > {g['max_turnover']}")
+    # Post-mortem 2026-12-15: a flat turnover cap threw out the strongest signals (short-term
+    # reversal, overnight) although they pay for their trading. High turnover is allowed when the
+    # long-short spread still earns enough AFTER costs.
+    if m["turnover"] > g["max_turnover"] and not m.get("ls_net_sharpe", 0) >= g.get("min_net_sharpe_if_high_turnover", 9):
+        fails.append(f"turnover {m['turnover']:.2f} > {g['max_turnover']} and net LS Sharpe "
+                     f"{m.get('ls_net_sharpe', float('nan')):.2f} < {g.get('min_net_sharpe_if_high_turnover')}")
     return fails
 
 

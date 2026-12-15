@@ -195,7 +195,7 @@ def run(n: int = 40, verbose: bool = True) -> dict:
                 fails.append(f"|IC| {abs(m['ic_mean']):.4f} < {g['min_abs_ic']}")
             if m["hit_ratio"] < g["min_hit_ratio"]:
                 fails.append(f"hit {m['hit_ratio']:.3f} < {g['min_hit_ratio']}")
-            if m["turnover"] > g["max_turnover"]:
+            if m["turnover"] > g["max_turnover"] and not m.get("ls_net_sharpe", 0) >= g.get("min_net_sharpe_if_high_turnover", 9):
                 fails.append(f"turnover {m['turnover']:.2f} > {g['max_turnover']}")
             if not fails:
                 for k, kv in known.items():
