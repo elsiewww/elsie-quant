@@ -197,7 +197,8 @@ def _base_zoo() -> list[Candidate]:
         C("intraday_rev_5", "intraday", "intraday moves revert", "Lou, Polk & Skouras (2019) JFE", intraday_rev(5), ["intraday", "reversal"]),
         C("frog_in_pan", "momentum", "momentum from continuous small moves persists more", "Da, Gurun & Warachka (2014) RFS", frog_in_pan(), ["trend", "information discreteness"]),
     ]
-    return out
+    from .fundamentals import candidates as fundamental_candidates  # empty until data/fundamentals.csv.gz exists
+    return out + fundamental_candidates()
 
 
 def sector_neutral(fn):

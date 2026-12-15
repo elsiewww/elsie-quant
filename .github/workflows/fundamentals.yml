@@ -1,0 +1,29 @@
+name: fundamentals
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 14 * * 0"   # Sundays: refresh SEC EDGAR fundamentals, re-test the factors
+permissions:
+  contents: write
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Download SEC EDGAR companyfacts + Yahoo splits
+        run: python data/download_fundamentals.py | tee reports/fundamentals_download.txt
+      - name: Gate report on fundamental factors
+        run: python -m quantlab.fundamentals
+      - name: Commit
+        run: |
+          git config user.name "quant-bot"
+          git config user.email "quant-bot@users.noreply.github.com"
+          git add data/fundamentals.csv.gz data/splits.csv.gz reports/FUNDAMENTALS.md reports/fundamentals_download.txt
+          git diff --cached --quiet || git commit -m "fundamentals $(date -u +%F)"
+          git pull --rebase --autostash -X theirs origin main && git push
