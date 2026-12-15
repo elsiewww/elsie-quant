@@ -17,7 +17,9 @@ jobs:
           cache: pip
       - run: pip install -r requirements.txt
       - name: Download SEC EDGAR companyfacts + Yahoo splits
-        run: python data/download_fundamentals.py | tee reports/fundamentals_download.txt
+        run: |
+          set -o pipefail
+          python data/download_fundamentals.py 2>&1 | tee reports/fundamentals_download.txt
       - name: Gate report on fundamental factors
         run: python -m quantlab.fundamentals
       - name: Commit

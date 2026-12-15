@@ -55,6 +55,7 @@ def get(url: str) -> bytes:
                 raw = r.read()
                 return gzip.decompress(raw) if r.headers.get("Content-Encoding") == "gzip" else raw
         except Exception as e:  # noqa: BLE001
+            print(f"  {url}: {type(e).__name__} {getattr(e, 'code', '')} {e}", file=sys.stderr, flush=True)
             if getattr(e, "code", None) == 404:
                 raise
             time.sleep(2 * (attempt + 1))
