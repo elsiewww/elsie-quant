@@ -32,5 +32,23 @@
   "ret": -0.0054,
   "trades_today": [],
   "queued": []
+ },
+ "aggr": {
+  "days": 240,
+  "equity": 4402.61,
+  "day_pnl": 0.48,
+  "asof": "2026-12-15",
+  "ret": -0.1195,
+  "trades_today": [],
+  "queued": []
+ },
+ "aggr_vt": {
+  "days": 240,
+  "equity": 4770.03,
+  "day_pnl": 0.52,
+  "asof": "2026-12-15",
+  "ret": -0.046,
+  "trades_today": [],
+  "queued": []
  }
 }
