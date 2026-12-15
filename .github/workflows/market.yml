@@ -1,14 +1,8 @@
 name: market-snapshot
 # Global market snapshot (Asia, Europe, FX/yen carry, US futures, pre/post-market AI names)
-# for the pre-market / pre-close / evening briefs, then rebuilds the dashboard data.
-# Cron is UTC; each slot runs at two hours so it lands right in both EST and EDT.
+# Manual only since 2026-12-15 (Elsie stopped the daily briefs; the paper trader runs in daily.yml).
 on:
   workflow_dispatch:
-  schedule:
-    - cron: "35 11,12 * * 1-5"   # ~7:35 ET pre-market
-    - cron: "10 19,20 * * 1-5"   # ~15:10 ET before the close
-    - cron: "45 23 * * 1-5"      # ~18:45 / 19:45 ET evening (overnight session)
-    - cron: "45 0 * * 2-6"
 permissions:
   contents: write
 concurrency: market-snapshot

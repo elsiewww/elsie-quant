@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>量化交易看板</title>
-<meta name="claude:search" content="A trading dashboard for a paper-trading account and quant research: backtest equity curves against SPY, paper account equity, positions, pending orders, factor library status, a global market snapshot and the daily pre-market, pre-close and post-close briefs. Grey instrument-panel look with one orange accent. Also called a quant dashboard or trading desk monitor.">
+<meta name="claude:search" content="A trading dashboard for a paper-trading account and quant research: backtest equity curves against SPY, paper account equity, positions, pending orders, factor library status, a global market snapshot and the paper-trader books (trading plan, small account with options, SPY trend, factor portfolio) with daily trades and P&L. Grey instrument-panel look with one orange accent. Also called a quant dashboard or trading desk monitor.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#e9eaec,#141517);--panel:light-dark(#ffffff,#1d1f22);--ink:light-dark(#111214,#eceef0);--sub:light-dark(#55595f,#a3a8ae);--line:light-dark(#d3d5d9,#2e3135);--acc:light-dark(#e04400,#ff6a26);--spy:light-dark(#257de0,#338ced);--ew:light-dark(#8a8f96,#7d838a);--up:light-dark(#0a7d2c,#3fbf62);--dn:light-dark(#c8282a,#ef6466)}
+:root{color-scheme:light dark;--bg:light-dark(#e9eaec,#141517);--panel:light-dark(#ffffff,#1d1f22);--ink:light-dark(#111214,#eceef0);--sub:light-dark(#55595f,#a3a8ae);--line:light-dark(#d3d5d9,#2e3135);--acc:light-dark(#e04400,#ff6a26);--spy:light-dark(#257de0,#338ced);--ew:light-dark(#8a8f96,#7d838a);--c1:light-dark(#257de0,#338ced);--c2:light-dark(#f47230,#e76624);--c3:light-dark(#00b894,#00a888);--c4:light-dark(#f2a600,#d28e05);--up:light-dark(#0a7d2c,#3fbf62);--dn:light-dark(#c8282a,#ef6466)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Geist,system-ui,-apple-system,"PingFang SC","Noto Sans SC",sans-serif;overflow-x:clip}
@@ -69,36 +69,38 @@ nav.scroll a:hover{color:var(--acc)}
 <header class="top band"><div class="wrap">
   <h1 id="headline">量化交易看板</h1>
   <p class="sub" id="asof">正在读取数据…</p>
-  <p class="note">模拟盘，不是投资建议；不下任何真实订单。数据来自 Yahoo Finance，每个交易日由定时任务自动更新。</p>
+  <p class="note">模拟盘，不是投资建议；不下任何真实订单。数据来自 Yahoo Finance，每个交易日收盘后由 GitHub Actions 自动跑。</p>
   <div class="kpis" id="kpis"></div>
-  <nav class="scroll"><a href="#briefs">每日简报</a><a href="#market">全球市场</a><a href="#paper">模拟盘</a><a href="#backtest">回测</a><a href="#factors">因子</a><a href="#small">小资金方案</a></nav>
+  <nav class="scroll"><a href="#books">账户</a><a href="#today">最新成交</a><a href="#detail">持仓和成交明细</a><a href="#backtest">回测</a><a href="#factors">因子</a></nav>
 </div></header>
 
-<section class="band" id="briefs"><div class="wrap panel">
-  <h2>每日简报</h2>
-  <div class="tabs" id="btabs" role="toolbar" aria-label="简报"></div>
-  <div class="md" id="brief"></div>
+<section class="band" id="books"><div class="wrap panel">
+  <h2>各账户收益</h2>
+  <p class="sub" id="bksub"></p>
+  <div class="legend" id="bklegend"></div>
+  <div class="chart" id="bkchart"><svg height="300"></svg><div class="tip"></div></div>
+  <div class="scroll" style="margin-top:14px"><table class="stack" id="bktab"></table></div>
 </div></section>
 
-<section class="band" id="market"><div class="wrap">
-  <h2>全球市场快照</h2>
-  <p class="sub" id="mkasof"></p>
-  <div class="mk" id="mk"></div>
+<section class="band" id="today"><div class="wrap grid">
+  <div class="panel">
+    <h2 id="tdh">最新一个交易日的成交</h2>
+    <div class="scroll"><table class="stack" id="tdtab"></table></div>
+  </div>
+  <div class="panel">
+    <h2>下个开盘要做的</h2>
+    <div class="scroll"><table class="stack" id="qtab"></table></div>
+  </div>
 </div></section>
 
-<section class="band" id="paper"><div class="wrap grid">
-  <div class="panel">
-    <h2>模拟盘净值</h2>
-    <div class="legend"><span><i style="background:var(--acc)"></i>模拟盘</span><span><i style="background:var(--spy)"></i>同期 SPY</span></div>
-    <div class="chart" id="pchart"><svg height="240"></svg><div class="tip"></div></div>
-    <p class="note" id="pnote"></p>
-  </div>
-  <div class="panel">
-    <h2>持仓与目标</h2>
-    <div class="scroll"><table class="stack" id="pos"></table></div>
-    <h3 style="margin-top:18px">待成交订单（下个开盘价）</h3>
-    <div class="scroll"><table class="stack" id="pend"></table></div>
-  </div>
+<section class="band" id="detail"><div class="wrap panel">
+  <h2>持仓和成交明细</h2>
+  <div class="tabs" id="dtabs" role="toolbar" aria-label="账户"></div>
+  <p id="ddesc"></p>
+  <h3 style="margin-top:14px">持仓</h3>
+  <div class="scroll"><table class="stack" id="dpos"></table></div>
+  <h3 style="margin-top:18px">成交记录（最近 40 笔）</h3>
+  <div class="scroll"><table class="stack" id="dtr"></table></div>
 </div></section>
 
 <section class="band" id="backtest"><div class="wrap panel">
@@ -116,18 +118,13 @@ nav.scroll a:hover{color:var(--acc)}
   <div class="scroll"><table class="stack" id="ftab"></table></div>
 </div></section>
 
-<section class="band" id="small"><div class="wrap panel">
-  <h2>小资金方案（Robinhood 约 6,000 美元）</h2>
-  <div id="sa"></div>
-</div></section>
-
 <script>
 {
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pct=(v,d=1)=>v==null||isNaN(v)?'—':(v*100).toFixed(d)+'%';
 const sp=(v,d=2)=>v==null||isNaN(v)?'—':(v>0?'+':'')+Number(v).toFixed(d)+'%';
-const money=v=>v==null?'—':'$'+Math.round(v).toLocaleString('en-US');
+const money=v=>v==null?'—':(v<0?'−$':'$')+Math.abs(Math.round(v)).toLocaleString('en-US');
 const cls=v=>v>0?'up':v<0?'dn':'';
 const REG={bull_calm:'牛市·平静',bull_volatile:'牛市·波动',bear_calm:'熊市·平静',bear_volatile:'熊市·波动'};
 const GROUPS=[['futures','美股期货 · 波动 · 商品'],['us','美股 ETF（含盘前盘后）'],['us_ai','美股 AI 龙头（含盘前盘后）'],['asia','亚洲大盘'],['ai_asia','亚洲 AI 产业链'],['europe','欧洲大盘'],['ai_europe','欧洲 AI'],['fx','汇率与利率（日元套息）']];
@@ -144,7 +141,7 @@ function line(el,series,opt){
     let g='';for(let k=0;k<=4;k++){const v=lo+(hi-lo)*k/4;g+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end" font-size="12" fill="var(--sub)">${esc(opt.fmt(v))}</text>`}
     const ticks=Math.min(6,n);for(let k=0;k<ticks;k++){const i=Math.round((n-1)*k/(ticks-1));g+=`<text x="${x(i)}" y="${H-6}" text-anchor="${k==0?'start':k==ticks-1?'end':'middle'}" font-size="12" fill="var(--sub)">${esc(xs[i].slice(0,7))}</text>`}
     const idx=new Map(xs.map((d,i)=>[d,i]));
-    series.forEach(s=>{const d=s.pts.map((p,j)=>(j?'L':'M')+x(idx.get(p[0])??j).toFixed(1)+','+y(p[1]).toFixed(1)).join('');g+=`<path d="${d}" fill="none" stroke="${s.c}" stroke-width="2" stroke-linejoin="round"/>`});
+    series.forEach(s=>{const d=s.pts.map((p,j)=>(j?'L':'M')+x(idx.get(p[0])??j).toFixed(1)+','+y(p[1]).toFixed(1)).join('');g+=`<path d="${d}" fill="none" stroke="${s.c}" stroke-width="2" stroke-linejoin="round"${s.dash?' stroke-dasharray="5 4"':''}/>`});
     g+=`<line id="xh" y1="${T}" y2="${H-B}" stroke="var(--sub)" stroke-dasharray="3 3" visibility="hidden"/>`;
     svg.innerHTML=g;
     svg.onpointermove=e=>{const r=svg.getBoundingClientRect();const i=Math.max(0,Math.min(n-1,Math.round((e.clientX-r.left-L)/(W-L-R)*(n-1))));const xh=svg.querySelector('#xh');xh.setAttribute('x1',x(i));xh.setAttribute('x2',x(i));xh.setAttribute('visibility','visible');
@@ -170,46 +167,56 @@ function md(t){
 const KIND={premarket:'开盘前',preclose:'收盘前',postclose:'收盘后复盘',evening:'晚间 / 夜盘'};
 function bname(id){const m=id.match(/^(\d{4}-\d{2}-\d{2})-(\w+)/);return m?`${m[1].slice(5)} ${KIND[m[2]]||m[2]}`:id}
 
+const COL=['var(--c1)','var(--c2)','var(--c3)','var(--c4)'];
+const SIDE={BUY:'买入',SELL:'卖出',SHORT:'卖空'};
+const TAG={ai_long:'AI 多单',short_rally:'空反弹',core:'核心仓',options:'期权',trend:'趋势',factor:'因子',exit:'止损/止盈'};
+const short=b=>b.name.split('：')[0];
+const signed=v=>v==null?'—':(v>=0?'+':'−')+money(Math.abs(v));
+function renderBooks(D){
+  const BK=D.books||[];
+  if(!BK.length){$('#bksub').textContent='还没有账户数据。';return}
+  const t0=BK[0].hist[0]?.[0];
+  $('#bksub').textContent=`${t0} 起按规则逐日回放；2026-12-15 起每个交易日收盘后实跑。收盘出信号，下个开盘价成交（含 5bp 滑点和 1bp 手续费），止损止盈按当天最高最低价触发。`;
+  const ser=BK.map((b,i)=>({name:short(b),c:COL[i%4],pts:b.hist.map(h=>[h[0],(h[1]/b.start-1)*100])}));
+  const ref=BK.find(b=>b.spy&&b.spy.length);
+  if(ref){const s0=ref.spy[0][1];ser.push({name:'SPY 买入持有',c:'var(--ew)',dash:true,pts:ref.spy.map(h=>[h[0],(h[1]/s0-1)*100])})}
+  $('#bklegend').innerHTML=ser.map(s=>`<span><i style="${s.dash?'height:0;border-top:2px dashed '+s.c:'background:'+s.c}"></i>${esc(s.name)}</span>`).join('');
+  line($('#bkchart'),ser,{fmt:v=>(v>0?'+':'')+v.toFixed(1)+'%'});
+  $('#bktab').innerHTML='<thead><tr><th>账户</th><th class="r">起始</th><th class="r">净值</th><th class="r">累计</th><th class="r">最新一天</th><th class="r">最大回撤</th><th class="r">成交笔数</th></tr></thead><tbody>'+BK.map((b,i)=>`<tr><td><i style="display:inline-block;width:10px;height:10px;border-radius:2px;background:${COL[i%4]};margin-right:8px"></i>${esc(b.name)}</td><td class="r num">${money(b.start)}</td><td class="r num">${money(b.equity)}</td><td class="r num ${cls(b.ret)}">${sp(b.ret*100)}</td><td class="r num ${cls(b.day_pnl)}">${signed(b.day_pnl)}</td><td class="r num">${pct(b.max_dd)}</td><td class="r num">${b.n_trades}</td></tr>`).join('')+'</tbody>';
+  const last=BK.map(b=>b.asof).filter(Boolean).sort().pop();
+  $('#tdh').textContent=`最新一个交易日的成交（${last}）`;
+  const td=BK.flatMap(b=>b.trades.filter(x=>x.date===last).map(x=>({...x,book:short(b)})));
+  const trRow=x=>`<td class="num">${esc(x.ticker)}</td><td>${esc(SIDE[x.side]||x.side)}</td><td class="r num">${esc(+(+x.qty).toFixed(4))}</td><td class="r num">${x.px==null?'—':'$'+(+x.px).toFixed(2)}</td><td class="r num ${cls(x.pnl)}">${signed(x.pnl)}</td><td>${esc([TAG[x.tag]||x.tag,x.note].filter(Boolean).join(' · '))}</td>`;
+  $('#tdtab').innerHTML='<thead><tr><th>账户</th><th>代码</th><th>方向</th><th class="r">数量</th><th class="r">价格</th><th class="r">已实现盈亏</th><th>原因</th></tr></thead><tbody>'+(td.map(x=>`<tr><td>${esc(x.book)}</td>${trRow(x)}</tr>`).join('')||'<tr><td colspan="7" class="empty">这一天没有成交</td></tr>')+'</tbody>';
+  const q=BK.flatMap(b=>(b.orders||[]).map(o=>({...o,book:short(b)})));
+  const qdesc=o=>o.kind==='opt_open'?['SPY 看跌价差','卖出开仓']:o.kind==='opt_close'?['SPY 看跌价差','买回平仓']:[o.ticker,o.full_exit?'全部平仓':o.dq>0?'买入':'卖出'];
+  $('#qtab').innerHTML='<thead><tr><th>账户</th><th>代码</th><th>动作</th><th class="r">数量</th><th>原因</th></tr></thead><tbody>'+(q.map(o=>{const [tk,act]=qdesc(o);return `<tr><td>${esc(o.book)}</td><td class="num">${esc(tk)}</td><td>${esc(act)}</td><td class="r num">${o.kind||o.full_exit?'—':esc(+Math.abs(o.dq).toFixed(4))}</td><td>${esc([TAG[o.tag]||o.tag,o.note||o.why].filter(Boolean).join(' · '))}${o.stop?` · 止损 $${(+o.stop).toFixed(2)}`:''}</td></tr>`}).join('')||'<tr><td colspan="5" class="empty">下个开盘没有要做的</td></tr>')+'</tbody>';
+  $('#dtabs').innerHTML=BK.map((b,i)=>`<button type="button" data-i="${i}" aria-pressed="${i==0}">${esc(short(b))}</button>`).join('');
+  const show=i=>{const b=BK[i];
+    $('#dtabs').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.i==i));
+    $('#ddesc').innerHTML=`<b>${esc(b.name)}</b><br><span class="sub">${esc(b.desc)}</span><br><span class="note">现金 ${money(b.cash)} · 更新到 ${esc(b.asof)}</span>`;
+    const ps=b.positions||[];
+    let rows=ps.map(p=>`<tr><td class="num">${esc(p.ticker)}</td><td class="r num">${esc(+(+p.qty).toFixed(4))}</td><td class="r num">${p.avg==null?'—':'$'+p.avg.toFixed(2)}</td><td class="r num">${p.price==null?'—':'$'+p.price.toFixed(2)}</td><td class="r num">${money(p.value)}</td><td class="r num ${cls(p.upnl)}">${signed(p.upnl)}</td><td class="r num">${p.stop?'$'+p.stop.toFixed(2):'—'}</td><td class="r num">${p.target?'$'+p.target.toFixed(2):'—'}</td></tr>`).join('');
+    const o=b.option;
+    if(o)rows+=`<tr><td class="num">SPY ${esc(o.expiry)} ${o.short}/${o.long} 看跌价差</td><td class="r num">卖 ${o.n}</td><td class="r num">收 $${(o.credit*100).toFixed(0)}</td><td class="r num">现值 $${(o.value*100).toFixed(0)}</td><td class="r num">−${money(o.liability)}</td><td class="r num ${cls(o.upnl)}">${signed(o.upnl)}</td><td class="r num">—</td><td class="r num">—</td></tr>`;
+    $('#dpos').innerHTML='<thead><tr><th>代码</th><th class="r">数量</th><th class="r">成本</th><th class="r">现价</th><th class="r">市值</th><th class="r">浮动盈亏</th><th class="r">止损</th><th class="r">止盈</th></tr></thead><tbody>'+(rows||'<tr><td colspan="8" class="empty">空仓</td></tr>')+'</tbody>';
+    const tr=[...b.trades].reverse().slice(0,40);
+    $('#dtr').innerHTML='<thead><tr><th>日期</th><th>代码</th><th>方向</th><th class="r">数量</th><th class="r">价格</th><th class="r">已实现盈亏</th><th>原因</th></tr></thead><tbody>'+(tr.map(x=>`<tr><td class="num">${esc(x.date)}${x.live?'':' <span class="note">回放</span>'}</td>${trRow(x)}</tr>`).join('')||'<tr><td colspan="7" class="empty">还没有成交</td></tr>')+'</tbody>';
+  };
+  $('#dtabs').onclick=e=>{const x=e.target.closest('button');x&&show(+x.dataset.i)};show(0);
+}
+
 function render(D){
   const P=D.paper,B=D.backtest,M=D.market,F=D.factors,bm=B.metrics.computed||{};
   const t=P.targets||{};
   $('#asof').textContent=`看板更新于 ${new Date(D.built_utc).toLocaleString('zh-CN',{timeZone:'America/New_York'})}（纽约时间）`;
   const s=bm.strategy||{},q=bm.SPY||{};
-  $('#headline').textContent=`模拟盘 ${money(P.equity)}，当前 ${REG[t.regime]||t.regime||'—'}，股票仓位 ${pct(t.weights?1-(t.weights.BIL||0):null,0)}`;
-  const k=[[money(P.equity),'模拟盘净值'],[pct(P.drawdown),'距最高回撤（'+pct(-P.kill_switch,0)+' 熔断）'],[REG[t.regime]||'—','市场状态'],[pct(s.cagr),'回测年化（SPY '+pct(q.cagr)+'）'],[pct(s.max_dd),'回测最大回撤（SPY '+pct(q.max_dd)+'）'],[M?.vix?.toFixed?M.vix.toFixed(1):'—','VIX']];
-  $('#kpis').innerHTML=k.map(([v,l])=>`<div class="kpi"><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join('');
+  const BK=D.books||[];
+  const tot=BK.reduce((x,b)=>x+b.day_pnl,0);
+  $('#headline').textContent=BK.length?`模拟交易员：${BK.length} 个账户，最新一个交易日合计 ${tot>=0?'+':'−'}${money(Math.abs(tot))}`:'模拟交易员';
+  $('#kpis').innerHTML=BK.map(b=>`<div class="kpi"><b class="${cls(b.ret)}">${esc(sp(b.ret*100))}</b><span>${esc(b.name.split('：')[0])} · 最新一天 <span class="num ${cls(b.day_pnl)}">${b.day_pnl>=0?'+':'−'}${esc(money(Math.abs(b.day_pnl)))}</span></span></div>`).join('')+`<div class="kpi"><b>${esc(REG[t.regime]||'—')}</b><span>市场状态</span></div>`;
 
-  // briefs
-  const bs=D.briefs||[];
-  if(!bs.length){$('#brief').innerHTML='<p class="empty">第一份简报会在下一个交易日开盘前生成。</p>'}
-  else{
-    $('#btabs').innerHTML=bs.slice(0,8).map((b,i)=>`<button type="button" data-i="${i}" aria-pressed="${i==0}">${esc(bname(b.id))}</button>`).join('');
-    const show=i=>{$('#brief').innerHTML=md(bs[i].text);$('#btabs').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.i==i))};
-    $('#btabs').onclick=e=>{const b=e.target.closest('button');b&&show(+b.dataset.i)};show(0);
-  }
-
-  // market
-  if(!M){$('#mk').innerHTML='<p class="empty">市场快照还没有生成。</p>'}
-  else{
-    const c=M.carry||{};const fl={yen_surge:['hot','日元急升：套息平仓风险，留意高贝塔和 AI 股'],yen_firming:['warm','日元走强：套息交易承压'],calm:['','日元平稳']}[c.flag]||['',''];
-    $('#mkasof').innerHTML=`快照时间 ${esc(new Date(M.generated_utc).toLocaleString('zh-CN',{timeZone:'America/New_York'}))}（纽约） · 美元/日元 <span class="num">${esc(c.usdjpy?.toFixed?c.usdjpy.toFixed(2):'—')}</span>（1 日 ${esc(sp(c.chg_pct))}，5 日 ${esc(sp(c.chg5_pct))}） <span class="flag ${fl[0]}">${esc(fl[1])}</span>`;
-    const by={};M.quotes.forEach(r=>(by[r.group]=by[r.group]||[]).push(r));
-    $('#mk').innerHTML=GROUPS.filter(([g])=>by[g]).map(([g,name])=>{
-      const rs=by[g];const mx=Math.max(1,...rs.map(r=>Math.abs(r.chg_pct||0)));
-      return `<div class="panel"><h3>${esc(name)}</h3>`+rs.map(r=>{const v=r.chg_pct;const w=v==null?0:Math.abs(v)/mx*50;
-        const ses=r.session==='pre'?' · 盘前':r.session==='post'?' · 盘后':'';
-        return `<div class="q" title="${esc(r.ticker)} ${esc(r.as_of||'')}"><span>${esc(r.label)}<span class="note">${esc(ses)}</span></span><span class="bar"><i style="left:${v<0?50-w:50}%;width:${w}%;background:${v<0?'var(--dn)':'var(--up)'}"></i></span><span class="num ${cls(v)}" style="text-align:right">${r.error?'无数据':esc(sp(v))}</span></div>`}).join('')+'</div>'}).join('');
-  }
-
-  // paper
-  line($('#pchart'),[{name:'模拟盘',c:'var(--acc)',pts:P.history},{name:'同期 SPY',c:'var(--spy)',pts:P.benchmark}],{fmt:v=>'$'+Math.round(v).toLocaleString('en-US'),empty:'模拟盘刚开始，净值曲线会随每个交易日累积'});
-  $('#pnote').textContent=`起始资金 ${money(P.history[0]?.[1])}，现金 ${money(P.cash)}。每个交易日收盘后按信号下单，次日开盘价成交。`;
-  const W=t.weights||{};const held=Object.fromEntries((P.positions||[]).map(p=>[p.ticker,p]));
-  const names=[...new Set([...Object.keys(W),...Object.keys(held)])].sort((a,b)=>(W[b]||0)-(W[a]||0));
-  $('#pos').innerHTML='<thead><tr><th>代码</th><th class="r">持股</th><th class="r">市值</th><th class="r">现占比</th><th class="r">目标</th></tr></thead><tbody>'+
-    (names.map(n=>{const p=held[n]||{};return `<tr><td>${esc(n)}</td><td class="r num">${esc(p.qty??0)}</td><td class="r num">${esc(money(p.value))}</td><td class="r num">${esc(pct(p.weight))}</td><td class="r num">${esc(pct(W[n]))}</td></tr>`}).join('')||'<tr><td colspan="5" class="empty">还没有持仓</td></tr>')+'</tbody>';
-  const pe=P.pending||[];
-  $('#pend').innerHTML='<thead><tr><th>代码</th><th>方向</th><th class="r">数量</th><th class="r">限价</th><th>下单日</th></tr></thead><tbody>'+(pe.map(o=>`<tr><td>${esc(o.ticker)}</td><td>${o.side==='BUY'?'买入':'卖出'}</td><td class="r num">${esc(o.qty)}</td><td class="r num">${esc(o.limit)}</td><td>${esc(o.created)}</td></tr>`).join('')||'<tr><td colspan="5" class="empty">没有待成交订单</td></tr>')+'</tbody>';
+  renderBooks(D);
 
   // backtest
   const cv=B.curve;
@@ -225,13 +232,6 @@ function render(D){
   $('#fsub').textContent=`训练 ${F.train?.join(' 至 ')||'—'}，验证 ${F.validate?.join(' 至 ')||'—'}；共测试 ${F.tested} 个候选，${F.rejected} 个未过门槛。观察期因子只观察，不进仓位。`;
   $('#ftab').innerHTML='<thead><tr><th>因子</th><th>状态</th><th class="r">训练 IC</th><th class="r">训练 t</th><th class="r">验证 IC</th><th class="r">验证命中率</th><th>依据</th></tr></thead><tbody>'+(F.library.map(f=>`<tr><td>${esc(f.name)}</td><td>${esc(ST[f.status]||f.status)}</td><td class="r num">${f.train_ic?.toFixed(3)??'—'}</td><td class="r num">${f.train_t?.toFixed(2)??'—'}</td><td class="r num ${cls(f.val_ic)}">${f.val_ic?.toFixed(3)??'—'}</td><td class="r num">${pct(f.val_hit,0)}</td><td>${esc(f.hypothesis||'')}${f.source?' · '+esc(f.source):''}</td></tr>`).join('')||'<tr><td colspan="7" class="empty">因子库为空</td></tr>')+'</tbody>';
 
-  // small account
-  const S=D.small_account;
-  if(!S){$('#sa').innerHTML='<p class="empty">小资金方案还在另一条线上制定，完成后会在这里显示仓位和每日表现。</p>'}
-  else{
-    const rows=S.positions||S.holdings||[];
-    $('#sa').innerHTML=(S.summary?`<p>${esc(S.summary)}</p>`:'')+(rows.length?'<div class="scroll"><table class="stack"><thead><tr>'+Object.keys(rows[0]).map(k=>`<th>${esc(k)}</th>`).join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+Object.values(r).map(v=>`<td>${esc(typeof v==='number'?+v.toFixed(4):v)}</td>`).join('')+'</tr>').join('')+'</tbody></table></div>':'')+(S.updated?`<p class="note">更新于 ${esc(S.updated)}</p>`:'');
-  }
 }
 
 const data=window.DASH_DATA;

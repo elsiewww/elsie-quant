@@ -22,9 +22,18 @@ python -m quantlab.daily_run --skip-download
 ```
 Automation: `.github/workflows/daily.yml` (Mon–Fri after the US close) and `research.yml` (manual).
 
-## Dashboard and daily briefs
+## Paper trader and dashboard
 
-- `quantlab/market_snapshot.py` → `reports/market/snapshot.json`: Asia, Europe, yen carry, US futures, pre/post-market AI names (`market.yml`, pre-market / pre-close / evening on trading days).
-- `dashboard/build.py` → `dashboard/data.json`; `dashboard/index.html` draws it (published as a Claude artifact after each run).
-- Briefs live in `reports/briefs/YYYY-MM-DD-{premarket,preclose,postclose,evening}.md`, written by scheduled Claude sessions.
-- `state/small_account.json` (optional, from the small-account plan) shows up on the dashboard when present.
+`quantlab/books.py` runs several strategy books as paper accounts every US trading day (step added to `daily.yml`, after the factor trader):
+
+| Book | Start | Rules |
+|---|---|---|
+| `trader` | $100,000 | Trading plan: long AVGO/META/ORCL on pullback-and-reclaim above the 50-day line (2 ATR stop, 3R target, exit below the 20-day line); short SPY/IWM failed rallies at the 20-day line below the 200-day line (2R target, 10 days max). 0.5% risk per trade, AI cluster ≤ 1.5%. |
+| `small` | $6,000 | Robinhood plan: 90% core in B2 tiers (SPY/BIL by 200-day line and VIX), 10% options sleeve selling one $5-wide SPY put spread a month (~0.20 delta, ~35 DTE), priced with Black-Scholes on VIX plus skew; stops when the sleeve loses half. Fractional shares. |
+| `trend` | $100,000 | SPY when the 10-day MA is above the 200-day MA, otherwise BIL. |
+| factor | $100,000 | The existing screener account (`quantlab/trader.py`, `state/paper_account.json`). |
+
+Mechanics: signal at the close, fill at the next open with 5 bp slippage and 1 bp commission, stops and targets from the day's high/low. State lives in `state/books/<book>.json` (cash, positions, queued orders, trade log, equity history); `state/books/summary.json` is the latest day. The first run replays from 2026-01-02; trades from 2026-12-15 on are live (`live: true`). `python -m quantlab.books --reset` replays from scratch. Paper only: no broker path.
+
+- `dashboard/build.py` → `dashboard/data.json`; `dashboard/index.html` draws it (published as a Claude artifact).
+- `quantlab/market_snapshot.py` / `market.yml` (manual only) and `reports/briefs/` are from the daily briefs, stopped on 2026-12-15.

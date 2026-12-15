@@ -165,6 +165,65 @@ def briefs(limit=20):
     return out
 
 
+def _mdd(vals):
+    peak, mdd = 0, 0
+    for v in vals:
+        peak = max(peak, v); mdd = min(mdd, v / peak - 1)
+    return mdd
+
+
+def books(factor_book):
+    """Paper trader books (state/books/*.json) in one shape, plus the factor book."""
+    out = []
+    files = sorted(glob.glob(P("state", "books", "*.json")))
+    raw = [jload(f) for f in files]
+    tick = {t for b in raw if b for t in b.get("pos", {})}
+    closes, _ = last_closes(tick)
+    order = {"trader": 0, "small": 1, "trend": 2}
+    for b in sorted((b for b in raw if b), key=lambda b: order.get(b["key"], 9)):
+        h = b["hist"]
+        eq = h[-1]["equity"] if h else b["start_cash"]
+        pos = []
+        for t, v in b["pos"].items():
+            d, px = closes.get(t, (None, None))
+            q = v["qty"]
+            pos.append({"ticker": t, "qty": q, "avg": v["avg"], "price": px, "value": q * px if px else None,
+                        "upnl": q * (px - v["avg"]) if px else None, "stop": v.get("stop"), "target": v.get("target"),
+                        "opened": v.get("opened")})
+        opt = b.get("opt")
+        if opt:
+            opt = {**opt, "liability": opt["value"] * 100 * opt["n"], "upnl": (opt["credit"] - opt["value"]) * 100 * opt["n"]}
+        vals = [x["equity"] for x in h]
+        out.append({"key": b["key"], "name": b["name"], "desc": b["desc"], "start": b["start_cash"], "equity": eq,
+                    "ret": eq / b["start_cash"] - 1, "day_pnl": (h[-1]["equity"] - h[-2]["equity"]) if len(h) > 1 else 0,
+                    "max_dd": _mdd(vals), "cash": b["cash"], "asof": b.get("last"),
+                    "hist": [[x["date"], x["equity"]] for x in h], "spy": [[x["date"], x["spy"]] for x in h],
+                    "positions": pos, "option": opt, "orders": b["orders"], "trades": b["trades"][-60:],
+                    "n_trades": len(b["trades"]), "live_from": "2026-12-15"})
+    # the screener/factor account (quantlab/trader.py) in the same shape
+    fb = factor_book
+    if fb and fb.get("history"):
+        h = fb["history"]
+        start = h[0][1]
+        bl = rows(P("state", "blotter.csv"))
+        trades = [{"date": r.get("fill_date") or r.get("created"), "ticker": r["ticker"], "side": r["side"],
+                   "qty": num(r["qty"]), "px": num(r.get("fill_px")), "tag": "factor", "pnl": None,
+                   "note": r["status"], "live": True} for r in bl if r.get("status") == "FILLED"]
+        out.append({"key": "factor", "name": "因子组合：SPY 状态仓位 + 因子 + BIL", "start": start,
+                    "desc": "screener 每月第一个交易日按市场状态和因子库定目标仓位（现在熊市·波动：SPY 21%，BIL 79%），"
+                            "过合规检查后次日开盘成交；回撤 15% 熔断。2026-12-14 开始。",
+                    "equity": fb["equity"], "ret": fb["equity"] / start - 1,
+                    "day_pnl": (h[-1][1] - h[-2][1]) if len(h) > 1 else 0, "max_dd": _mdd([x[1] for x in h]),
+                    "cash": fb["cash"], "asof": h[-1][0], "hist": h,
+                    "spy": [], "positions": [{"ticker": p["ticker"], "qty": p["qty"], "avg": None, "price": p["price"],
+                                              "value": p["value"], "upnl": None, "stop": None, "target": None,
+                                              "opened": None} for p in fb["positions"]],
+                    "option": None, "orders": [{"ticker": o["ticker"], "dq": o["qty"] if o["side"] == "BUY" else -o["qty"],
+                                                "tag": "factor", "note": f"限价 {o['limit']}"} for o in fb["pending"]],
+                    "trades": trades[-60:], "n_trades": len(trades), "live_from": "2026-12-14"})
+    return out
+
+
 def main():
     data = {
         "built_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
@@ -174,6 +233,7 @@ def main():
         # filled by the small-account thread when its plan lands (state/small_account.json)
         "small_account": jload(P("state", "small_account.json")),
     }
+    data["books"] = books(data["paper"])
     with open(P("dashboard", "data.json"), "w", encoding="utf-8") as fh:
         json.dump(data, fh, ensure_ascii=False, separators=(",", ":"), default=str)
     print("dashboard/data.json", os.path.getsize(P("dashboard", "data.json")), "bytes")

@@ -20,6 +20,8 @@ jobs:
         run: python data/download_prices.py
       - name: Miner (weekly) + screener + paper trader
         run: python -m quantlab.daily_run --skip-download
+      - name: Paper trader books (trading plan, small account, trend)
+        run: python -m quantlab.books
       - name: Dashboard data
         run: python dashboard/build.py
       - name: Commit state and report
