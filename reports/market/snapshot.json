@@ -1,14 +1,14 @@
 {
- "generated_utc": "2026-12-15T01:15:34Z",
+ "generated_utc": "2026-12-15T01:16:31Z",
  "quotes": [
   {
    "ticker": "^N225",
    "label": "日经225",
    "group": "asia",
-   "last": 58288.8008,
-   "prev_close": 58629.2695,
-   "chg_pct": -0.58,
-   "chg5_pct": -2.24,
+   "last": 58247.4414,
+   "prev_close": 58678.8281,
+   "chg_pct": -0.74,
+   "chg5_pct": -2.31,
    "as_of": "2026-12-14 20:00:00-05:00",
    "session": "regular",
    "spark": [
@@ -21,17 +21,17 @@
     59354.9883,
     59814.0391,
     57564.6094,
-    58288.8008
+    58247.4414
    ]
   },
   {
    "ticker": "1306.T",
    "label": "东证指数 ETF",
    "group": "asia",
-   "last": 399.1,
-   "prev_close": 401.3,
-   "chg_pct": -0.55,
-   "chg5_pct": -2.56,
+   "last": 398.9,
+   "prev_close": 401.4,
+   "chg_pct": -0.62,
+   "chg5_pct": -2.61,
    "as_of": "2026-12-14 20:00:00-05:00",
    "session": "regular",
    "spark": [
@@ -44,7 +44,7 @@
     409.8,
     396.9,
     401.4,
-    399.1
+    398.9
    ]
   },
   {
@@ -52,8 +52,8 @@
    "label": "恒生指数",
    "group": "asia",
    "last": 22332.3691,
-   "prev_close": 22265.5605,
-   "chg_pct": 0.3,
+   "prev_close": 22227.4102,
+   "chg_pct": 0.47,
    "chg5_pct": 0.27,
    "as_of": "2026-12-14 03:00:00-05:00",
    "session": "regular",
@@ -75,8 +75,8 @@
    "label": "恒生科技",
    "group": "asia",
    "last": 3632.8201,
-   "prev_close": 3611.1001,
-   "chg_pct": 0.6,
+   "prev_close": 3560.25,
+   "chg_pct": 2.04,
    "chg5_pct": null,
    "as_of": "2026-12-14 03:00:00-05:00",
    "session": "regular",
@@ -89,8 +89,8 @@
    "label": "上证指数",
    "group": "asia",
    "last": 3632.1279,
-   "prev_close": 3630.1042,
-   "chg_pct": 0.06,
+   "prev_close": 3629.0979,
+   "chg_pct": 0.08,
    "chg5_pct": 0.37,
    "as_of": "2026-12-14 01:45:00-05:00",
    "session": "regular",
@@ -111,21 +111,23 @@
    "ticker": "399006.SZ",
    "label": "创业板指",
    "group": "asia",
-   "last": 2323.1355,
-   "prev_close": 2324.4375,
-   "chg_pct": -0.06,
+   "last": 2322.6409,
+   "prev_close": 2321.647,
+   "chg_pct": 0.04,
    "chg5_pct": null,
    "as_of": "2026-12-14 01:45:00-05:00",
    "session": "regular",
-   "spark": []
+   "spark": [
+    2322.6409
+   ]
   },
   {
    "ticker": "000688.SS",
    "label": "科创50",
    "group": "asia",
    "last": 1333.1239,
-   "prev_close": 1332.2704,
-   "chg_pct": 0.06,
+   "prev_close": 1347.0747,
+   "chg_pct": -1.04,
    "chg5_pct": null,
    "as_of": "2026-12-14 01:45:00-05:00",
    "session": "regular",
@@ -137,10 +139,10 @@
    "ticker": "^KS11",
    "label": "韩国 KOSPI",
    "group": "asia",
-   "last": 5007.9102,
-   "prev_close": 5140.7798,
-   "chg_pct": -2.58,
-   "chg5_pct": -4.14,
+   "last": 5012.2798,
+   "prev_close": 5121.0298,
+   "chg_pct": -2.12,
+   "chg5_pct": -4.05,
    "as_of": "2026-12-14 19:45:00-05:00",
    "session": "regular",
    "spark": [
@@ -153,7 +155,7 @@
     5260.8799,
     5351.0898,
     5064.3198,
-    5007.9102
+    5012.2798
    ]
   },
   {
@@ -161,8 +163,8 @@
    "label": "台湾加权",
    "group": "asia",
    "last": 36954.3008,
-   "prev_close": 37093.4805,
-   "chg_pct": -0.38,
+   "prev_close": 36814.3906,
+   "chg_pct": 0.38,
    "chg5_pct": -9.79,
    "as_of": "2026-12-14 00:15:00-05:00",
    "session": "regular",
@@ -252,7 +254,7 @@
    "ticker": "JPY=X",
    "label": "美元/日元",
    "group": "fx",
-   "last": 161.842,
+   "last": 161.834,
    "prev_close": 161.403,
    "chg_pct": 0.27,
    "chg5_pct": 0.94,
@@ -268,7 +270,7 @@
     161.094,
     161.56,
     161.41,
-    161.842
+    161.834
    ]
   },
   {
@@ -298,7 +300,7 @@
    "ticker": "EURJPY=X",
    "label": "欧元/日元",
    "group": "fx",
-   "last": 173.806,
+   "last": 173.811,
    "prev_close": 174.087,
    "chg_pct": -0.16,
    "chg5_pct": -0.28,
@@ -314,17 +316,17 @@
     175.451,
     173.865,
     174.069,
-    173.806
+    173.811
    ]
   },
   {
    "ticker": "DX-Y.NYB",
    "label": "美元指数",
    "group": "fx",
-   "last": 105.958,
+   "last": 105.953,
    "prev_close": 105.488,
-   "chg_pct": 0.45,
-   "chg5_pct": 1.26,
+   "chg_pct": 0.44,
+   "chg5_pct": 1.25,
    "as_of": "2026-12-14 20:00:00-05:00",
    "session": "regular",
    "spark": [
@@ -337,7 +339,7 @@
     104.65,
     105.67,
     105.51,
-    105.958
+    105.953
    ]
   },
   {
@@ -390,10 +392,10 @@
    "ticker": "ES=F",
    "label": "标普500期货",
    "group": "futures",
-   "last": 7071.75,
+   "last": 7068.75,
    "prev_close": 7109.0,
-   "chg_pct": -0.52,
-   "chg5_pct": -2.21,
+   "chg_pct": -0.57,
+   "chg5_pct": -2.25,
    "as_of": "2026-12-14 20:00:00-05:00",
    "session": "regular",
    "spark": [
@@ -406,17 +408,17 @@
     7264.25,
     7053.0,
     7068.75,
-    7071.75
+    7068.75
    ]
   },
   {
    "ticker": "NQ=F",
    "label": "纳指100期货",
    "group": "futures",
-   "last": 26334.0,
+   "last": 26312.75,
    "prev_close": 26416.0,
-   "chg_pct": -0.31,
-   "chg5_pct": -0.59,
+   "chg_pct": -0.39,
+   "chg5_pct": -0.67,
    "as_of": "2026-12-14 20:00:00-05:00",
    "session": "regular",
    "spark": [
@@ -429,17 +431,17 @@
     26884.25,
     26015.0,
     26322.5,
-    26334.0
+    26312.75
    ]
   },
   {
    "ticker": "RTY=F",
    "label": "罗素2000期货",
    "group": "futures",
-   "last": 2646.6001,
+   "last": 2645.3,
    "prev_close": 2657.8999,
-   "chg_pct": -0.43,
-   "chg5_pct": -3.02,
+   "chg_pct": -0.47,
+   "chg5_pct": -3.07,
    "as_of": "2026-12-14 20:00:00-05:00",
    "session": "regular",
    "spark": [
@@ -452,17 +454,17 @@
     2738.8,
     2655.1001,
     2646.3999,
-    2646.6001
+    2645.3
    ]
   },
   {
    "ticker": "YM=F",
    "label": "道指期货",
    "group": "futures",
-   "last": 49002.0,
+   "last": 48989.0,
    "prev_close": 49303.0,
-   "chg_pct": -0.61,
-   "chg5_pct": -2.93,
+   "chg_pct": -0.64,
+   "chg5_pct": -2.96,
    "as_of": "2026-12-14 20:00:00-05:00",
    "session": "regular",
    "spark": [
@@ -475,7 +477,7 @@
     50793.0,
     49184.0,
     49032.0,
-    49002.0
+    48989.0
    ]
   },
   {
@@ -505,10 +507,10 @@
    "ticker": "CL=F",
    "label": "原油",
    "group": "futures",
-   "last": 76.94,
+   "last": 77.02,
    "prev_close": 77.96,
-   "chg_pct": -1.31,
-   "chg5_pct": -5.7,
+   "chg_pct": -1.21,
+   "chg5_pct": -5.6,
    "as_of": "2026-12-14 20:00:00-05:00",
    "session": "regular",
    "spark": [
@@ -521,17 +523,17 @@
     82.01,
     81.91,
     77.2,
-    76.94
+    77.02
    ]
   },
   {
    "ticker": "GC=F",
    "label": "黄金",
    "group": "futures",
-   "last": 3691.7,
+   "last": 3692.0,
    "prev_close": 3721.7,
-   "chg_pct": -0.81,
-   "chg5_pct": -2.46,
+   "chg_pct": -0.8,
+   "chg5_pct": -2.45,
    "as_of": "2026-12-14 20:00:00-05:00",
    "session": "regular",
    "spark": [
@@ -544,17 +546,17 @@
     3801.8,
     3745.8,
     3743.7,
-    3691.7
+    3692.0
    ]
   },
   {
    "ticker": "BTC-USD",
    "label": "比特币",
    "group": "futures",
-   "last": 45626.5312,
+   "last": 45600.0586,
    "prev_close": 47585.7734,
-   "chg_pct": -4.12,
-   "chg5_pct": -9.51,
+   "chg_pct": -4.17,
+   "chg5_pct": -9.56,
    "as_of": "2026-12-14 20:15:00-05:00",
    "session": "regular",
    "spark": [
@@ -567,7 +569,7 @@
     46930.4453,
     47602.0625,
     47585.7734,
-    45626.5312
+    45600.0586
    ]
   },
   {
@@ -575,8 +577,8 @@
    "label": "台积电",
    "group": "ai_asia",
    "last": 2050.0,
-   "prev_close": 2045.0,
-   "chg_pct": 0.24,
+   "prev_close": 2010.0,
+   "chg_pct": 1.99,
    "chg5_pct": -4.21,
    "as_of": "2026-12-14 00:15:00-05:00",
    "session": "regular",
@@ -597,10 +599,10 @@
    "ticker": "8035.T",
    "label": "东京电子",
    "group": "ai_asia",
-   "last": 7809.0,
-   "prev_close": 7819.0,
-   "chg_pct": -0.13,
-   "chg5_pct": -11.09,
+   "last": 7800.0,
+   "prev_close": 7821.0,
+   "chg_pct": -0.27,
+   "chg5_pct": -11.19,
    "as_of": "2026-12-14 20:00:00-05:00",
    "session": "regular",
    "spark": [
@@ -613,17 +615,17 @@
     8025.0,
     7692.0,
     7821.0,
-    7809.0
+    7800.0
    ]
   },
   {
    "ticker": "6857.T",
    "label": "爱德万测试",
    "group": "ai_asia",
-   "last": 25990.0,
-   "prev_close": 26460.0,
-   "chg_pct": -1.78,
-   "chg5_pct": -7.29,
+   "last": 25945.0,
+   "prev_close": 26585.0,
+   "chg_pct": -2.41,
+   "chg5_pct": -7.45,
    "as_of": "2026-12-14 20:00:00-05:00",
    "session": "regular",
    "spark": [
@@ -636,17 +638,17 @@
     27015.0,
     25500.0,
     26585.0,
-    25990.0
+    25945.0
    ]
   },
   {
    "ticker": "9984.T",
    "label": "软银集团",
    "group": "ai_asia",
-   "last": 3543.0,
-   "prev_close": 3528.0,
-   "chg_pct": 0.43,
-   "chg5_pct": 5.38,
+   "last": 3534.0,
+   "prev_close": 3512.0,
+   "chg_pct": 0.63,
+   "chg5_pct": 5.12,
    "as_of": "2026-12-14 20:00:00-05:00",
    "session": "regular",
    "spark": [
@@ -659,17 +661,17 @@
     3458.0,
     3318.0,
     3512.0,
-    3543.0
+    3534.0
    ]
   },
   {
    "ticker": "6920.T",
    "label": "Lasertec",
    "group": "ai_asia",
-   "last": 38130.0,
-   "prev_close": 38390.0,
-   "chg_pct": -0.68,
-   "chg5_pct": 0.21,
+   "last": 38110.0,
+   "prev_close": 38720.0,
+   "chg_pct": -1.58,
+   "chg5_pct": 0.16,
    "as_of": "2026-12-14 20:00:00-05:00",
    "session": "regular",
    "spark": [
@@ -682,17 +684,17 @@
     37110.0,
     36360.0,
     38720.0,
-    38130.0
+    38110.0
    ]
   },
   {
    "ticker": "000660.KS",
    "label": "SK 海力士",
    "group": "ai_asia",
-   "last": 1146000.0,
-   "prev_close": 1200500.0,
-   "chg_pct": -4.54,
-   "chg5_pct": -9.76,
+   "last": 1147000.0,
+   "prev_close": 1191000.0,
+   "chg_pct": -3.69,
+   "chg5_pct": -9.69,
    "as_of": "2026-12-14 19:45:00-05:00",
    "session": "regular",
    "spark": [
@@ -705,17 +707,17 @@
     1268000.0,
     1165000.0,
     1191000.0,
-    1146000.0
+    1147000.0
    ]
   },
   {
    "ticker": "005930.KS",
    "label": "三星电子",
    "group": "ai_asia",
-   "last": 174000.0,
-   "prev_close": 176300.0,
-   "chg_pct": -1.3,
-   "chg5_pct": -6.95,
+   "last": 174200.0,
+   "prev_close": 175500.0,
+   "chg_pct": -0.74,
+   "chg5_pct": -6.84,
    "as_of": "2026-12-14 19:45:00-05:00",
    "session": "regular",
    "spark": [
@@ -728,21 +730,20 @@
     186900.0,
     175900.0,
     175500.0,
-    174000.0
+    174200.0
    ]
   },
   {
    "ticker": "9988.HK",
    "label": "阿里巴巴",
    "group": "ai_asia",
-   "last": 85.2,
-   "prev_close": 85.05,
-   "chg_pct": 0.18,
-   "chg5_pct": 0.77,
+   "last": 82.65,
+   "prev_close": 84.4,
+   "chg_pct": -2.07,
+   "chg5_pct": -3.67,
    "as_of": "2026-12-14 03:00:00-05:00",
    "session": "regular",
    "spark": [
-    87.35,
     86.7,
     86.2,
     83.75,
@@ -751,21 +752,21 @@
     85.8,
     85.3,
     84.4,
-    85.2
+    85.2,
+    82.65
    ]
   },
   {
    "ticker": "0700.HK",
    "label": "腾讯",
    "group": "ai_asia",
-   "last": 351.2,
-   "prev_close": 350.4,
-   "chg_pct": 0.23,
-   "chg5_pct": 3.54,
+   "last": 335.0,
+   "prev_close": 347.2,
+   "chg_pct": -3.51,
+   "chg5_pct": -4.12,
    "as_of": "2026-12-14 03:00:00-05:00",
    "session": "regular",
    "spark": [
-    350.0,
     345.0,
     341.8,
     334.4,
@@ -774,21 +775,21 @@
     347.6,
     349.4,
     347.2,
-    351.2
+    351.2,
+    335.0
    ]
   },
   {
    "ticker": "9888.HK",
    "label": "百度",
    "group": "ai_asia",
-   "last": 64.45,
-   "prev_close": 63.9,
-   "chg_pct": 0.86,
-   "chg5_pct": 3.12,
+   "last": 63.5,
+   "prev_close": 62.2,
+   "chg_pct": 2.09,
+   "chg5_pct": 2.5,
    "as_of": "2026-12-14 03:00:00-05:00",
    "session": "regular",
    "spark": [
-    64.0,
     65.05,
     64.25,
     61.8,
@@ -797,21 +798,21 @@
     61.85,
     62.8,
     62.2,
-    64.45
+    64.45,
+    63.5
    ]
   },
   {
    "ticker": "0981.HK",
    "label": "中芯国际",
    "group": "ai_asia",
-   "last": 50.6,
-   "prev_close": 50.5,
-   "chg_pct": 0.2,
-   "chg5_pct": -1.94,
+   "last": 51.0,
+   "prev_close": 50.05,
+   "chg_pct": 1.9,
+   "chg5_pct": -1.73,
    "as_of": "2026-12-14 03:00:00-05:00",
    "session": "regular",
    "spark": [
-    53.3,
     54.1,
     53.25,
     50.85,
@@ -820,7 +821,8 @@
     52.0,
     51.4,
     50.05,
-    50.6
+    50.6,
+    51.0
    ]
   },
   {
@@ -828,13 +830,12 @@
    "label": "小米",
    "group": "ai_asia",
    "last": 25.2,
-   "prev_close": 24.8,
-   "chg_pct": 1.61,
-   "chg5_pct": 4.13,
+   "prev_close": 24.1,
+   "chg_pct": 4.56,
+   "chg5_pct": 0.96,
    "as_of": "2026-12-14 03:00:00-05:00",
    "session": "regular",
    "spark": [
-    25.66,
     24.92,
     24.44,
     24.02,
@@ -843,6 +844,7 @@
     24.66,
     24.28,
     24.1,
+    25.2,
     25.2
    ]
   },
@@ -851,8 +853,8 @@
    "label": "寒武纪",
    "group": "ai_asia",
    "last": 973.77,
-   "prev_close": 981.31,
-   "chg_pct": -0.77,
+   "prev_close": 1001.55,
+   "chg_pct": -2.77,
    "chg5_pct": -3.11,
    "as_of": "2026-12-14 01:45:00-05:00",
    "session": "regular",
@@ -1308,7 +1310,7 @@
   }
  ],
  "carry": {
-  "usdjpy": 161.842,
+  "usdjpy": 161.834,
   "chg_pct": 0.27,
   "chg5_pct": 0.94,
   "flag": "calm"
