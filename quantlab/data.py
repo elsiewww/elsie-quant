@@ -13,6 +13,7 @@ ETFS = {
     "SPY", "QQQ", "IWM", "DIA", "BIL", "TLT", "IEF", "GLD", "HYG", "XLK", "XLF", "XLE", "XLV",
     "XLY", "XLP", "XLI", "XLB", "XLU", "XLRE", "XLC", "SMH", "MTUM", "VLUE", "QUAL",
     "USMV", "SIZE", "IWF", "BIL", "^VIX",
+    "TQQQ", "UPRO", "SPXL", "QLD", "SSO", "SOXL", "TMF",   # leveraged ETFs for the aggressive books
 }
 
 # GICS sector per stock. config/universe.csv = S&P 500 constituents (source:
@@ -50,6 +51,13 @@ def load_panel(path: str | None = None) -> Panel:
         if not os.path.exists(path) and os.path.exists(path + ".gz"):
             path = path + ".gz"
     df = pd.read_csv(path, parse_dates=["date"])
+    # data/etf_prices.csv.gz is refreshed daily (small); add tickers the big file doesn't have yet
+    etf = os.path.join(ROOT, "data", "etf_prices.csv.gz")
+    if os.path.exists(etf) and os.path.abspath(path) != os.path.abspath(etf):
+        e = pd.read_csv(etf, parse_dates=["date"])
+        e = e[~e["ticker"].isin(set(df["ticker"]))]
+        if len(e):
+            df = pd.concat([df, e], ignore_index=True)
     df["date"] = pd.to_datetime(df["date"]).dt.tz_localize(None).dt.normalize()
     df = df.drop_duplicates(["date", "ticker"], keep="last")
     wide = {c: df.pivot(index="date", columns="ticker", values=c).sort_index()
