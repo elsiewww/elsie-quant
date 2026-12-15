@@ -116,10 +116,16 @@ def snapshot():
                 # the daily bar for the same session exists: its close is the official one
                 # (15-minute bars can miss the closing auction)
                 last = float(d.iloc[-1])
+            # previous session close: the later of the daily bars before today and the intraday
+            # bars of the previous session (Yahoo's daily bar for some Asian indices lags a day;
+            # on the same date the daily close wins because it includes the closing auction)
+            dprev = dprev_date = None
             if d is not None:
                 before = d[d.index.date < today]
-                prev = float(before.iloc[-1]) if len(before) else None
-            if prev is None and len(days) > 1:
+                if len(before):
+                    dprev, dprev_date = float(before.iloc[-1]), before.index[-1].date()
+            prev = dprev
+            if t not in us and len(days) > 1 and (dprev_date is None or days[-2] > dprev_date):
                 prev = float(i[local.date == days[-2]].iloc[-1])
         if last is None and d is not None:
             last, last_t = float(d.iloc[-1]), d.index[-1]
