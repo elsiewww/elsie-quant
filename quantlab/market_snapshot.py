@@ -50,6 +50,20 @@ WATCH = [
 US_GROUPS = {"us", "us_ai"}
 
 
+TZ = [(("^N225", ".T"), "Asia/Tokyo"), (("^HSI", ".HK"), "Asia/Hong_Kong"),
+      ((".SS", ".SZ"), "Asia/Shanghai"), (("^KS11", ".KS"), "Asia/Seoul"), (("^TWII", ".TW"), "Asia/Taipei"),
+      (("^FTSE",), "Europe/London"), (("^GDAXI", "^STOXX50E", ".DE", ".AS"), "Europe/Berlin")]
+
+
+def _tz(t):
+    """Exchange time zone, so a bar is counted on its own session date (a batch download puts
+    every ticker on one shared index, where Tokyo's morning shows up as the previous US evening)."""
+    for keys, tz in TZ:
+        if any(t == k or t.endswith(k) for k in keys):
+            return tz
+    return "America/New_York"
+
+
 def _pct(a, b):
     try:
         return round((float(a) / float(b) - 1) * 100, 2)
@@ -104,6 +118,8 @@ def snapshot():
         last = prev = five = None
         last_t, session = None, "regular"
         if i is not None:
+            idx = i.index if i.index.tz is not None else i.index.tz_localize("UTC")
+            i = pd.Series(i.values, index=idx.tz_convert(_tz(t)))
             local = i.index  # exchange-local timestamps
             days = sorted(set(local.date))
             today = days[-1]
