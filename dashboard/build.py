@@ -334,6 +334,8 @@ def main():
         "backtest": backtest(), "paper": paper(), "factors": factors(),
         "market": jload(P("reports", "market", "snapshot.json")),
         "briefs": briefs(),
+        # backtest/ranking/ranking.py: every strategy by month and year vs SPY (Elsie 12-16)
+        "ranking": jload(P("backtest", "ranking", "ranking.json")),
         # filled by the small-account thread when its plan lands (state/small_account.json)
         "small_account": jload(P("state", "small_account.json")),
     }
