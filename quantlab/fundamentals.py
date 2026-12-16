@@ -64,6 +64,49 @@ def _annual(item: str) -> pd.DataFrame:
     return d[(d["item"] == item) & d["days"].between(330, 400)]
 
 
+def _ttm_rows(item: str) -> pd.DataFrame:
+    """Trailing-twelve-month value at every 10-Q / 10-K filing (BACKLOG #2, 2026-12-16).
+
+    TTM = last annual + this year-to-date - last year's same year-to-date. The annual
+    used must end between last year's YTD end and this YTD end (the fiscal year in
+    between) and be filed by this filing's date, so nothing is known early.
+    Returns ticker, filed, end, val (and prev = the TTM a year earlier when known).
+    """
+    d = _raw()
+    d = d[(d["item"] == item) & d["days"].notna()]
+    ann = d[d["days"].between(330, 400)]
+    ytd = d[d["days"].between(80, 290)]
+    # per period end keep the longest duration (YTD, not the 3-month figure)
+    ytd = ytd.sort_values("days").drop_duplicates(["ticker", "end"], keep="last")
+    out = []
+    for t, g in ytd.groupby("ticker"):
+        a = ann[ann["ticker"] == t]
+        for r in g.itertuples():
+            p = g[(abs((r.end - g["end"]).dt.days - 365) <= 20) & (abs(g["days"] - r.days) <= 15)
+                  & (g["filed"] <= r.filed)]
+            if p.empty:
+                continue
+            p = p.iloc[-1]
+            aa = a[(a["end"] > p["end"]) & (a["end"] < r.end) & (a["filed"] <= r.filed)]
+            if aa.empty:
+                continue
+            out.append({"ticker": t, "filed": r.filed, "end": r.end,
+                        "val": aa["val"].iloc[-1] + r.val - p["val"]})
+    for r in ann.itertuples():
+        out.append({"ticker": r.ticker, "filed": r.filed, "end": r.end, "val": r.val})
+    o = pd.DataFrame(out, columns=["ticker", "filed", "end", "val"]).sort_values(["ticker", "end", "filed"])
+    o = o.drop_duplicates(["ticker", "end"], keep="first")
+    # the same figure one year earlier, for growth
+    prev = []
+    for t, g in o.groupby("ticker"):
+        for r in g.itertuples():
+            q = g[(abs((r.end - g["end"]).dt.days - 365) <= 20) & (g["filed"] <= r.filed)]
+            prev.append(q["val"].iloc[-1] if len(q) else np.nan)
+    o = o.sort_values(["ticker", "end", "filed"])
+    o["prev"] = prev
+    return o
+
+
 def _instant(item: str) -> pd.DataFrame:
     d = _raw()
     return d[(d["item"] == item) & d["start"].isna()]
@@ -103,6 +146,11 @@ class F:
         elif key == "gp":
             gp = self.get("gp_raw")
             v = gp.fillna(self.get("rev") - self.get("cogs"))
+        elif key in ("ttm_ni", "ttm_cfo"):
+            v = _to_panel(_ttm_rows(key[4:]), i, c, stale=130)
+        elif key == "ni_growth":
+            r = _ttm_rows("ni")
+            v = _to_panel(r.assign(val=r["val"] - r["prev"]).dropna(subset=["val"]), i, c, stale=130)
         elif key in ("assets", "equity"):
             v = _to_panel(_instant(key), i, c)
         elif key == "assets_growth":
@@ -181,6 +229,16 @@ FACTORS = {
     "f_filing_drift": (lambda p: _f(p).get("filing_ret"), "drift",
                        "price reaction to a 10-Q/10-K filing keeps drifting for ~3 months",
                        "Bernard & Thomas (1989); Chan, Jegadeesh & Lakonishok (1996) JF"),
+    # quarterly TTM (BACKLOG #2, 2026-12-16): fresher than the last 10-K
+    "f_ttm_ey": (lambda p: _f(p).get("ttm_ni") / _f(p).get("mcap"), "value",
+                 "high trailing-12-month earnings yield outperforms", "Basu (1977) JF"),
+    "f_ttm_roa": (lambda p: _f(p).get("ttm_ni") / _pos(_f(p).get("assets")), "quality",
+                  "high trailing-12-month ROA outperforms", "Fama & French (2015)"),
+    "f_ttm_cfp": (lambda p: _f(p).get("ttm_cfo") / _f(p).get("mcap"), "value",
+                  "high trailing-12-month cash flow yield outperforms", "Lakonishok, Shleifer & Vishny (1994)"),
+    "f_ni_growth": (lambda p: _f(p).get("ni_growth") / _pos(_f(p).get("assets")), "drift",
+                    "year-over-year growth in TTM earnings (scaled by assets) keeps drifting",
+                    "Foster, Olsen & Shevlin (1984) AR; Chan, Jegadeesh & Lakonishok (1996) JF"),
     # composites (BACKLOG #2, 2026-12-16): single signals were close but under the gates
     "f_quality": (lambda p: _rank_mean(_f(p).get("gp") / _pos(_f(p).get("assets")),
                                        _f(p).get("ni") / _pos(_f(p).get("assets")),
