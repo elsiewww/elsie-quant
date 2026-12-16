@@ -1,0 +1,53 @@
+name: events
+# Event-driven research + daily event scanner and $5k event paper book (paper only).
+on:
+  schedule:
+    - cron: "15 22 * * 1-5"   # weekdays after the close: scan + book
+    - cron: "0 14 * * 0"      # Sundays: refresh SEC earnings dates + rerun the study
+  workflow_dispatch:
+    inputs:
+      study:
+        description: "refresh SEC/macro data and rerun the event study"
+        type: boolean
+        default: true
+  push:
+    branches: [claude/project-thread-5lh2nl]
+    paths: ["quantlab/events.py", "quantlab/event_book.py", "data/download_events.py", ".github/workflows/events.yml"]
+permissions:
+  contents: write
+concurrency: events
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Prices (stocks + ETFs)
+        run: python data/download_prices.py
+      - name: Study day?
+        id: mode
+        run: |
+          if [ "${{ github.event_name }}" = "push" ] || [ "${{ github.event.schedule }}" = "0 14 * * 0" ] || [ "${{ inputs.study }}" = "true" ]; then echo "study=1" >> $GITHUB_OUTPUT; fi
+      - name: Event calendars + cross-asset prices (SEC on study days)
+        env:
+          SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
+        run: |
+          if [ "${{ steps.mode.outputs.study }}" = "1" ]; then python data/download_events.py; else python data/download_events.py --skip-sec; fi
+      - name: Event study (train 2010-22, validate 2023-26)
+        if: steps.mode.outputs.study == '1'
+        run: python -m quantlab.events > reports/events_study_log.txt 2>&1; tail -40 reports/events_study_log.txt
+      - name: Daily scan + event book
+        if: github.event_name != 'push'
+        run: python -m quantlab.event_book
+      - name: Commit
+        run: |
+          git config user.name "quant-bot"
+          git config user.email "quant-bot@users.noreply.github.com"
+          git add state/events reports/events reports/EVENTS.md reports/events_study_log.txt data/macro_dates.csv data/macro_prices.csv.gz data/earnings_dates.csv.gz 2>/dev/null || true
+          git diff --cached --quiet || git commit -m "events $(date -u +%F)"
+          git pull --rebase --autostash -X theirs origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}"
