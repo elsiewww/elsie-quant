@@ -153,6 +153,14 @@ def _pos(x):
     return x.where(x > 0)
 
 
+def _rank_mean(*frames):
+    """Average of cross-sectional percentile ranks; a stock needs at least half the inputs."""
+    rs = [f.replace([np.inf, -np.inf], np.nan).rank(axis=1, pct=True) for f in frames]
+    n = sum(r.notna().astype(int) for r in rs)
+    tot = sum(r.fillna(0) for r in rs)
+    return (tot / n).where(n >= (len(rs) + 1) // 2)
+
+
 FACTORS = {
     # name: (fn, family, hypothesis, source)
     "f_ey": (lambda p: _f(p).get("ni") / _f(p).get("mcap"), "value",
@@ -173,6 +181,18 @@ FACTORS = {
     "f_filing_drift": (lambda p: _f(p).get("filing_ret"), "drift",
                        "price reaction to a 10-Q/10-K filing keeps drifting for ~3 months",
                        "Bernard & Thomas (1989); Chan, Jegadeesh & Lakonishok (1996) JF"),
+    # composites (BACKLOG #2, 2026-12-16): single signals were close but under the gates
+    "f_quality": (lambda p: _rank_mean(_f(p).get("gp") / _pos(_f(p).get("assets")),
+                                       _f(p).get("ni") / _pos(_f(p).get("assets")),
+                                       -(_f(p).get("ni") - _f(p).get("cfo")) / _pos(_f(p).get("assets")),
+                                       -_f(p).get("assets_growth")), "quality",
+                  "a composite of profitability, low accruals and low investment outperforms",
+                  "Asness, Frazzini & Pedersen (2019) RAST 'Quality minus junk'"),
+    "f_qv": (lambda p: _rank_mean(_f(p).get("gp") / _pos(_f(p).get("assets")),
+                                  -(_f(p).get("ni") - _f(p).get("cfo")) / _pos(_f(p).get("assets")),
+                                  _f(p).get("cfo") / _f(p).get("mcap"),
+                                  _f(p).get("ni") / _f(p).get("mcap")), "quality",
+             "cheap and profitable outperforms", "Novy-Marx (2013) JFE; Piotroski & So (2012) RFS"),
 }
 
 
