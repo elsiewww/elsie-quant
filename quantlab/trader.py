@@ -165,6 +165,7 @@ def run(targets_path=None, verbose=True, rebalance=True):
     # one row per day: a same-day re-run replaces the row instead of appending a duplicate
     acct["history"] = [h for h in acct["history"] if h["date"] != str(asof.date())]
     acct["history"].append({"date": str(asof.date()), "equity": round(equity, 2), "cash": round(acct["cash"], 2)})
+    acct["history"].sort(key=lambda h: h["date"])  # a re-run of an earlier day must not land after later days
 
     # 3. targets -> proposed orders
     if targets_path is None:

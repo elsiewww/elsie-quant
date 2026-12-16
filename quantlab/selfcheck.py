@@ -86,12 +86,23 @@ def run() -> dict:
         hd = [h["date"] for h in a.get("history", [])]
         if len(set(hd)) != len(hd):
             issues.append("factor: duplicate dates in history")
-        if hd and hd[-1] != f"{last:%Y-%m-%d}":
+        if hd != sorted(hd):
+            issues.append("factor: history is not in date order")
+        hd = sorted(set(hd))
+        if hd and hd[-1] > f"{last:%Y-%m-%d}":
+            feed.append(f"factor: marked to {hd[-1]}, data feed ends {last:%Y-%m-%d}")
+        elif hd and hd[-1] != f"{last:%Y-%m-%d}":
             issues.append(f"factor: marked to {hd[-1]}, latest trading day is {last:%Y-%m-%d}")
+        if hd:
+            want = [f"{d:%Y-%m-%d}" for d in idx if hd[0] <= f"{d:%Y-%m-%d}" <= min(hd[-1], f"{last:%Y-%m-%d}")]
+            missing = sorted(set(want) - set(hd))
+            if missing:
+                issues.append(f"factor: missed days {missing[:5]}")
         px = p.close.loc[last]
         val = a["cash"] + sum(q * px.get(t, np.nan) for t, q in a.get("positions", {}).items())
-        if a.get("history") and hd[-1] == f"{last:%Y-%m-%d}" and abs(val - a["history"][-1]["equity"]) > 0.005 * val:
-            issues.append(f"factor: equity {a['history'][-1]['equity']:,.2f} does not match cash + positions {val:,.2f}")
+        h_last = max(a.get("history", []), key=lambda h: h["date"], default=None)
+        if h_last and h_last["date"] == f"{last:%Y-%m-%d}" and abs(val - h_last["equity"]) > 0.005 * val:
+            issues.append(f"factor: equity {h_last['equity']:,.2f} does not match cash + positions {val:,.2f}")
     # factor book targets
     tg = sorted(glob.glob(os.path.join(ROOT, "state", "targets_*.json")))
     if tg:
