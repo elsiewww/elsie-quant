@@ -13,7 +13,8 @@
   "trend": 0.2,
   "factor": 0.2,
   "aggr": 0.6,
-  "aggr_vt": 0.5
+  "aggr_vt": 0.5,
+  "events": 0.25
  },
  "milestones": [
   {
