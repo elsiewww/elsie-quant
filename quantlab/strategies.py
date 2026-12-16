@@ -565,6 +565,9 @@ def write_report(df, bench, need, n_trials):
         L.append(f"| {fam} | {SOURCES[fam]} | `{r['name']}` | {_pct(r.train_cagr)} | {r.train_sharpe:.2f} | "
                  f"{_pct(r.train_mdd)} | {_pct(r.val_cagr)} | {r.val_sharpe:.2f} | {r.boot:.2f} | "
                  f"{r.family_share:.0%} | {'通过' if r['pass'] else '、'.join(why)} |")
+    notes = os.path.join(os.path.dirname(REPORT), "STRATEGIES_NOTES.md")
+    if os.path.exists(notes):           # hand-written findings survive the daily rewrite
+        L += ["", open(notes).read().strip()]
     os.makedirs(os.path.dirname(REPORT), exist_ok=True)
     with open(REPORT, "w") as f:
         f.write("\n".join(L) + "\n")
