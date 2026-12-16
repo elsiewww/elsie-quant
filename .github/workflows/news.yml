@@ -1,0 +1,35 @@
+name: news
+# Live news archive (quantlab/news.py -> data/news/YYYY-MM.csv.gz). Titles + links from free feeds.
+on:
+  schedule:
+    - cron: "17 * * * *"      # every hour
+  workflow_dispatch:
+  push:
+    branches: [claude/project-thread-5lh2nl]
+    paths: ["quantlab/news.py", ".github/workflows/news.yml"]
+permissions:
+  contents: write
+concurrency: news
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install pandas
+      - name: Fetch and archive
+        env:
+          SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
+        run: python -m quantlab.news fetch
+      - name: Commit
+        run: |
+          git config user.name "quant-bot"
+          git config user.email "quant-bot@users.noreply.github.com"
+          git add data/news
+          git diff --cached --quiet && exit 0
+          git commit -m "news $(date -u +'%F %H:00')"
+          for i in 1 2 3; do git pull --rebase -X theirs origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}" && break; sleep 5; done
