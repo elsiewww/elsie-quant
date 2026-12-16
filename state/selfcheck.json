@@ -1,5 +1,11 @@
 {
- "asof": "2026-12-15",
+ "asof": "2026-12-14",
  "books_checked": 6,
- "issues": []
+ "issues": [
+  "aggr: marked to 2026-12-15, latest trading day is 2026-12-14",
+  "aggr_vt: marked to 2026-12-15, latest trading day is 2026-12-14",
+  "small: marked to 2026-12-15, latest trading day is 2026-12-14",
+  "trader: marked to 2026-12-15, latest trading day is 2026-12-14",
+  "trend: marked to 2026-12-15, latest trading day is 2026-12-14"
+ ]
 }
