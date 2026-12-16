@@ -3,7 +3,8 @@
 Every US trading day after the close (workflow events.yml):
   1. scan today's attention events (big gap / big move on heavy volume, market and cross-asset
      shocks, FOMC / CPI days) with the same definitions as quantlab/events.py
-  2. attach the latest Yahoo headlines for each stock event (what the news was)
+  2. attach headlines for each stock event (what the news was): news archive first
+     (quantlab/news.py, data/news/), live Yahoo RSS as fallback
   3. append them to state/events/live_log.csv and fill in the 1/5/20-day forward excess return
      of older rows, so every pattern is also tracked out of sample, live
   4. run the event book: only rules with status "validated" in state/events/rules.json trade.
@@ -199,7 +200,13 @@ def main():
     for e in events:
         if e["kind"] == "stock" and e["ticker"] not in seen and not a.no_news:
             seen.add(e["ticker"])
-            e["news"] = " | ".join(headlines(e["ticker"]))
+            arch = []
+            try:
+                from .news import recent_for
+                arch = recent_for(e["ticker"], str(day.date()))
+            except Exception:  # noqa: BLE001
+                pass
+            e["news"] = " | ".join(arch or headlines(e["ticker"]))
     news = {e["ticker"]: e.get("news", "") for e in events if e.get("news")}
     for e in events:
         if e["kind"] == "stock" and not e.get("news"):
