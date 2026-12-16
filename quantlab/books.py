@@ -37,7 +37,7 @@ FEE = 1 / 1e4        # 1 bp commission
 OPT_FEE = 0.65       # per option contract per leg (typical broker fee)
 
 BOOKS = {
-    "trader": {"name": "交易员：交易计划", "cash": 100_000,
+    "trader": {"name": "交易员：交易计划", "cash": 100_000, "sweep": True,  # idle cash earns ~T-bill - 0.5% (from 12-16)
                "desc": "多 AVGO/META/ORCL（站上 50 日线后回踩 10 日线、收盘重新站上前一天高点才进，2 ATR 止损，3R 止盈，跌破 20 日线出）；"
                        "SPY/IWM 在 200 日线下方反弹到 20 日线失败时做空（止损在反弹高点上 0.5 ATR，2R 止盈，最多拿 10 天）。"
                        "每笔风险 0.5% 净值，AI 三只合计不超过 1.5%。"},
@@ -379,7 +379,7 @@ def strat_trader(bk, p, ind, d):
                 ai_risk += qty * stop_d
                 bk["orders"].append({"ticker": t, "dq": qty, "tag": "ai_long", "stop": c[t] - stop_d, "rmult": 3,
                                      "note": "回踩后收盘站上前高"})
-    for t in SHORTS:
+    for t in (SHORTS if BOOKS[bk["key"]].get("shorts", True) else []):
         if t in bk["pos"] or pd.isna(atr[t]):
             continue
         if c[t] < ma200[t] and h[t] >= ma20[t] and c[t] < ma20[t] and c[t] < p.open.at[d, t]:
@@ -412,7 +412,23 @@ STRATS = {"trader": strat_trader, "small": strat_small, "trend": strat_trend,
 
 # ---------- driver ----------
 
+SWEEP_HAIRCUT = 0.005  # broker pays roughly T-bill yield minus ~0.5%/yr on idle cash
+
+
+def _sweep(bk, p, d):
+    """Interest on idle cash (broker cash sweep), approximated by BIL's daily return minus a haircut."""
+    if not BOOKS[bk["key"]].get("sweep") or bk["cash"] <= 0 or "BIL" not in p.close:
+        return
+    i = p.close.index.get_loc(d)
+    if i == 0:
+        return
+    r = p.close["BIL"].iloc[i] / p.close["BIL"].iloc[i - 1] - 1
+    if np.isfinite(r):
+        bk["cash"] *= 1 + r - SWEEP_HAIRCUT / 252
+
+
 def step(bk, p, ind, d):
+    _sweep(bk, p, d)
     _fill_orders(bk, p, d)
     _intraday_exits(bk, p, d)
     STRATS[bk["key"]](bk, p, ind, d)

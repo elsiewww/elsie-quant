@@ -2,6 +2,9 @@ name: daily-paper-trading
 on:
   schedule:
     - cron: "30 21 * * 1-5"   # 21:30 UTC = after the US close (16:30 ET winter / 17:30 ET summer)
+    # backups: GitHub delayed the 12-15 run by 12 hours. Re-runs are safe (books only step new days).
+    - cron: "45 23 * * 1-5"
+    - cron: "20 2 * * 2-6"
   workflow_dispatch:
 permissions:
   contents: write
