@@ -34,6 +34,7 @@ import pandas as pd
 from .data import ROOT
 
 ETF_FILE = os.path.join(ROOT, "data", "etf_prices.csv.gz")
+RESEARCH_FILE = os.path.join(ROOT, "data", "research_etfs.csv.gz")   # wider research universe, optional
 OUT = os.path.join(ROOT, "state", "strategies")
 REPORT = os.path.join(ROOT, "reports", "STRATEGIES.md")
 COST = 5 / 1e4           # per unit of one-way turnover
@@ -56,6 +57,9 @@ def settings():
 # ---------- data ----------
 def load():
     d = pd.read_csv(ETF_FILE, parse_dates=["date"])
+    if os.path.exists(RESEARCH_FILE):
+        x = pd.read_csv(RESEARCH_FILE, parse_dates=["date"])
+        d = pd.concat([d, x[~x["ticker"].isin(d["ticker"].unique())]], ignore_index=True)
     close = d.pivot(index="date", columns="ticker", values="close").sort_index()
     opn = d.pivot(index="date", columns="ticker", values="open").sort_index()
     return close, opn
@@ -420,6 +424,81 @@ def s_timing_ens(m, t="SPY", L=2):
     return pd.DataFrame({k: e}), {k: m.lev(t, L)}
 
 
+BROAD = ("SPY", "QQQ", "IWM", "EFA", "EEM", "EWJ", "VGK", "VNQ", "TLT", "IEF", "LQD", "HYG", "TIP",
+         "EMB", "GLD", "SLV", "DBC", "USO", "DBA", "UUP", "FXE", "FXY", "XLE", "XLK", "XLV", "XLU")
+
+
+def s_mtsmom(m, lb=252, target=0.10, L=1, gross_cap=2.0):
+    """Moskowitz-Ooi-Pedersen (2012) / Pitkajarvi et al. (2020) applied to a broad ETF
+    universe (26 equity, bond, credit, commodity and FX ETFs): long-only, each asset
+    with positive lb-day return gets inverse-vol weight, the book is scaled to `target`
+    annual vol (63-day estimate) and run at L-x."""
+    u = [t for t in BROAD if t in m.close]
+    me = _month_ends(m)
+    mom = m.close[u].pct_change(lb)
+    vol = m.ret[u].rolling(63).std() * math.sqrt(252)
+    raw = ((mom > 0).astype(float) / vol).where(mom.notna(), 0).fillna(0)
+    w = raw.div(raw.sum(axis=1).replace(0, np.nan), axis=0).fillna(0)
+    pv = (w.shift(1) * m.ret[u]).sum(axis=1).rolling(63).std() * math.sqrt(252)
+    scale = (target / pv).clip(upper=gross_cap).fillna(0)
+    w = w.mul(scale, axis=0)
+    w = w.loc[w.index.isin(me)]
+    return w.reindex(m.idx).ffill().fillna(0), {t: m.lev(t, L) for t in u}
+
+
+def _m13612(m, u):
+    me = pd.Index(_month_ends(m))
+    c = m.close[u].loc[me]
+    return (12 * c.pct_change(1) + 4 * c.pct_change(3) + 2 * c.pct_change(6) + c.pct_change(12)), me
+
+
+def s_vaa(m, top=2, B=4, L=1):
+    """Keller & Keuning (2017) Vigilant Asset Allocation, G12 universe: 13612W momentum;
+    each offensive asset with negative momentum moves 1/B of the book to the best
+    defensive asset (SHY/IEF/LQD); the rest goes equally to the top `top` offensive."""
+    off = ["SPY", "IWM", "QQQ", "VGK", "EWJ", "EEM", "VNQ", "DBC", "GLD", "TLT", "HYG", "LQD"]
+    dfn = ["SHY", "IEF", "LQD"]
+    mo, me = _m13612(m, off)
+    md, _ = _m13612(m, dfn)
+    rows = {}
+    for d in me[13:]:
+        o, q = mo.loc[d].dropna(), md.loc[d].dropna()
+        if len(o) < len(off):
+            continue
+        bad = int((o <= 0).sum())
+        cf = min(1.0, bad / B)
+        w = pd.Series(0.0, index=off + ["SHY", "IEF"])
+        for t in o.sort_values(ascending=False).index[:top]:
+            w[t] += (1 - cf) / top
+        w[q.idxmax()] += cf
+        rows[d] = w
+    w = pd.DataFrame(rows).T
+    return w.reindex(m.idx).ffill().fillna(0), {t: m.lev(t, L) for t in w.columns}
+
+
+def s_daa(m, top=6, L=1):
+    """Keller & Keuning (2018) Defensive Asset Allocation: canary assets EEM and AGG
+    (13612W). Both bad -> all in the best of SHY/IEF/LQD; one bad -> half; else the top
+    `top` of the G12 risky universe equally."""
+    risky = ["SPY", "IWM", "QQQ", "VGK", "EWJ", "EEM", "VNQ", "DBC", "GLD", "TLT", "HYG", "LQD"]
+    mr, me = _m13612(m, risky)
+    mc, _ = _m13612(m, ["EEM", "AGG"])
+    md, _ = _m13612(m, ["SHY", "IEF", "LQD"])
+    rows = {}
+    for d in me[13:]:
+        r, c, q = mr.loc[d].dropna(), mc.loc[d].dropna(), md.loc[d].dropna()
+        if len(r) < len(risky) or len(c) < 2 or q.empty:
+            continue
+        cf = (c <= 0).sum() / 2
+        w = pd.Series(0.0, index=risky + ["SHY", "IEF"])
+        for t in r.sort_values(ascending=False).index[:top]:
+            w[t] += (1 - cf) / top
+        w[q.idxmax()] += cf
+        rows[d] = w
+    w = pd.DataFrame(rows).T
+    return w.reindex(m.idx).ffill().fillna(0), {t: m.lev(t, L) for t in w.columns}
+
+
 FAMILIES = {
     "trend": [dict(t=t, L=L, n=n) for t in ("QQQ", "SPY") for L in (2, 3) for n in (150, 200, 250)],
     "vrp": [dict(t=t, L=3, rv_n=rv, iv_n=iv, trend_n=tn) for t in ("SPY", "QQQ")
@@ -450,13 +529,17 @@ FAMILIES = {
     "beta_rotation": [dict(t=t, L=L, lb=lb, defensive=d) for t in ("SPY", "QQQ") for L in (2, 3)
                       for lb in (20,) for d in ("BIL", "IEF")],
     "timing_ens": [dict(t=t, L=L) for t in ("SPY", "QQQ") for L in (1.5, 2, 3)],
+    "mtsmom": [dict(lb=lb, target=tg, L=L) for lb in (126, 252) for tg in (0.10, 0.15) for L in (1, 2)],
+    "vaa": [dict(top=k, B=b, L=L) for k in (2, 3) for b in (1, 4) for L in (1, 2)],
+    "daa": [dict(top=k, L=L) for k in (2, 6) for L in (1, 2)],
 }
 FUNCS = {"trend": s_trend, "vrp": s_vrp, "tsmom": s_tsmom, "sector_mom": s_sector_mom,
          "tom": s_tom, "sector_intramonth": s_sector_intramonth, "overnight": s_overnight,
          "dualmom": s_dualmom, "hfea": s_hfea, "autocorr": s_autocorr, "vixband": s_vixband, "volmanaged": s_volmanaged,
          "vrp_vm": s_vrp_vm, "credit_gate": s_credit_gate, "ensemble": s_ensemble,
          "xasset": s_xasset, "corr_stress": s_corr_stress, "vix_spike": s_vix_spike, "halloween": s_halloween,
-         "breadth": s_breadth, "beta_rotation": s_beta_rotation, "timing_ens": s_timing_ens}
+         "breadth": s_breadth, "beta_rotation": s_beta_rotation, "timing_ens": s_timing_ens,
+         "mtsmom": s_mtsmom, "vaa": s_vaa, "daa": s_daa}
 SOURCES = {
     "trend": "Faber 2007; Gayed & Bilello 2016 (leverage for the long run)",
     "vrp": "Quantpedia 2025, leveraged ETFs in low-volatility environments",
@@ -479,6 +562,9 @@ SOURCES = {
     "halloween": "Bouman & Jacobsen 2002 (AER), Sell in May",
     "breadth": "Zweig 1986; Alpha Architect 2014, sector breadth",
     "beta_rotation": "Gayed 2014 (Dow Award), utilities beta rotation",
+    "mtsmom": "Moskowitz, Ooi & Pedersen 2012; Pitkajarvi et al. 2020, on 26 ETFs",
+    "vaa": "Keller & Keuning 2017, Vigilant Asset Allocation (G12)",
+    "daa": "Keller & Keuning 2018, Defensive Asset Allocation (canary EEM/AGG)",
     "timing_ens": "Combination of 4 timing signals; Out-of-Sample Alphas (ASU 2025) on combining",
 }
 

@@ -38,3 +38,4 @@
 ## 2026-12-16 论文策略第三批
 - 加 breadth（板块广度）、beta_rotation（Gayed 2014）2 族 16 个变体（累计 164），0 个通过；beta 轮动训练夏普 0.88 但 P 只有 0.67。
 - 2026-12-16 晚：timing_ens 家族（4 信号组合，6 变体，共 170 个）0 过，最近 P 0.83；新增 data/download_research_etfs.py（研究用宽 ETF 池，papers.yml 每天下载）。
+- 2026-12-16 晚：宽资产池家族 mtsmom、vaa、daa（20 变体，共 190 个）0 过；Mkt 读取时合并 data/research_etfs.csv.gz。
