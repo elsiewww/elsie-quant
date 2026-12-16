@@ -31,4 +31,4 @@
 - 结论：这套交易计划在 2010–2026 没有可见的优势（每笔风险只有 0.5%，大部分时间是现金）。要不要砍掉、把资金给别的规则，留给周复盘和 Elsie 决定。
 
 ## 2026-12-16 论文策略第二批
-- `quantlab/strategies.py` 加 xasset、corr_stress、vix_spike、halloween 4 族 48 个变体（累计 156）。0 个通过。corr_stress（ETF 相关性加速→空仓）训练期 8/8 变体夏普高于 SPY、验证期也全部跑赢，但自助法 P 只有 0.69–0.76；见 `reports/STRATEGIES.md`。
+- `quantlab/strategies.py` 加 xasset、corr_stress、vix_spike、halloween 4 族 40 个变体（累计 148）。0 个通过。corr_stress（ETF 相关性加速→空仓）训练期 8/8 变体夏普高于 SPY、验证期也全部跑赢，但自助法 P 只有 0.69–0.76；见 `reports/STRATEGIES.md`。
