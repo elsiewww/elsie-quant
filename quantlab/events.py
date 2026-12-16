@@ -215,7 +215,12 @@ def market_trades(sig: pd.Series, side: int, p, hold: int, tick="SPY") -> pd.Dat
     d["ret_raw"] = r.reindex(d["date"]).values
     s = np.sign(day.reindex(d["date"]).values) if side == 0 else side
     d["ret"] = s * d["ret_raw"] - COST
-    d["excess"] = d["ret"]     # SPY vs SPY: judge on absolute return (vs holding cash)
+    # judged against just holding: subtract the ticker's average `hold`-day return over the
+    # same split (train or valid), otherwise any long QQQ rule "wins" from the market drift
+    base = r.dropna()
+    tr = base.loc[TRAIN[0]:TRAIN[1]].mean(); va = base.loc[VALID[0]:VALID[1]].mean()
+    b = np.where(d["date"] <= pd.Timestamp(TRAIN[1]), tr, va)
+    d["excess"] = d["ret"] - (s * b)
     d["ticker"] = tick
     return d.dropna()
 
@@ -264,9 +269,9 @@ def summarize_mkt(df, lo, hi):
     n = len(d)
     if n < 5:
         return {"n": n}
-    t = d["ret"].mean() / (d["ret"].std(ddof=1) / np.sqrt(n))
-    return {"n": n, "days": n, "mean_excess_bp": round(1e4 * d["ret"].mean(), 1),
-            "median_excess_bp": round(1e4 * d["ret"].median(), 1),
+    t = d["excess"].mean() / (d["excess"].std(ddof=1) / np.sqrt(n))
+    return {"n": n, "days": n, "mean_excess_bp": round(1e4 * d["excess"].mean(), 1),
+            "median_excess_bp": round(1e4 * d["excess"].median(), 1),
             "hit": round(float((d["ret"] > 0).mean()), 3), "t_by_day": round(float(t), 2),
             "mean_raw_bp": round(1e4 * d["ret"].mean(), 1)}
 
@@ -293,7 +298,7 @@ def write_report(res: pd.DataFrame, has_earn: bool):
     lines = ["# 事件驱动研究", "",
              "自动生成（`python -m quantlab.events`）。只是模拟研究，不是投资建议。", "",
              "每笔：信号日收盘后决定，次日开盘进，持有 N 天收盘出，扣 10bp。股票规则看相对 SPY 的超额，"
-             "大盘规则看绝对收益。t 值按日期聚类（同一天多只股票算一次）。训练 2010–2022 定生死"
+             "大盘规则看相对“同期一直拿着”的超额（扣掉同期平均漂移）。t 值按日期聚类（同一天多只股票算一次）。训练 2010–2022 定生死"
              f"（股票 t≥{T_GATE}、≥{MIN_TRADES} 笔；大盘 t≥2.5、≥30 次），验证 2023–2026 定状态。", "",
              f"财报标签（SEC 8-K 2.02）：{'有' if has_earn else '还没有，等 GitHub Actions 下载'}。", "",
              "## 通过的规则", "",
