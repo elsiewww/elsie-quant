@@ -162,6 +162,8 @@ def run(targets_path=None, verbose=True, rebalance=True):
     mv = {t: q * last[t] for t, q in acct["positions"].items()}
     equity = acct["cash"] + sum(mv.values())
     acct["peak"] = max(acct["peak"], equity)
+    # one row per day: a same-day re-run replaces the row instead of appending a duplicate
+    acct["history"] = [h for h in acct["history"] if h["date"] != str(asof.date())]
     acct["history"].append({"date": str(asof.date()), "equity": round(equity, 2), "cash": round(acct["cash"], 2)})
 
     # 3. targets -> proposed orders

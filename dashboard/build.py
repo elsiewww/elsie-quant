@@ -261,6 +261,22 @@ def plan(bks):
                      "dd": dd, "spy_dd": sdd, "max_dd": abs(b.get("max_dd") or 0),
                      "limit": limits.get(b["key"]), "trades": sum(1 for t in b["trades"] if t["date"] >= blf)})
     latest = max((b.get("asof") or "" for b in bks), default="")
+    sc = jload(P("state", "selfcheck.json")) or {"issues": []}
+    bugs_open = 0
+    if os.path.exists(P("docs", "BUGS.md")):
+        bugs_open = sum(1 for ln in open(P("docs", "BUGS.md"), encoding="utf-8") if ln.lstrip().startswith("- [ ]"))
+    issues = list(sc.get("issues", []))
+    missed = [i for i in issues if "missed live days" in i]
+    gl = ms.get("go_live", {})
+    for x in live:
+        why = []
+        if x["days"] < gl.get("min_days", 63): why.append(f"实跑 {x['days']}/{gl.get('min_days', 63)} 天")
+        if x["spy"] is None or x["ret"] < x["spy"]: why.append("收益没跑赢 SPY")
+        if x["limit"] is not None and x["dd"] > x["limit"]: why.append("回撤超过上限")
+        if x["key"] not in gl.get("backtest_ok", []): why.append("回测验证期没跑赢 SPY")
+        if x["trades"] < gl.get("min_trades", 3): why.append(f"实跑成交 {x['trades']}/{gl.get('min_trades', 3)} 笔")
+        if any(i.startswith(x["key"] + ":") for i in issues): why.append("自检有问题")
+        x["ready"], x["not_ready"] = not why, why
     metrics = {
         "tested_total": len(reg_rows),
         "gen_validated": sum(1 for x in acc if x.get("status") == "validated"),
@@ -272,6 +288,10 @@ def plan(bks):
         "trader_live_trades": next((x["trades"] for x in live if x["key"] == "trader"), 0),
         "live_days": max((x["days"] for x in live), default=0),
         "monthly_reviews": len(glob.glob(P("reports", "reviews", "*-monthly.md"))),
+        "ready_books": sum(1 for x in live if x.get("ready")),
+        "open_issues": len(issues) + bugs_open,
+        "no_open_issues": int(len(issues) + bugs_open == 0),
+        "no_missed_days": int(not missed),
     }
     mls = []
     for m in ms.get("milestones", []):
@@ -279,7 +299,7 @@ def plan(bks):
                   for c in m["checks"]]
         mls.append({**m, "checks": checks, "done": all(c["ok"] for c in checks)})
     reviews = sorted(os.path.basename(f)[:-3] for f in glob.glob(P("reports", "reviews", "*.md")))
-    return {"live_from": lf, "metrics": metrics, "milestones": mls, "live": live,
+    return {"live_from": lf, "metrics": metrics, "selfcheck": {"asof": sc.get("asof"), "issues": issues, "bugs_open": bugs_open}, "milestones": mls, "live": live,
             "mining": daily[-15:], "daily_target": ms.get("daily", {}), "weekly_target": ms.get("weekly", {}),
             "reviews": reviews[-6:], "latest_accepted": acc[-5:] and [
                 {"name": x["name"], "status": x["status"], "t": x["train"].get("ic_t"), "hyp": x["hypothesis"]} for x in acc[-5:]]}

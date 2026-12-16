@@ -1,23 +1,134 @@
 {
-  "live_from": "2026-12-15",
-  "daily": {"tested": 40},
-  "weekly": {"tested": 200, "improvements": 1},
-  "limits": {"trader": 0.10, "small": 0.15, "trend": 0.20, "factor": 0.20},
-  "milestones": [
-    {"id": "M1", "name": "天天在跑", "due": "2026-12-31", "checks": [
-      {"label": "每个交易日都跑完，数据是最新的", "metric": "uptodate", "target": 1},
-      {"label": "累计测试的因子", "metric": "tested_total", "target": 400},
-      {"label": "每天有记录的账户", "metric": "books_live", "target": 4}]},
-    {"id": "M2", "name": "找到新因子", "due": "2027-01-31", "checks": [
-      {"label": "累计测试的因子（要扩大搜索空间）", "metric": "tested_total", "target": 1500},
-      {"label": "机器生成、通过 t≥3 和样本外验证的因子", "metric": "gen_validated", "target": 2},
-      {"label": "没有账户超过回撤上限", "metric": "limits_ok", "target": 1}]},
-    {"id": "M3", "name": "打赢 SPY", "due": "2027-03-31", "checks": [
-      {"label": "实跑满 20 天、收益不低于 SPY、回撤不大于 SPY 的账户", "metric": "beat_spy", "target": 1},
-      {"label": "因子库里已验证的因子", "metric": "lib_validated", "target": 5},
-      {"label": "交易计划账户实跑成交笔数", "metric": "trader_live_trades", "target": 30}]},
-    {"id": "M4", "name": "留下好的，砍掉差的", "due": "2027-06-30", "checks": [
-      {"label": "实跑交易日", "metric": "live_days", "target": 120},
-      {"label": "月度复盘", "metric": "monthly_reviews", "target": 6}]}
+ "live_from": "2026-12-15",
+ "daily": {
+  "tested": 40
+ },
+ "weekly": {
+  "tested": 200,
+  "improvements": 1
+ },
+ "limits": {
+  "trader": 0.1,
+  "small": 0.15,
+  "trend": 0.2,
+  "factor": 0.2,
+  "aggr": 0.6,
+  "aggr_vt": 0.5
+ },
+ "milestones": [
+  {
+   "id": "M1",
+   "name": "天天在跑",
+   "due": "2026-12-31",
+   "checks": [
+    {
+     "label": "每个交易日都跑完，数据是最新的",
+     "metric": "uptodate",
+     "target": 1
+    },
+    {
+     "label": "累计测试的因子",
+     "metric": "tested_total",
+     "target": 400
+    },
+    {
+     "label": "每天有记录的账户",
+     "metric": "books_live",
+     "target": 4
+    }
+   ]
+  },
+  {
+   "id": "M2",
+   "name": "找到新因子",
+   "due": "2027-01-31",
+   "checks": [
+    {
+     "label": "累计测试的因子（要扩大搜索空间）",
+     "metric": "tested_total",
+     "target": 1500
+    },
+    {
+     "label": "机器生成、通过 t≥3 和样本外验证的因子",
+     "metric": "gen_validated",
+     "target": 2
+    },
+    {
+     "label": "没有账户超过回撤上限",
+     "metric": "limits_ok",
+     "target": 1
+    }
+   ]
+  },
+  {
+   "id": "M3",
+   "name": "打赢 SPY",
+   "due": "2027-03-31",
+   "checks": [
+    {
+     "label": "实跑满 20 天、收益不低于 SPY、回撤不大于 SPY 的账户",
+     "metric": "beat_spy",
+     "target": 1
+    },
+    {
+     "label": "因子库里已验证的因子",
+     "metric": "lib_validated",
+     "target": 5
+    },
+    {
+     "label": "交易计划账户实跑成交笔数",
+     "metric": "trader_live_trades",
+     "target": 30
+    }
+   ]
+  },
+  {
+   "id": "M4",
+   "name": "留下好的，砍掉差的",
+   "due": "2027-06-30",
+   "checks": [
+    {
+     "label": "实跑交易日",
+     "metric": "live_days",
+     "target": 120
+    },
+    {
+     "label": "月度复盘",
+     "metric": "monthly_reviews",
+     "target": 6
+    }
+   ]
+  },
+  {
+   "id": "M5",
+   "name": "可以上真钱",
+   "due": "2027-03-17",
+   "checks": [
+    {
+     "label": "满足全部上真钱标准的账户",
+     "metric": "ready_books",
+     "target": 1
+    },
+    {
+     "label": "自检和 BUGS.md 里没有未解决的问题",
+     "metric": "no_open_issues",
+     "target": 1
+    },
+    {
+     "label": "实跑以来没有漏跑的交易日",
+     "metric": "no_missed_days",
+     "target": 1
+    }
+   ]
+  }
+ ],
+ "go_live": {
+  "min_days": 63,
+  "min_trades": 3,
+  "backtest_ok": [
+   "aggr",
+   "aggr_vt",
+   "trend"
   ]
+ }
 }
