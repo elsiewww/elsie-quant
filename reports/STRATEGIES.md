@@ -33,7 +33,3 @@ SPY 训练期：年化 12.1%，夏普 0.74，回撤 -33.7%；验证期：年化 
 | vrp | Quantpedia 2025, leveraged ETFs in low-volatility environments | `vrp(t=SPY,L=3,rv_n=10,iv_n=10,trend_n=None)` | 36.9% | 0.98 | -43.9% | 30.0% | 0.89 | 0.92 | 67% | 显著性不够 |
 | vrp_vm | VRP gate + Moreira & Muir 2017 | `vrp_vm(t=QQQ,target=0.45,rv_n=20,iv_n=10)` | 25.8% | 0.85 | -43.3% | 25.0% | 0.89 | 0.68 | 25% | 显著性不够、参数不稳 |
 | xasset | Pitkajarvi, Suominen & Vaittinen 2020 (JFE), cross-asset TSMOM | `xasset(t=QQQ,bond=TLT,lb=252,L=1)` | 12.3% | 0.80 | -28.6% | 7.8% | 1.06 | 0.68 | 19% | 显著性不够、参数不稳 |
-
-## 记录
-
-- 2026-12-16 下午：加 4 族 40 个变体（跨资产动量 Pitkäjärvi 等 2020、ETF 相关性加速 Quantpedia 2026、VIX 恐慌反弹、Sell in May），都没过。相关性加速最稳：训练期 8 个变体全部夏普高于 SPY，验证期也全部跑赢（2 倍 QQQ、门槛 0.05：训练 24.5% / 0.85 / −42%，验证 51% / 1.54），只卡在显著性（P≈0.69–0.76）。列为重点观察，不进账户。
