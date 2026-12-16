@@ -405,6 +405,21 @@ def s_beta_rotation(m, t="SPY", L=3, lb=20, defensive="BIL"):
     return w, {"EQ": m.lev(t, L), "DEF": m.ret[defensive]}
 
 
+def s_timing_ens(m, t="SPY", L=2):
+    """Pre-specified combination (chosen 12-16 before testing): equal-weight the on/off
+    signals of four weakly correlated timing rules (trend 200d, VRP 10/60, correlation
+    stress 0.10, utilities beta rotation) and hold that fraction of L-x. The literature
+    (Out-of-Sample Alphas, ASU 2025) finds combinations of many signals survive OOS
+    better than single anomalies."""
+    sigs = [s_trend(m, t=t, L=1, n=200)[0].iloc[:, 0],
+            s_vrp(m, t=t, L=1, rv_n=10, iv_n=60)[0].iloc[:, 0],
+            s_corr_stress(m, t=t, L=1, thr=0.10)[0].iloc[:, 0],
+            s_beta_rotation(m, t=t, L=1)[0]["EQ"]]
+    e = pd.concat(sigs, axis=1).reindex(m.idx).fillna(0).mean(axis=1)
+    k = f"{t}x{L}"
+    return pd.DataFrame({k: e}), {k: m.lev(t, L)}
+
+
 FAMILIES = {
     "trend": [dict(t=t, L=L, n=n) for t in ("QQQ", "SPY") for L in (2, 3) for n in (150, 200, 250)],
     "vrp": [dict(t=t, L=3, rv_n=rv, iv_n=iv, trend_n=tn) for t in ("SPY", "QQQ")
@@ -434,13 +449,14 @@ FAMILIES = {
     "breadth": [dict(t=t, L=L, mode=md) for t in ("SPY", "QQQ") for L in (2, 3) for md in ("scale", "gate")],
     "beta_rotation": [dict(t=t, L=L, lb=lb, defensive=d) for t in ("SPY", "QQQ") for L in (2, 3)
                       for lb in (20,) for d in ("BIL", "IEF")],
+    "timing_ens": [dict(t=t, L=L) for t in ("SPY", "QQQ") for L in (1.5, 2, 3)],
 }
 FUNCS = {"trend": s_trend, "vrp": s_vrp, "tsmom": s_tsmom, "sector_mom": s_sector_mom,
          "tom": s_tom, "sector_intramonth": s_sector_intramonth, "overnight": s_overnight,
          "dualmom": s_dualmom, "hfea": s_hfea, "autocorr": s_autocorr, "vixband": s_vixband, "volmanaged": s_volmanaged,
          "vrp_vm": s_vrp_vm, "credit_gate": s_credit_gate, "ensemble": s_ensemble,
          "xasset": s_xasset, "corr_stress": s_corr_stress, "vix_spike": s_vix_spike, "halloween": s_halloween,
-         "breadth": s_breadth, "beta_rotation": s_beta_rotation}
+         "breadth": s_breadth, "beta_rotation": s_beta_rotation, "timing_ens": s_timing_ens}
 SOURCES = {
     "trend": "Faber 2007; Gayed & Bilello 2016 (leverage for the long run)",
     "vrp": "Quantpedia 2025, leveraged ETFs in low-volatility environments",
@@ -463,6 +479,7 @@ SOURCES = {
     "halloween": "Bouman & Jacobsen 2002 (AER), Sell in May",
     "breadth": "Zweig 1986; Alpha Architect 2014, sector breadth",
     "beta_rotation": "Gayed 2014 (Dow Award), utilities beta rotation",
+    "timing_ens": "Combination of 4 timing signals; Out-of-Sample Alphas (ASU 2025) on combining",
 }
 
 
