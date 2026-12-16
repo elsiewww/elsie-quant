@@ -48,3 +48,4 @@
 - 2026-12-16 晚：timing_ens 家族（4 信号组合，6 变体，共 170 个）0 过，最近 P 0.83；新增 data/download_research_etfs.py（研究用宽 ETF 池，papers.yml 每天下载）。
 - 2026-12-16 晚：宽资产池家族 mtsmom、vaa、daa（20 变体，共 190 个）0 过；Mkt 读取时合并 data/research_etfs.csv.gz。
 - 2026-12-16 晚：论文库和策略库 quantlab/library.py（arXiv、OpenAlex、Semantic Scholar、Quantpedia 和 Alpha Architect 的 RSS、GitHub 开源策略仓库），每天随 papers.yml 更新，library/*.jsonl，报告 reports/LIBRARY.md。只存开放许可论文的全文。
+- 2026-12-16 晚：rsi2、macd 两个开源库常见规则（12 变体，共 202 个）0 过；论文库排序加封顶和来源加权。

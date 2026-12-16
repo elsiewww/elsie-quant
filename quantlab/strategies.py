@@ -499,6 +499,36 @@ def s_daa(m, top=6, L=1):
     return w.reindex(m.idx).ffill().fillna(0), {t: m.lev(t, L) for t in w.columns}
 
 
+def _rsi(c, n):
+    d = c.diff()
+    up, dn = d.clip(lower=0).ewm(alpha=1 / n).mean(), (-d.clip(upper=0)).ewm(alpha=1 / n).mean()
+    return 100 - 100 / (1 + up / dn)
+
+
+def s_rsi2(m, t="SPY", L=3, lo=10, trend_n=200):
+    """Connors & Alvarez (2009) RSI(2), the most common rule in open-source strategy repos
+    (e.g. je-suis-tm/quant-trading): above the trend SMA, buy L-x when RSI(2) < lo and
+    exit when the close is above its 5-day SMA."""
+    c = m.close[t]
+    entry = (_rsi(c, 2) < lo) & (c > sma(c, trend_n))
+    exit_ = c > sma(c, 5)
+    pos, on = [], 0.0
+    for e, x in zip(entry.values, exit_.values):
+        on = 1.0 if e else (0.0 if x else on)
+        pos.append(on)
+    k = f"{t}x{L}"
+    return pd.DataFrame({k: pd.Series(pos, index=c.index)}), {k: m.lev(t, L)}
+
+
+def s_macd(m, t="SPY", L=3, fast=12, slow=26, sig=9):
+    """MACD crossover (Appel 1979), the other staple of open-source repos: hold L-x when
+    the MACD line is above its signal line, else cash."""
+    c = m.close[t]
+    mac = c.ewm(span=fast).mean() - c.ewm(span=slow).mean()
+    k = f"{t}x{L}"
+    return pd.DataFrame({k: (mac > mac.ewm(span=sig).mean()).astype(float)}), {k: m.lev(t, L)}
+
+
 FAMILIES = {
     "trend": [dict(t=t, L=L, n=n) for t in ("QQQ", "SPY") for L in (2, 3) for n in (150, 200, 250)],
     "vrp": [dict(t=t, L=3, rv_n=rv, iv_n=iv, trend_n=tn) for t in ("SPY", "QQQ")
@@ -532,6 +562,8 @@ FAMILIES = {
     "mtsmom": [dict(lb=lb, target=tg, L=L) for lb in (126, 252) for tg in (0.10, 0.15) for L in (1, 2)],
     "vaa": [dict(top=k, B=b, L=L) for k in (2, 3) for b in (1, 4) for L in (1, 2)],
     "daa": [dict(top=k, L=L) for k in (2, 6) for L in (1, 2)],
+    "rsi2": [dict(t=t, L=L, lo=lo) for t in ("SPY", "QQQ") for L in (2, 3) for lo in (5, 10)],
+    "macd": [dict(t=t, L=L) for t in ("SPY", "QQQ") for L in (2, 3)],
 }
 FUNCS = {"trend": s_trend, "vrp": s_vrp, "tsmom": s_tsmom, "sector_mom": s_sector_mom,
          "tom": s_tom, "sector_intramonth": s_sector_intramonth, "overnight": s_overnight,
@@ -539,7 +571,7 @@ FUNCS = {"trend": s_trend, "vrp": s_vrp, "tsmom": s_tsmom, "sector_mom": s_secto
          "vrp_vm": s_vrp_vm, "credit_gate": s_credit_gate, "ensemble": s_ensemble,
          "xasset": s_xasset, "corr_stress": s_corr_stress, "vix_spike": s_vix_spike, "halloween": s_halloween,
          "breadth": s_breadth, "beta_rotation": s_beta_rotation, "timing_ens": s_timing_ens,
-         "mtsmom": s_mtsmom, "vaa": s_vaa, "daa": s_daa}
+         "mtsmom": s_mtsmom, "vaa": s_vaa, "daa": s_daa, "rsi2": s_rsi2, "macd": s_macd}
 SOURCES = {
     "trend": "Faber 2007; Gayed & Bilello 2016 (leverage for the long run)",
     "vrp": "Quantpedia 2025, leveraged ETFs in low-volatility environments",
@@ -565,6 +597,8 @@ SOURCES = {
     "mtsmom": "Moskowitz, Ooi & Pedersen 2012; Pitkajarvi et al. 2020, on 26 ETFs",
     "vaa": "Keller & Keuning 2017, Vigilant Asset Allocation (G12)",
     "daa": "Keller & Keuning 2018, Defensive Asset Allocation (canary EEM/AGG)",
+    "rsi2": "Connors & Alvarez 2009 RSI(2); open-source repos (je-suis-tm/quant-trading)",
+    "macd": "Appel 1979 MACD crossover; open-source repos",
     "timing_ens": "Combination of 4 timing signals; Out-of-Sample Alphas (ASU 2025) on combining",
 }
 

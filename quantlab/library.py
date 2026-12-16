@@ -99,6 +99,20 @@ def _save(path, rows):
             f.write(json.dumps(d, ensure_ascii=False, sort_keys=True) + "\n")
 
 
+GOOD_VENUE = re.compile(r"journal of finance|financial economics|review of financial studies|financial and quantitative|"
+                        r"management science|review of finance|journal of portfolio management|financial analysts journal|"
+                        r"ssrn|nber|national bureau|journal of empirical finance|journal of banking|quantitative finance", re.I)
+
+
+def rank(title, abstract, venue, src):
+    """Keyword score capped so repetition can't dominate, plus a boost for arXiv q-fin,
+    SSRN, NBER and established finance journals."""
+    s = min(score_text({"title": title, "summary": abstract}), 15)
+    if src == "arxiv" or GOOD_VENUE.search(venue or ""):
+        s += 4
+    return s
+
+
 def tags_of(text):
     t = text.lower()
     return sorted(k for k, rx in TAGS.items() if re.search(rx, t))
@@ -109,7 +123,7 @@ def _paper(pid, src, title, abstract, date, url, authors=(), venue="", pdf_url=N
     abstract = " ".join((abstract or "").split())[:1500]
     d = dict(id=pid, sources=[src], title=title, abstract=abstract, date=date or "", url=url,
              authors=list(authors)[:6], venue=venue or "", pdf_url=pdf_url, licence=licence)
-    d["score"] = score_text({"title": title, "summary": abstract})
+    d["score"] = rank(title, abstract, venue or "", src)
     d["tags"] = tags_of(title + " " + abstract)
     return d
 
@@ -224,7 +238,7 @@ def merge(lib, new, today):
             for k in ("abstract", "pdf_url", "licence", "venue"):
                 if not old.get(k) and p.get(k):
                     old[k] = p[k]
-            old["score"] = score_text({"title": old["title"], "summary": old["abstract"]})
+            old["score"] = rank(old["title"], old["abstract"], old.get("venue", ""), old["sources"][0])
             old["tags"] = tags_of(old["title"] + " " + old["abstract"])
     return added
 
