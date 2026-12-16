@@ -221,6 +221,12 @@ def _vix(p, d):
     return float(v) / 100 if not pd.isna(v) else 0.2
 
 
+def _slip(vol):
+    """Cents per contract-share we give up vs model mid on a $5 SPY put spread.
+    5 cents in calm markets (VIX 20 or lower); wider as VIX rises, the way quotes widen in a selloff."""
+    return 0.05 * max(1.0, vol / 0.20)
+
+
 def _spread_value(o, S, d, vol):
     T = max((pd.Timestamp(o["expiry"]) - d).days, 0) / 365
     # VIX ~ 30-day at-the-money vol; out-of-the-money puts trade at higher vol (skew)
@@ -235,10 +241,10 @@ def _open_spread(bk, p, d, o):
     while k > 5 and bs_put_delta(S, k, T, vol) < -0.20:
         k -= 5
     spread = {"short": float(k), "long": float(k - 5), "expiry": str(expiry), "opened": str(d.date()), "n": 1}
-    credit = _spread_value(spread, S, d, vol) - 0.05            # fill 5 cents worse than model mid
+    credit = _spread_value(spread, S, d, vol) - _slip(vol)      # fill worse than model mid
     if credit < 0.30:
         return
-    spread.update({"credit": credit, "value": credit + 0.05})
+    spread.update({"credit": credit, "value": credit + _slip(vol)})
     bk["cash"] += credit * 100 - 2 * OPT_FEE
     bk["opt"] = spread
     _trade(bk, d, f"SPY {expiry:%m/%d} {k:.0f}/{k-5:.0f}P", "SELL", 1, credit, "options", None,
@@ -255,7 +261,7 @@ def _close_spread(bk, p, d, why, settle=False):
         fee = 0.0
     else:
         S = float(p.open.at[d, "SPY"])
-        cost = max(_spread_value(o, S, d, _vix(p, d)) + 0.05, 0.0)
+        cost = max(_spread_value(o, S, d, _vix(p, d)) + _slip(_vix(p, d)), 0.0)
         fee = 2 * OPT_FEE
     bk["cash"] -= cost * 100 + fee
     pnl = (o["credit"] - cost) * 100 - 2 * OPT_FEE - fee
