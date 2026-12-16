@@ -128,8 +128,7 @@
   "min_trades": 3,
   "backtest_ok": [
    "aggr",
-   "aggr_vt",
-   "trend"
+   "aggr_vt"
   ]
  }
 }

@@ -315,17 +315,31 @@ def strat_small(bk, p, ind, d):
             bk["orders"].append({"kind": "opt_open", "vol": _vix(p, d), "ticker": "SPY", "dq": -1})
 
 
-HALT_DD, RESUME_DD = 0.10, 0.05   # PRD guardrail: no new trader entries past a 10% drawdown
+HALT_DD, RESUME_DD, COOL_DAYS = 0.10, 0.05, 20   # PRD guardrail: no new trader entries past a 10% drawdown
 
 
 def _halted(bk, eq):
-    """Stop new entries once equity is 10% below its peak; resume under 5%. Exits keep running."""
-    peak = max([bk["start_cash"], eq] + [x["equity"] for x in bk["hist"]])
+    """Stop new entries once equity is 10% below its peak. Resume under 5%, or after a
+    20-trading-day pause (then the drawdown is measured from that day's equity).
+
+    Before 2026-12-16 the only way out was recovering to within 5% of the peak, which a
+    book that stopped trading can never do: the 2010-2026 backtest stayed halted from
+    2019 onward (backtest/books/REPORT.md). Exits keep running while halted.
+    """
+    base = bk.get("peak_from")
+    hist = [x["equity"] for x in bk["hist"] if base is None or x["date"] >= base]
+    peak = max([eq] + hist + ([bk["start_cash"]] if base is None else []))
     dd = 1 - eq / peak
+    if bk.get("halt"):
+        bk["halt_days"] = bk.get("halt_days", 0) + 1
+        if dd < RESUME_DD or bk["halt_days"] >= COOL_DAYS:
+            bk["halt"], bk["halt_days"] = False, 0
+            if dd >= RESUME_DD:
+                bk["peak_from"] = bk["hist"][-1]["date"] if bk["hist"] else None
+            return False
+        return True
     if dd > HALT_DD:
-        bk["halt"] = True
-    elif dd < RESUME_DD:
-        bk["halt"] = False
+        bk["halt"], bk["halt_days"] = True, 0
     return bk.get("halt", False)
 
 
