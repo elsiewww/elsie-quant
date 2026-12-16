@@ -382,6 +382,29 @@ def s_halloween(m, t="SPY", L=3, summer=0.0):
             {"L": m.lev(t, L), "one": m.ret[t]})
 
 
+def s_breadth(m, t="SPY", L=3, n=200, mode="scale", thr=0.6):
+    """Sector breadth (Zweig 1986 breadth thrust; Alpha Architect 2014 'Breadth thrust
+    signals and stock market returns'): share of the nine sector ETFs above their n-day
+    SMA. 'scale': exposure = L x share. 'gate': L-x when share >= thr, else cash."""
+    px = m.close[SECTORS]
+    share = (px > px.rolling(n).mean()).sum(axis=1) / len(SECTORS)
+    e = L * share if mode == "scale" else L * (share >= thr).astype(float)
+    k = f"{t}_br"
+    return pd.DataFrame({k: e}), {k: m.ret[t] - DRAG * (e.shift(1).fillna(0) - 1).clip(lower=0) / 2}
+
+
+def s_beta_rotation(m, t="SPY", L=3, lb=20, defensive="BIL"):
+    """Gayed (2014, Dow Award) 'An intermarket approach to beta rotation': when
+    utilities (XLU) beat the market over the last lb days, rotate to the defensive asset;
+    otherwise hold L-x equities. Rebalanced weekly (Fridays)."""
+    rel = m.close["XLU"].pct_change(lb) - m.close[t].pct_change(lb)
+    risk_on = (rel <= 0).astype(float)
+    fri = m.idx.dayofweek == 4
+    on = risk_on.where(fri).ffill().fillna(0)
+    w = pd.DataFrame({"EQ": on, "DEF": 1 - on})
+    return w, {"EQ": m.lev(t, L), "DEF": m.ret[defensive]}
+
+
 FAMILIES = {
     "trend": [dict(t=t, L=L, n=n) for t in ("QQQ", "SPY") for L in (2, 3) for n in (150, 200, 250)],
     "vrp": [dict(t=t, L=3, rv_n=rv, iv_n=iv, trend_n=tn) for t in ("SPY", "QQQ")
@@ -408,12 +431,16 @@ FAMILIES = {
     "corr_stress": [dict(t=t, thr=th, L=L) for t in ("SPY", "QQQ") for th in (0.05, 0.10) for L in (2, 3)],
     "vix_spike": [dict(t=t, k=k, hold=h) for t in ("SPY", "QQQ") for k in (1.2, 1.4) for h in (5, 10)],
     "halloween": [dict(t=t, L=L, summer=su) for t in ("SPY", "QQQ") for L in (2, 3) for su in (0.0, 1.0)],
+    "breadth": [dict(t=t, L=L, mode=md) for t in ("SPY", "QQQ") for L in (2, 3) for md in ("scale", "gate")],
+    "beta_rotation": [dict(t=t, L=L, lb=lb, defensive=d) for t in ("SPY", "QQQ") for L in (2, 3)
+                      for lb in (20,) for d in ("BIL", "IEF")],
 }
 FUNCS = {"trend": s_trend, "vrp": s_vrp, "tsmom": s_tsmom, "sector_mom": s_sector_mom,
          "tom": s_tom, "sector_intramonth": s_sector_intramonth, "overnight": s_overnight,
          "dualmom": s_dualmom, "hfea": s_hfea, "autocorr": s_autocorr, "vixband": s_vixband, "volmanaged": s_volmanaged,
          "vrp_vm": s_vrp_vm, "credit_gate": s_credit_gate, "ensemble": s_ensemble,
-         "xasset": s_xasset, "corr_stress": s_corr_stress, "vix_spike": s_vix_spike, "halloween": s_halloween}
+         "xasset": s_xasset, "corr_stress": s_corr_stress, "vix_spike": s_vix_spike, "halloween": s_halloween,
+         "breadth": s_breadth, "beta_rotation": s_beta_rotation}
 SOURCES = {
     "trend": "Faber 2007; Gayed & Bilello 2016 (leverage for the long run)",
     "vrp": "Quantpedia 2025, leveraged ETFs in low-volatility environments",
@@ -434,6 +461,8 @@ SOURCES = {
     "corr_stress": "Quantpedia 2026, correlation acceleration of ETFs",
     "vix_spike": "Connors & Alvarez 2009; Whaley 2000, VIX spike mean reversion",
     "halloween": "Bouman & Jacobsen 2002 (AER), Sell in May",
+    "breadth": "Zweig 1986; Alpha Architect 2014, sector breadth",
+    "beta_rotation": "Gayed 2014 (Dow Award), utilities beta rotation",
 }
 
 

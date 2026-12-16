@@ -34,3 +34,6 @@
 
 ## 2026-12-16 论文策略第二批
 - `quantlab/strategies.py` 加 xasset、corr_stress、vix_spike、halloween 4 族 40 个变体（累计 148）。0 个通过。corr_stress（ETF 相关性加速→空仓）训练期 8/8 变体夏普高于 SPY、验证期也全部跑赢，但自助法 P 只有 0.69–0.76；见 `reports/STRATEGIES.md`。
+
+## 2026-12-16 论文策略第三批
+- 加 breadth（板块广度）、beta_rotation（Gayed 2014）2 族 16 个变体（累计 164），0 个通过；beta 轮动训练夏普 0.88 但 P 只有 0.67。
