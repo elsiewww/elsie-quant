@@ -201,6 +201,29 @@ def books(factor_book):
                     "hist": [[x["date"], x["equity"]] for x in h], "spy": [[x["date"], x["spy"]] for x in h],
                     "positions": pos, "option": opt, "orders": b["orders"], "trades": b["trades"][-60:],
                     "n_trades": len(b["trades"]), "live_from": b.get("live_from", "2026-12-15")})
+    # the event-driven account (another thread; state/events/book.json), shown once it exists
+    ev = jload(P("state", "events", "book.json"))
+    if ev and ev.get("history"):
+        h = [[x["date"], x["equity"]] if isinstance(x, dict) else list(x[:2]) for x in ev["history"]]
+        start = ev.get("start_cash") or h[0][1]
+        evpos = ev.get("positions") or ev.get("pos") or {}
+        ecl, _ = last_closes(set(evpos))
+        pos = []
+        for t, v in evpos.items():
+            q = v.get("qty") if isinstance(v, dict) else v
+            px = ecl.get(t, (None, None))[1]
+            pos.append({"ticker": t, "qty": q, "avg": v.get("avg") if isinstance(v, dict) else None, "price": px,
+                        "value": q * px if px and q is not None else None, "upnl": None, "stop": None,
+                        "target": None, "opened": v.get("opened") if isinstance(v, dict) else None})
+        spyd = dict(next((b["spy"] for b in out if b.get("spy")), []))
+        out.append({"key": "events", "name": ev.get("name", "事件驱动（$5,000）"),
+                    "desc": ev.get("desc", "新闻和事件驱动的交易，由“发现新闻驱动的交易机会”线程维护。报告：reports/events/latest.md"),
+                    "start": start, "equity": h[-1][1], "ret": h[-1][1] / start - 1,
+                    "day_pnl": (h[-1][1] - h[-2][1]) if len(h) > 1 else 0, "max_dd": _mdd([x[1] for x in h]),
+                    "cash": ev.get("cash"), "asof": h[-1][0], "hist": h,
+                    "spy": [[d, spyd[d]] for d, _ in h if d in spyd], "positions": pos, "option": None,
+                    "orders": [], "trades": (ev.get("trades") or [])[-60:], "n_trades": len(ev.get("trades") or []),
+                    "live_from": ev.get("live_from", h[0][0])})
     # the screener/factor account (quantlab/trader.py) in the same shape
     fb = factor_book
     if fb and fb.get("history"):

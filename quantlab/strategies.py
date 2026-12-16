@@ -1,0 +1,496 @@
+"""Paper-derived ETF / cross-asset / leveraged-ETF strategies and their gate.
+
+Every strategy is a function returning daily target weights (decided at day t's close,
+earning day t+1's close-to-close return). Leveraged sleeves use a synthetic L-times
+version of the underlying (daily reset, financing at BIL, drag calibrated to real
+TQQQ/UPRO in backtest/leverage/REPORT.md), so 2010-2022 training is not limited by
+when TQQQ/UPRO launched.
+
+Gate (config/settings.json "strategy_gates"), training period only decides pass/fail:
+  1. CAGR > SPY CAGR and Sharpe > SPY Sharpe, net of costs.
+  2. Max drawdown no worse than the cap.
+  3. Block-bootstrap probability that Sharpe beats SPY's >= min_boot_prob, where the
+     bar rises with the number of strategies ever tested (multiple testing).
+  4. Family robustness: >= min_family_share of the family's parameter variants also
+     beat SPY's Sharpe (one lucky parameter set does not count).
+Validation (2023-2026) only sets the status: validated if it beats SPY there on CAGR
+and Sharpe, else probation. Every variant is tested once and logged in
+state/strategies/registry.csv.
+
+usage: python -m quantlab.strategies            # run everything, write report
+       python -m quantlab.strategies --only vrp  # one family
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import math
+import os
+from datetime import date
+
+import numpy as np
+import pandas as pd
+
+from .data import ROOT
+
+ETF_FILE = os.path.join(ROOT, "data", "etf_prices.csv.gz")
+OUT = os.path.join(ROOT, "state", "strategies")
+REPORT = os.path.join(ROOT, "reports", "STRATEGIES.md")
+COST = 5 / 1e4           # per unit of one-way turnover
+DRAG = 0.019 / 252       # extra daily drag of a 3x fund beyond L*r - (L-1)*cash (calibrated)
+SECTORS = ["XLB", "XLE", "XLF", "XLI", "XLK", "XLP", "XLU", "XLV", "XLY"]
+
+
+def settings():
+    with open(os.path.join(ROOT, "config", "settings.json")) as f:
+        s = json.load(f)
+    g = s.get("strategy_gates", {})
+    return s["train"], s["validate"], {
+        "max_dd": g.get("max_dd", 0.60),
+        "min_boot_prob": g.get("min_boot_prob", 0.90),
+        "min_family_share": g.get("min_family_share", 0.6),
+        "trials_penalty": g.get("trials_penalty", 0.02),
+    }
+
+
+# ---------- data ----------
+def load():
+    d = pd.read_csv(ETF_FILE, parse_dates=["date"])
+    close = d.pivot(index="date", columns="ticker", values="close").sort_index()
+    opn = d.pivot(index="date", columns="ticker", values="open").sort_index()
+    return close, opn
+
+
+class Mkt:
+    def __init__(self):
+        self.close, self.open = load()
+        self.vix = self.close["^VIX"].ffill()
+        self.ret = self.close.drop(columns=["^VIX"]).pct_change()
+        self.cash = self.ret["BIL"].fillna(0)
+        self.idx = self.ret.index
+
+    def lev(self, t, L):
+        """Synthetic daily-reset L-times return of ticker t."""
+        r = self.ret[t]
+        if L == 1:
+            return r
+        return L * r - (L - 1) * self.cash - DRAG * (L / 3)
+
+
+# ---------- engine ----------
+def run_weights(m: Mkt, w: pd.DataFrame, rets: dict[str, pd.Series], cost=COST):
+    """w: columns = sleeve names; rets: sleeve -> daily return series. Weight at t earns t+1."""
+    w = w.reindex(m.idx).ffill().fillna(0)
+    R = pd.DataFrame({k: rets[k] for k in w.columns}).reindex(m.idx).fillna(0)
+    held = w.shift(1).fillna(0)
+    gross = (held * R).sum(axis=1)
+    rest = 1 - held.sum(axis=1)               # unallocated in cash (BIL); negative = borrowed at cash
+    gross = gross + rest * m.cash
+    turn = w.diff().abs().sum(axis=1).fillna(0).shift(1).fillna(0)
+    return gross - turn * cost, turn
+
+
+def stats(r: pd.Series):
+    r = r.dropna()
+    if len(r) < 60:
+        return dict(cagr=np.nan, sharpe=np.nan, mdd=np.nan, vol=np.nan)
+    eq = (1 + r).cumprod()
+    yrs = len(r) / 252
+    cagr = eq.iloc[-1] ** (1 / yrs) - 1
+    vol = r.std() * math.sqrt(252)
+    sharpe = r.mean() / r.std() * math.sqrt(252) if r.std() > 0 else 0
+    mdd = (eq / eq.cummax() - 1).min()
+    return dict(cagr=cagr, sharpe=sharpe, mdd=mdd, vol=vol)
+
+
+def boot_prob(r, b, n=400, block=21, seed=7):
+    """Stationary-block bootstrap P(Sharpe(r) > Sharpe(b)) on paired daily returns."""
+    x = np.column_stack([r.values, b.values])
+    x = x[~np.isnan(x).any(axis=1)]
+    T = len(x)
+    rng = np.random.default_rng(seed)
+    wins = 0
+    for _ in range(n):
+        idx = np.empty(T, dtype=int)
+        i = 0
+        while i < T:
+            s = rng.integers(T)
+            k = min(block, T - i)
+            idx[i:i + k] = (np.arange(s, s + k)) % T
+            i += k
+        y = x[idx]
+        sr = y.mean(0) / y.std(0)
+        wins += sr[0] > sr[1]
+    return wins / n
+
+
+# ---------- strategies (each returns weights DataFrame + sleeve returns) ----------
+def sma(s, n):
+    return s.rolling(n).mean()
+
+
+def s_buyhold(m, t="SPY", L=1):
+    k = f"{t}x{L}"
+    return pd.DataFrame({k: 1.0}, index=m.idx), {k: m.lev(t, L)}
+
+
+def s_trend(m, t="QQQ", L=3, n=200, sig=None):
+    """Faber (2007) / Gayed-Bilello (2016) 'Leverage for the long run': hold L-x when
+    the underlying is above its n-day SMA, else cash. Incumbent of the aggr book."""
+    sig = sig or t
+    up = (m.close[sig] > sma(m.close[sig], n)).astype(float)
+    k = f"{t}x{L}"
+    return pd.DataFrame({k: up}), {k: m.lev(t, L)}
+
+
+def s_vrp(m, t="SPY", L=3, rv_n=10, iv_n=60, trend_n=None):
+    """Quantpedia 2025 'Leveraged ETFs in low-volatility environments': hold 3x when the
+    n-day average VIX (lagged 1 day) is above realized vol (variance risk premium
+    positive), else cash. Optional trend filter."""
+    rv = m.ret[t].rolling(rv_n).std() * math.sqrt(252) * 100
+    iv = m.vix.shift(1).rolling(iv_n).mean()
+    on = (iv > rv)
+    if trend_n:
+        on &= m.close[t] > sma(m.close[t], trend_n)
+    k = f"{t}x{L}"
+    return pd.DataFrame({k: on.astype(float)}), {k: m.lev(t, L)}
+
+
+def s_volmanaged(m, t="SPY", L=3, target=0.45, n=20, trend_n=200):
+    """Moreira & Muir (2017) volatility-managed portfolios: exposure = target / realized
+    vol, capped at L, optional trend filter. Exposure above 1 is borrowed at the cash rate
+    plus the leveraged-fund drag."""
+    rv = m.ret[t].rolling(n).std() * math.sqrt(252)
+    e = (target / rv).clip(upper=L)
+    if trend_n:
+        e = e.where(m.close[t] > sma(m.close[t], trend_n), 0.0)
+    k = f"{t}_vm"
+    return pd.DataFrame({k: e}), {k: m.ret[t] - DRAG * (e.shift(1).fillna(0) - 1).clip(lower=0) / 2}
+
+
+def s_tsmom(m, universe=("SPY", "QQQ", "IWM", "TLT", "IEF", "GLD", "HYG"), lb=252, target=0.10,
+            gross_cap=2.0, L=1):
+    """Moskowitz, Ooi & Pedersen (2012) time-series momentum, long-only version: each
+    asset with positive lb-day return gets weight target/vol_i / N, rebalanced monthly."""
+    me = m.close.index.to_series().groupby(m.close.index.to_period("M")).max()
+    W = {}
+    for t in universe:
+        mom = m.close[t].pct_change(lb)
+        vol = m.ret[t].rolling(63).std() * math.sqrt(252)
+        W[t] = ((mom > 0) * (target / vol) / len(universe))
+    w = pd.DataFrame(W)
+    w = w.loc[w.index.isin(me.values)]
+    s = w.sum(axis=1)
+    w = w.div(np.maximum(s / gross_cap, 1), axis=0)
+    rets = {t: m.lev(t, L) if L > 1 else m.ret[t] for t in universe}
+    return w.reindex(m.idx).ffill(), rets
+
+
+def s_sector_mom(m, top=3, lb=252, skip=0, trend_n=200, L=1):
+    """Moskowitz & Grinblatt (1999) / Faber sector rotation: monthly, hold top-k sectors
+    by lb-day return (skip most recent days), only when SPY above trend, else cash."""
+    me = m.close.index.to_series().groupby(m.close.index.to_period("M")).max().values
+    px = m.close[SECTORS]
+    mom = px.shift(skip) / px.shift(lb) - 1
+    rank = mom.rank(axis=1, ascending=False)
+    w = (rank <= top).astype(float) / top
+    if trend_n:
+        w = w.mul((m.close["SPY"] > sma(m.close["SPY"], trend_n)).astype(float), axis=0)
+    w = w.loc[w.index.isin(me)].reindex(m.idx).ffill()
+    rets = {t: m.lev(t, L) for t in SECTORS}
+    return w, rets
+
+
+def _tdom(idx):
+    """trading day of month (1-based) and days-to-month-end (1 = last day)."""
+    s = pd.Series(1, index=idx)
+    per = idx.to_period("M")
+    fwd = s.groupby(per).cumsum()
+    back = s[::-1].groupby(per[::-1]).cumsum()[::-1]
+    return fwd, back
+
+
+def s_tom(m, t="SPY", L=3, before=1, after=3):
+    """Turn of the month (Lakonishok & Smidt 1988; McConnell & Xu 2008): hold the last
+    `before` days of a month and first `after` days of the next, else cash. Weight at t
+    earns t+1, so to hold day D we set weight on D-1."""
+    fwd, back = _tdom(m.idx)
+    hold = (back <= before) | (fwd <= after)
+    k = f"{t}x{L}"
+    w = pd.Series(hold.astype(float).values, index=m.idx).shift(-1).fillna(0)
+    return pd.DataFrame({k: w}), {k: m.lev(t, L)}
+
+
+def s_sector_intramonth(m, top=3, lb=252):
+    """Quantpedia 2026 'Sectoral intramonth momentum cycle', long-only: hold the top-3
+    12-month sectors from D-10 to D-5 (by month-end rank of the previous month), and the
+    bottom-3 losers from D+1 to D+3 (reversal), cash otherwise."""
+    fwd, back = _tdom(m.idx)
+    px = m.close[SECTORS]
+    mom = px / px.shift(lb) - 1
+    last = (back == 1).values
+    rank_me = mom.rank(axis=1, ascending=False)[last].reindex(m.idx).ffill()
+    win = (rank_me <= top).astype(float) / top
+    lose = (rank_me > len(SECTORS) - top).astype(float) / top
+    # days-to-end 10..5 hold winners (rank from the previous month-end, via ffill);
+    # trading days 2..4 of the month = returns of D+1..D+3 after the new month-end rank
+    hold_w = pd.Series(((back >= 5) & (back <= 10)).values.astype(float), index=m.idx)
+    hold_l = pd.Series(((fwd >= 2) & (fwd <= 4)).values.astype(float), index=m.idx)
+    w = win.mul(hold_w, axis=0) + lose.mul(hold_l, axis=0)
+    w = w.shift(-1).fillna(0)
+    return w, {t: m.ret[t] for t in SECTORS}
+
+
+def s_overnight(m, t="SPY"):
+    """Overnight drift (Cliff, Cooper & Gulen 2008; Lou, Polk & Skouras 2019): own the
+    ETF close->open only, every day (two trades a day, charged here)."""
+    on = m.open[t] / m.close[t].shift(1) - 1
+    k = f"{t}_night"
+    return pd.DataFrame({k: 1.0}, index=m.idx), {k: on - 2 * COST - m.cash}
+
+
+def s_dualmom(m, risky=("SPY", "QQQ", "IWM"), safe="IEF", lb=252, L=1):
+    """Antonacci (2014) dual momentum: hold the best risky asset if its lb return beats
+    cash, else the safe asset. Monthly."""
+    me = m.close.index.to_series().groupby(m.close.index.to_period("M")).max().values
+    mom = pd.DataFrame({t: m.close[t].pct_change(lb) for t in risky})
+    cashm = m.close["BIL"].pct_change(lb)
+    best = mom.fillna(-9).idxmax(axis=1)
+    W = pd.DataFrame(0.0, index=m.idx, columns=list(risky) + [safe])
+    ok = mom.max(axis=1) > cashm
+    for t in risky:
+        W[t] = ((best == t) & ok).astype(float)
+    W[safe] = (~ok & mom.notna().all(axis=1)).astype(float)
+    W = W.loc[W.index.isin(me)].reindex(m.idx).ffill()
+    rets = {t: (m.lev(t, L) if t != safe else m.ret[t]) for t in W.columns}
+    return W, rets
+
+
+def s_hfea(m, L=3, eq=0.55, trend_n=None):
+    """'HFEA' risk-parity of 3x stocks + 3x long bonds (UPRO/TMF, Bogleheads 2019),
+    monthly rebalance; optional trend filter on SPY (stocks to cash when below)."""
+    me = m.close.index.to_series().groupby(m.close.index.to_period("M")).max().values
+    w = pd.DataFrame({"SPYx": eq, "TLTx": 1 - eq}, index=m.idx)
+    if trend_n:
+        up = (m.close["SPY"] > sma(m.close["SPY"], trend_n)).astype(float)
+        w["SPYx"] = eq * up
+    w = w.loc[w.index.isin(me)].reindex(m.idx).ffill()
+    return w, {"SPYx": m.lev("SPY", L), "TLTx": m.lev("TLT", L)}
+
+
+def s_autocorr(m, t="QQQ", L=3, n=60, trend_n=200):
+    """Hsieh, Chang & Chen (2025, arXiv 2504.20116): leveraged ETFs gain when returns are
+    positively autocorrelated. Hold L-x when trailing n-day lag-1 autocorrelation > 0
+    (and above trend), else 1x when above trend, else cash."""
+    ac = m.ret[t].rolling(n).apply(lambda x: pd.Series(x).autocorr(), raw=True)
+    up = m.close[t] > sma(m.close[t], trend_n)
+    hi = (ac > 0) & up
+    lo = (~(ac > 0)) & up
+    return (pd.DataFrame({"L": hi.astype(float), "one": lo.astype(float)}),
+            {"L": m.lev(t, L), "one": m.ret[t]})
+
+
+def s_vixband(m, t="QQQ", L=3, vmax=20, trend_n=200):
+    """VIX regime filter: hold L-x only when VIX < vmax and above trend; 1x when above
+    trend but VIX high; cash below trend."""
+    up = m.close[t] > sma(m.close[t], trend_n)
+    calm = m.vix < vmax
+    return (pd.DataFrame({"L": (up & calm).astype(float), "one": (up & ~calm).astype(float)}),
+            {"L": m.lev(t, L), "one": m.ret[t]})
+
+
+def s_vrp_vm(m, t="QQQ", L=3, target=0.30, rv_n=20, iv_n=10):
+    """Combination of the VRP gate (Quantpedia 2025) and volatility management (Moreira &
+    Muir 2017): exposure = min(L, target / realized vol) while average VIX > realized
+    vol, else cash."""
+    rv = m.ret[t].rolling(rv_n).std() * math.sqrt(252)
+    iv = m.vix.shift(1).rolling(iv_n).mean() / 100
+    e = (target / rv).clip(upper=L).where(iv > rv, 0.0)
+    k = f"{t}_vm"
+    return pd.DataFrame({k: e}), {k: m.ret[t] - DRAG * (e.shift(1).fillna(0) - 1).clip(lower=0) / 2}
+
+
+def s_credit_gate(m, t="QQQ", L=3, n=50, trend_n=200):
+    """Credit-relief gate (in the spirit of Xiong 2026, arXiv 2607.06117, and the
+    'credit leads equity' literature): hold L-x only when HYG/IEF is above its n-day
+    average and the underlying is above its trend; 1x when only the trend agrees."""
+    cr = m.close["HYG"] / m.close["IEF"]
+    ok = cr > sma(cr, n)
+    up = m.close[t] > sma(m.close[t], trend_n) if trend_n else pd.Series(True, index=m.idx)
+    return (pd.DataFrame({"L": (ok & up).astype(float), "one": (~ok & up).astype(float)}),
+            {"L": m.lev(t, L), "one": m.ret[t]})
+
+
+def s_ensemble(m, t="QQQ", L=3):
+    """Signal diversification: equal-weight the exposures of trend(200), VRP gate and
+    vol-managed sleeves, so no single parameter choice decides the position."""
+    up = (m.close[t] > sma(m.close[t], 200)).astype(float) * L
+    rv10 = m.ret[t].rolling(10).std() * math.sqrt(252) * 100
+    vrp = (m.vix.shift(1).rolling(60).mean() > rv10).astype(float) * L
+    rv20 = m.ret[t].rolling(20).std() * math.sqrt(252)
+    vm = (0.30 / rv20).clip(upper=L)
+    e = (up + vrp + vm) / 3
+    k = f"{t}_ens"
+    return pd.DataFrame({k: e}), {k: m.ret[t] - DRAG * (e.shift(1).fillna(0) - 1).clip(lower=0) / 2}
+
+
+FAMILIES = {
+    "trend": [dict(t=t, L=L, n=n) for t in ("QQQ", "SPY") for L in (2, 3) for n in (150, 200, 250)],
+    "vrp": [dict(t=t, L=3, rv_n=rv, iv_n=iv, trend_n=tn) for t in ("SPY", "QQQ")
+            for rv, iv in ((10, 60), (20, 60), (10, 10)) for tn in (None, 200)],
+    "tsmom": [dict(lb=lb, target=tg, L=L) for lb in (126, 252) for tg in (0.10, 0.15) for L in (1, 2)],
+    "sector_mom": [dict(top=k, lb=lb, trend_n=tn, L=L) for k in (2, 3) for lb in (126, 252)
+                   for tn in (None, 200) for L in (1, 3)],
+    "tom": [dict(t=t, L=L, before=b, after=a) for t in ("SPY", "QQQ") for L in (1, 3)
+            for b, a in ((1, 3), (2, 4))],
+    "sector_intramonth": [dict(top=3, lb=252), dict(top=2, lb=252), dict(top=3, lb=126)],
+    "overnight": [dict(t=t) for t in ("SPY", "QQQ", "IWM")],
+    "dualmom": [dict(lb=lb, L=L) for lb in (126, 252) for L in (1, 2, 3)],
+    "hfea": [dict(eq=e, trend_n=tn) for e in (0.4, 0.55) for tn in (None, 200)],
+    "autocorr": [dict(t=t, n=n) for t in ("QQQ", "SPY") for n in (20, 60)],
+    "vixband": [dict(t=t, vmax=v) for t in ("QQQ", "SPY") for v in (20, 25)],
+    "volmanaged": [dict(t=t, target=tg, trend_n=tn) for t in ("QQQ", "SPY") for tg in (0.30, 0.45)
+                   for tn in (None, 200)],
+    "vrp_vm": [dict(t=t, target=tg, rv_n=rv, iv_n=iv) for t in ("QQQ", "SPY") for tg in (0.30, 0.45)
+               for rv, iv in ((20, 10), (10, 60))],
+    "credit_gate": [dict(t=t, n=n, trend_n=tn) for t in ("QQQ", "SPY") for n in (20, 50) for tn in (None, 200)],
+    "ensemble": [dict(t=t, L=L) for t in ("QQQ", "SPY") for L in (2, 3)],
+}
+FUNCS = {"trend": s_trend, "vrp": s_vrp, "tsmom": s_tsmom, "sector_mom": s_sector_mom,
+         "tom": s_tom, "sector_intramonth": s_sector_intramonth, "overnight": s_overnight,
+         "dualmom": s_dualmom, "hfea": s_hfea, "autocorr": s_autocorr, "vixband": s_vixband, "volmanaged": s_volmanaged,
+         "vrp_vm": s_vrp_vm, "credit_gate": s_credit_gate, "ensemble": s_ensemble}
+SOURCES = {
+    "trend": "Faber 2007; Gayed & Bilello 2016 (leverage for the long run)",
+    "vrp": "Quantpedia 2025, leveraged ETFs in low-volatility environments",
+    "tsmom": "Moskowitz, Ooi & Pedersen 2012",
+    "sector_mom": "Moskowitz & Grinblatt 1999; Faber 2010",
+    "tom": "Lakonishok & Smidt 1988; McConnell & Xu 2008",
+    "sector_intramonth": "Quantpedia 2026, sectoral intramonth momentum cycle",
+    "overnight": "Cliff, Cooper & Gulen 2008; Lou, Polk & Skouras 2019",
+    "dualmom": "Antonacci 2014",
+    "hfea": "Bogleheads HFEA 2019 (UPRO/TMF risk parity)",
+    "autocorr": "Hsieh, Chang & Chen 2025, arXiv 2504.20116",
+    "vixband": "VIX regime filter (common practitioner rule)",
+    "volmanaged": "Moreira & Muir 2017, volatility-managed portfolios",
+    "vrp_vm": "VRP gate + Moreira & Muir 2017",
+    "credit_gate": "Credit relief gate (Xiong 2026, arXiv 2607.06117)",
+    "ensemble": "Signal diversification of trend, VRP and vol management",
+}
+
+
+def name_of(fam, p):
+    return fam + "(" + ",".join(f"{k}={v}" for k, v in p.items()) + ")"
+
+
+def evaluate(only=None, write=True):
+    train, val, G = settings()
+    m = Mkt()
+    spy = m.ret["SPY"]
+    tr = slice(train[0], train[1])
+    va = slice(val[0], val[1])
+    bench = {"train": stats(spy[tr]), "val": stats(spy[va])}
+    os.makedirs(OUT, exist_ok=True)
+    reg_path = os.path.join(OUT, "registry.csv")
+    reg = pd.read_csv(reg_path) if os.path.exists(reg_path) else pd.DataFrame()
+    seen = set(reg["name"]) if len(reg) else set()
+    rows = []
+    fams = [only] if only else list(FAMILIES)
+    curves = {}
+    for fam in fams:
+        for p in FAMILIES[fam]:
+            nm = name_of(fam, p)
+            w, rets = FUNCS[fam](m, **p)
+            r, turn = run_weights(m, w, rets)
+            st, sv = stats(r[tr]), stats(r[va])
+            row = dict(name=nm, family=fam, train_cagr=st["cagr"], train_sharpe=st["sharpe"],
+                       train_mdd=st["mdd"], val_cagr=sv["cagr"], val_sharpe=sv["sharpe"],
+                       val_mdd=sv["mdd"], turnover_yr=turn[tr].sum() / (len(turn[tr]) / 252),
+                       boot=boot_prob(r[tr], spy[tr]))
+            rows.append(row)
+            curves[nm] = r
+    df = pd.DataFrame(rows)
+    n_trials = len(seen | set(df["name"]))
+    need = min(0.99, G["min_boot_prob"] + G["trials_penalty"] * math.log10(max(n_trials, 1)))
+    bt = bench["train"]
+    df["beat_train"] = (df.train_cagr > bt["cagr"]) & (df.train_sharpe > bt["sharpe"])
+    fam_share = df.groupby("family").apply(lambda g: (g.train_sharpe > bt["sharpe"]).mean())
+    df["family_share"] = df.family.map(fam_share)
+    df["pass"] = (df.beat_train & (df.train_mdd >= -G["max_dd"]) & (df.boot >= need)
+                  & (df.family_share >= G["min_family_share"]))
+    bv = bench["val"]
+    df["status"] = np.where(~df["pass"], "fail",
+                            np.where((df.val_cagr > bv["cagr"]) & (df.val_sharpe > bv["sharpe"]),
+                                     "validated", "probation"))
+    if write:
+        today = date.today().isoformat()
+        new = df[~df.name.isin(seen)].assign(tested=today)
+        reg = pd.concat([reg, new], ignore_index=True) if len(reg) else new
+        reg.to_csv(reg_path, index=False)
+        df.to_csv(os.path.join(OUT, "latest.csv"), index=False)
+        passed = df[df["pass"]].sort_values("train_sharpe", ascending=False)
+        with open(os.path.join(OUT, "passed.json"), "w") as f:
+            json.dump(passed[["name", "family", "status", "train_cagr", "train_sharpe", "train_mdd",
+                              "val_cagr", "val_sharpe", "val_mdd", "boot"]].to_dict("records"),
+                      f, indent=1, default=float)
+        write_report(df, bench, need, n_trials)
+    return df, bench, need, curves
+
+
+def _pct(x):
+    return "" if pd.isna(x) else f"{x*100:.1f}%"
+
+
+def write_report(df, bench, need, n_trials):
+    bt, bv = bench["train"], bench["val"]
+    L = ["# 论文策略：ETF、板块、跨资产、杠杆 ETF 择时", "",
+         f"更新 {date.today().isoformat()}。代码 `quantlab/strategies.py`。只做模拟盘。", "",
+         "门槛只看训练期 2010–2022（扣 5bp 单边成本）：年化和夏普都超过 SPY、最大回撤不超过 60%、"
+         f"分块自助法里夏普超过 SPY 的概率 ≥ {need:.2f}（累计测过 {n_trials} 个变体，测得越多门槛越高）、"
+         "同一族参数里 ≥ 60% 的变体夏普也超过 SPY。验证期 2023–2026 只定状态：也跑赢 SPY 为 validated，否则 probation。", "",
+         f"SPY 训练期：年化 {_pct(bt['cagr'])}，夏普 {bt['sharpe']:.2f}，回撤 {_pct(bt['mdd'])}；"
+         f"验证期：年化 {_pct(bv['cagr'])}，夏普 {bv['sharpe']:.2f}，回撤 {_pct(bv['mdd'])}。", "",
+         "## 通过的", ""]
+    hdr = "| 策略 | 状态 | 训练年化 | 训练夏普 | 训练回撤 | 验证年化 | 验证夏普 | 验证回撤 | P(夏普>SPY) |"
+    sep = "|---|---|---|---|---|---|---|---|---|"
+    p = df[df["pass"]].sort_values("val_sharpe", ascending=False)
+    if len(p):
+        L += [hdr, sep]
+        for _, r in p.iterrows():
+            L.append(f"| `{r['name']}` | {r.status} | {_pct(r.train_cagr)} | {r.train_sharpe:.2f} | {_pct(r.train_mdd)} | "
+                     f"{_pct(r.val_cagr)} | {r.val_sharpe:.2f} | {_pct(r.val_mdd)} | {r.boot:.2f} |")
+    else:
+        L.append("没有。")
+    L += ["", "## 每一族最好的变体（按训练夏普）和没过的原因", "",
+          "| 族 | 来源 | 最好的变体 | 训练年化 | 训练夏普 | 训练回撤 | 验证年化 | 验证夏普 | P | 族内过 SPY 比例 | 结果 |",
+          "|---|---|---|---|---|---|---|---|---|---|---|"]
+    for fam, g in df.groupby("family"):
+        r = g.sort_values("train_sharpe", ascending=False).iloc[0]
+        why = []
+        if not r.beat_train:
+            why.append("没跑赢 SPY")
+        if r.train_mdd < -0.60:
+            why.append("回撤太大")
+        if r.boot < need:
+            why.append("显著性不够")
+        if r.family_share < 0.6:
+            why.append("参数不稳")
+        L.append(f"| {fam} | {SOURCES[fam]} | `{r['name']}` | {_pct(r.train_cagr)} | {r.train_sharpe:.2f} | "
+                 f"{_pct(r.train_mdd)} | {_pct(r.val_cagr)} | {r.val_sharpe:.2f} | {r.boot:.2f} | "
+                 f"{r.family_share:.0%} | {'通过' if r['pass'] else '、'.join(why)} |")
+    os.makedirs(os.path.dirname(REPORT), exist_ok=True)
+    with open(REPORT, "w") as f:
+        f.write("\n".join(L) + "\n")
+
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--only")
+    ap.add_argument("--no-write", action="store_true")
+    a = ap.parse_args()
+    df, bench, need, _ = evaluate(a.only, write=not a.no_write)
+    pd.set_option("display.width", 250)
+    print(bench)
+    print("required bootstrap prob", round(need, 3))
+    print(df[["name", "train_cagr", "train_sharpe", "train_mdd", "val_cagr", "val_sharpe", "boot",
+              "family_share", "pass", "status"]].round(3).to_string())

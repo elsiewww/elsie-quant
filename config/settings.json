@@ -63,5 +63,11 @@
       "SPY"
     ],
     "max_weight_core": 0.75
+  },
+  "strategy_gates": {
+    "max_dd": 0.6,
+    "min_boot_prob": 0.9,
+    "min_family_share": 0.6,
+    "trials_penalty": 0.02
   }
 }

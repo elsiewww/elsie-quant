@@ -19,3 +19,8 @@
 - 训练期最强的是“财报前埋伏”（按上次财报日 +55 个交易日买入，持有 20 天）：t=4.5，超额 +34bp/笔，但 2023–2026 变成 −31bp，验证失败，不上线。
 - 一开始“利率大跌后买 QQQ”显示通过，后来发现是把 QQQ 自身上涨算成了超额；扣掉漂移后 t=1.5，不通过。
 - 事件账户只交易状态为“已验证”的规则，现在 0 条，所以全仓 BIL 等待；每天的事件和后续 1/5/20 天超额记在 `state/events/live_log.csv`，作为实跑样本外追踪。
+## 2026-12-16 论文策略门槛（ETF、板块、跨资产、杠杆 ETF 择时）
+- 新增 `quantlab/strategies.py`：15 族论文策略、108 个参数变体，门槛在 `config/settings.json` 的 `strategy_gates`（训练期年化和夏普都超过 SPY、回撤 ≤ 60%、分块自助法 P(夏普>SPY) 随测试次数上调、同族 ≥ 60% 变体也过 SPY）。结果 `reports/STRATEGIES.md`，登记 `state/strategies/registry.csv`。
+- 结果：0 个通过。最接近：VRP 门控 3 倍 SPY（Quantpedia 2025）训练年化 36.9%、夏普 0.98、P=0.92（要 0.94），验证期夏普 0.89 不如 SPY 1.10；三信号合成 2 倍 QQQ 训练 20.4%/0.85/回撤 −34%，验证 35.6%/1.26，P=0.73。
+- 现有激进账户规则（QQQ 200 日线 3 倍）在同一门槛下 P=0.35，没过；只是记录，不改实盘账户。
+- 新增 `quantlab/papers.py` + `.github/workflows/papers.yml`：每天抓 arXiv q-fin 新论文打分，写 `reports/papers/`，并重跑策略门槛。
