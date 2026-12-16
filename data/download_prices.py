@@ -16,6 +16,9 @@ ETFS = "SPY QQQ IWM DIA BIL TLT IEF GLD HYG XLK XLF XLE XLV XLY XLP XLI XLB XLU 
 STOCKS = pd.read_csv(os.path.join(HERE, "..", "config", "universe.csv"))["ticker"].tolist()
 
 
+COVER = 0.95
+
+
 def clean(out: pd.DataFrame, now=None) -> pd.DataFrame:
     """Drop bars that are not real closes yet.
 
@@ -28,6 +31,12 @@ def clean(out: pd.DataFrame, now=None) -> pd.DataFrame:
     now = now or pd.Timestamp.now(tz="America/New_York")
     if now.hour * 60 + now.minute < 16 * 60 + 30:
         out = out[out["date"] < now.tz_localize(None).normalize()]
+    # a day counts only when almost every ticker has its close; Yahoo filled 12-15 for the ETFs
+    # hours before the stocks, and a half-filled day makes the books mark holdings at NaN
+    n = out["ticker"].nunique()
+    full = out.groupby("date")["ticker"].nunique() >= COVER * n
+    if full.any():
+        out = out[out["date"] <= full[full].index.max()]
     return out.sort_values(["ticker", "date"])
 
 

@@ -322,7 +322,7 @@ def plan(bks):
                   for c in m["checks"]]
         mls.append({**m, "checks": checks, "done": all(c["ok"] for c in checks)})
     reviews = sorted(os.path.basename(f)[:-3] for f in glob.glob(P("reports", "reviews", "*.md")))
-    return {"live_from": lf, "metrics": metrics, "selfcheck": {"asof": sc.get("asof"), "issues": issues, "bugs_open": bugs_open}, "milestones": mls, "live": live,
+    return {"live_from": lf, "metrics": metrics, "selfcheck": {"asof": sc.get("asof"), "issues": issues, "bugs_open": bugs_open, "feed_behind": len(sc.get("feed_behind", []))}, "milestones": mls, "live": live,
             "mining": daily[-15:], "daily_target": ms.get("daily", {}), "weekly_target": ms.get("weekly", {}),
             "reviews": reviews[-6:], "latest_accepted": acc[-5:] and [
                 {"name": x["name"], "status": x["status"], "t": x["train"].get("ic_t"), "hyp": x["hypothesis"]} for x in acc[-5:]]}

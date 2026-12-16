@@ -33,6 +33,7 @@ def run() -> dict:
     idx = p.close.index
     last = idx[-1]
     issues, checked = [], 0
+    feed = []  # the data feed is behind (Yahoo late), not a bug in the books
     for f in sorted(glob.glob(os.path.join(ROOT, "state", "books", "*.json"))):
         if f.endswith("summary.json"):
             continue
@@ -43,6 +44,9 @@ def run() -> dict:
         if not hist:
             issues.append(f"{k}: no history"); continue
         dates = [h["date"] for h in hist]
+        if b.get("last", "") > f"{last:%Y-%m-%d}":
+            feed.append(f"{k}: marked to {b.get('last')}, data feed ends {last:%Y-%m-%d}")
+            continue  # the books are ahead of a late feed, nothing to reconcile today
         if b.get("last") != f"{last:%Y-%m-%d}":
             issues.append(f"{k}: marked to {b.get('last')}, latest trading day is {last:%Y-%m-%d}")
         if len(set(dates)) != len(dates):
@@ -103,7 +107,7 @@ def run() -> dict:
         d = json.load(open(daily))
         if not d or d[-1]["date"] < f"{last:%Y-%m-%d}":
             issues.append(f"factor generator did not run for {last:%Y-%m-%d}")
-    out = {"asof": f"{last:%Y-%m-%d}", "books_checked": checked, "issues": issues}
+    out = {"asof": f"{last:%Y-%m-%d}", "books_checked": checked, "issues": issues, "feed_behind": feed}
     with open(os.path.join(ROOT, "state", "selfcheck.json"), "w", encoding="utf-8") as fh:
         json.dump(out, fh, indent=1, ensure_ascii=False)
     print(json.dumps(out, indent=1, ensure_ascii=False))
