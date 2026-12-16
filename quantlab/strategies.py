@@ -334,6 +334,54 @@ def s_ensemble(m, t="QQQ", L=3):
     return pd.DataFrame({k: e}), {k: m.ret[t] - DRAG * (e.shift(1).fillna(0) - 1).clip(lower=0) / 2}
 
 
+def _month_ends(m):
+    return m.close.index.to_series().groupby(m.close.index.to_period("M")).max().values
+
+
+def s_xasset(m, t="SPY", bond="TLT", lb=252, L=3):
+    """Pitkajarvi, Suominen & Vaittinen (2020, JFE) cross-asset time-series momentum:
+    hold equities only when both the equity and the bond lb-day excess returns are
+    positive; hold bonds when bonds are up and equities down; else cash. Monthly."""
+    ex = lambda x: m.close[x].pct_change(lb) - m.close["BIL"].pct_change(lb)
+    eq, bd = ex(t), ex(bond)
+    w = pd.DataFrame({"EQ": ((eq > 0) & (bd > 0)).astype(float), "BD": ((bd > 0) & (eq <= 0)).astype(float)})
+    w = w.loc[w.index.isin(_month_ends(m))].reindex(m.idx).ffill()
+    return w, {"EQ": m.lev(t, L), "BD": m.ret[bond]}
+
+
+def s_corr_stress(m, t="SPY", L=3, fast=21, slow=126, thr=0.10):
+    """Quantpedia 2026 'Correlation acceleration': average pairwise correlation of the
+    sector ETFs over `fast` days rising more than `thr` above its `slow`-day level flags
+    market stress -> cash; otherwise hold L-x."""
+    r = m.ret[SECTORS]
+    def avgc(n):
+        c = r.rolling(n).corr()
+        k = len(SECTORS)
+        return c.groupby(level=0).apply(lambda x: (x.values.sum() - k) / (k * (k - 1)))
+    acc = avgc(fast) - avgc(slow)
+    k = f"{t}x{L}"
+    return pd.DataFrame({k: (acc <= thr).astype(float)}), {k: m.lev(t, L)}
+
+
+def s_vix_spike(m, t="SPY", L=3, k=1.3, n=10, hold=10):
+    """Buy-the-panic (Connors & Alvarez 2009; Whaley 2000 'fear gauge' mean reversion):
+    1x normally, L-x for `hold` days after VIX closes above k x its n-day average."""
+    spike = m.vix > k * m.vix.rolling(n).mean()
+    on = spike.astype(float).rolling(hold, min_periods=1).max() > 0
+    return (pd.DataFrame({"L": on.astype(float), "one": (~on).astype(float)}),
+            {"L": m.lev(t, L), "one": m.ret[t]})
+
+
+def s_halloween(m, t="SPY", L=3, summer=0.0):
+    """Bouman & Jacobsen (2002, AER) 'Sell in May': hold L-x November-April, `summer`
+    x the underlying May-October (0 = cash)."""
+    mo = pd.Series(m.idx.month, index=m.idx)
+    win = mo.isin([11, 12, 1, 2, 3, 4]).astype(float)
+    nxt = win.shift(-1).fillna(win)          # weight at t earns t+1
+    return (pd.DataFrame({"L": nxt, "one": (1 - nxt) * summer}),
+            {"L": m.lev(t, L), "one": m.ret[t]})
+
+
 FAMILIES = {
     "trend": [dict(t=t, L=L, n=n) for t in ("QQQ", "SPY") for L in (2, 3) for n in (150, 200, 250)],
     "vrp": [dict(t=t, L=3, rv_n=rv, iv_n=iv, trend_n=tn) for t in ("SPY", "QQQ")
@@ -355,11 +403,17 @@ FAMILIES = {
                for rv, iv in ((20, 10), (10, 60))],
     "credit_gate": [dict(t=t, n=n, trend_n=tn) for t in ("QQQ", "SPY") for n in (20, 50) for tn in (None, 200)],
     "ensemble": [dict(t=t, L=L) for t in ("QQQ", "SPY") for L in (2, 3)],
+    "xasset": [dict(t=t, bond=b, lb=lb, L=L) for t in ("SPY", "QQQ") for b in ("TLT", "IEF")
+               for lb in (126, 252) for L in (1, 3)],
+    "corr_stress": [dict(t=t, thr=th, L=L) for t in ("SPY", "QQQ") for th in (0.05, 0.10) for L in (2, 3)],
+    "vix_spike": [dict(t=t, k=k, hold=h) for t in ("SPY", "QQQ") for k in (1.2, 1.4) for h in (5, 10)],
+    "halloween": [dict(t=t, L=L, summer=su) for t in ("SPY", "QQQ") for L in (2, 3) for su in (0.0, 1.0)],
 }
 FUNCS = {"trend": s_trend, "vrp": s_vrp, "tsmom": s_tsmom, "sector_mom": s_sector_mom,
          "tom": s_tom, "sector_intramonth": s_sector_intramonth, "overnight": s_overnight,
          "dualmom": s_dualmom, "hfea": s_hfea, "autocorr": s_autocorr, "vixband": s_vixband, "volmanaged": s_volmanaged,
-         "vrp_vm": s_vrp_vm, "credit_gate": s_credit_gate, "ensemble": s_ensemble}
+         "vrp_vm": s_vrp_vm, "credit_gate": s_credit_gate, "ensemble": s_ensemble,
+         "xasset": s_xasset, "corr_stress": s_corr_stress, "vix_spike": s_vix_spike, "halloween": s_halloween}
 SOURCES = {
     "trend": "Faber 2007; Gayed & Bilello 2016 (leverage for the long run)",
     "vrp": "Quantpedia 2025, leveraged ETFs in low-volatility environments",
@@ -376,6 +430,10 @@ SOURCES = {
     "vrp_vm": "VRP gate + Moreira & Muir 2017",
     "credit_gate": "Credit relief gate (Xiong 2026, arXiv 2607.06117)",
     "ensemble": "Signal diversification of trend, VRP and vol management",
+    "xasset": "Pitkajarvi, Suominen & Vaittinen 2020 (JFE), cross-asset TSMOM",
+    "corr_stress": "Quantpedia 2026, correlation acceleration of ETFs",
+    "vix_spike": "Connors & Alvarez 2009; Whaley 2000, VIX spike mean reversion",
+    "halloween": "Bouman & Jacobsen 2002 (AER), Sell in May",
 }
 
 
