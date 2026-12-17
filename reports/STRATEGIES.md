@@ -2,7 +2,7 @@
 
 更新 2026-12-17。代码 `quantlab/strategies.py`。只做模拟盘。
 
-门槛只看训练期 2010–2022（扣 5bp 单边成本）：年化和夏普都超过 SPY、最大回撤不超过 60%、分块自助法里夏普超过 SPY 的概率 ≥ 0.95（累计测过 210 个变体，测得越多门槛越高）、同一族参数里 ≥ 60% 的变体夏普也超过 SPY。验证期 2023–2026 只定状态：也跑赢 SPY 为 validated，否则 probation。
+门槛只看训练期 2010–2022（扣 5bp 单边成本）：年化和夏普都超过 SPY、最大回撤不超过 60%、分块自助法里夏普超过 SPY 的概率 ≥ 0.95（累计测过 218 个变体，测得越多门槛越高）、同一族参数里 ≥ 60% 的变体夏普也超过 SPY。验证期 2023–2026 只定状态：也跑赢 SPY 为 validated，否则 probation。
 
 SPY 训练期：年化 12.1%，夏普 0.74，回撤 -33.7%；验证期：年化 17.4%，夏普 1.12，回撤 -18.8%。
 
@@ -27,6 +27,7 @@ SPY 训练期：年化 12.1%，夏普 0.74，回撤 -33.7%；验证期：年化 
 | macd | Appel 1979 MACD crossover; open-source repos | `macd(t=QQQ,L=3)` | 19.6% | 0.68 | -60.8% | 26.1% | 0.82 | 0.42 | 0% | 没跑赢 SPY、回撤太大、显著性不够、参数不稳 |
 | mtsmom | Moskowitz, Ooi & Pedersen 2012; Pitkajarvi et al. 2020, on 26 ETFs | `mtsmom(lb=126,target=0.1,L=1)` | 8.7% | 0.77 | -29.2% | 6.9% | 0.73 | 0.56 | 25% | 没跑赢 SPY、显著性不够、参数不稳 |
 | overnight | Cliff, Cooper & Gulen 2008; Lou, Polk & Skouras 2019 | `overnight(t=IWM)` | -12.8% | -0.96 | -86.1% | -14.6% | -1.11 | 0.00 | 0% | 没跑赢 SPY、回撤太大、显著性不够、参数不稳 |
+| quarter_month | Quantpedia 2026-12-04, earnings-calendar seasonality in SPY | `quarter_month(t=QQQ,L=2,comp=2)` | 24.3% | 0.88 | -42.2% | 18.9% | 0.70 | 0.77 | 100% | 显著性不够 |
 | rsi2 | Connors & Alvarez 2009 RSI(2); open-source repos (je-suis-tm/quant-trading) | `rsi2(t=SPY,L=3,lo=10)` | 7.2% | 0.44 | -40.4% | 23.5% | 1.49 | 0.14 | 0% | 没跑赢 SPY、显著性不够、参数不稳 |
 | sector_intramonth | Quantpedia 2026, sectoral intramonth momentum cycle | `sector_intramonth(top=3,lb=252)` | 3.0% | 0.31 | -28.1% | -1.5% | -0.11 | 0.03 | 0% | 没跑赢 SPY、显著性不够、参数不稳 |
 | sector_mom | Moskowitz & Grinblatt 1999; Faber 2010 | `sector_mom(top=3,lb=126,trend_n=None,L=1)` | 12.9% | 0.78 | -31.4% | 5.1% | 0.41 | 0.60 | 12% | 显著性不够、参数不稳 |
@@ -37,6 +38,7 @@ SPY 训练期：年化 12.1%，夏普 0.74，回撤 -33.7%；验证期：年化 
 | vaa | Keller & Keuning 2017, Vigilant Asset Allocation (G12) | `vaa(top=3,B=1,L=1)` | 5.1% | 0.80 | -16.1% | 1.3% | 0.23 | 0.55 | 25% | 没跑赢 SPY、显著性不够、参数不稳 |
 | vix_spike | Connors & Alvarez 2009; Whaley 2000, VIX spike mean reversion | `vix_spike(t=QQQ,k=1.4,hold=5)` | 15.3% | 0.62 | -59.1% | 31.7% | 1.00 | 0.30 | 0% | 没跑赢 SPY、显著性不够、参数不稳 |
 | vixband | VIX regime filter (common practitioner rule) | `vixband(t=SPY,vmax=25)` | 19.5% | 0.72 | -41.1% | 28.5% | 0.93 | 0.45 | 0% | 没跑赢 SPY、显著性不够、参数不稳 |
+| vixm_rsi | Quantpedia 2026-12-16, timing volatility with RSI (VIXM) | `vixm_rsi(t=SPY,L=1,n=5,thr=85,w=0.5)` | 11.4% | 0.71 | -31.8% | 21.2% | 1.30 | 0.22 | 0% | 没跑赢 SPY、显著性不够、参数不稳 |
 | volmanaged | Moreira & Muir 2017, volatility-managed portfolios | `volmanaged(t=QQQ,target=0.3,trend_n=None)` | 24.9% | 0.85 | -41.3% | 32.5% | 1.02 | 0.75 | 25% | 显著性不够、参数不稳 |
 | vrp | Quantpedia 2025, leveraged ETFs in low-volatility environments | `vrp(t=SPY,L=3,rv_n=10,iv_n=10,trend_n=None)` | 36.9% | 0.98 | -43.9% | 31.1% | 0.91 | 0.92 | 67% | 显著性不够 |
 | vrp_vm | VRP gate + Moreira & Muir 2017 | `vrp_vm(t=QQQ,target=0.45,rv_n=20,iv_n=10)` | 25.8% | 0.85 | -43.3% | 25.0% | 0.89 | 0.68 | 25% | 显著性不够、参数不稳 |
@@ -55,3 +57,7 @@ SPY 训练期：年化 12.1%，夏普 0.74，回撤 -33.7%；验证期：年化 
 - 下一步：papers.yml 已加 data/research_etfs.csv.gz（约 35 个国际、商品、外汇、债券、行业 ETF，和实盘名单分开），之后做多资产 TSMOM、VAA/DAA 和这些资产上的组合。
 - 宽资产池到了（data/research_etfs.csv.gz）。mtsmom（26 个 ETF 的时间序列动量，8 变体）、vaa（Keller VAA-G12，8 变体）、daa（Keller DAA，4 变体）全部没过，训练夏普 0.53–0.80，都没超过买入持有 SPY 的收益。2010–2022 是美股一枝独秀的 13 年，分散到国际股、商品、债券反而拖累；论文里 VAA 的好成绩主要来自 2008 年前后。广度本身不够，广度要配上在这段时间有效的信号。共 190 个变体，0 过。
 - 开源策略库（GitHub 188 个仓库）大多是框架、数据接口和加密货币机器人，能直接回测的规则主要是技术指标。按最常见的两个测了：rsi2（Connors RSI(2) 均值回归，8 变体）训练夏普 0.26–0.44；macd（4 变体）0.61–0.68。全部没过，共 202 个变体。技术指标在 2010–2022 的美股指数上没有稳定的超额。
+
+### 2026-12-17 早
+- quarter_month（Quantpedia 12-04 财报季节性：季度第 1 个月持有，第 2 个月看第 1 个月涨跌，第 3 个月空仓；组合 2 和 4，8 变体）：训练夏普 0.78–0.88，P 0.58–0.77，没过；验证期 0.66–0.77，不如 SPY。
+- vixm_rsi（Quantpedia 12-16，VIXM 的 RSI 上穿阈值时加一天 VIXM）：研究池加了 VIXM、VIXY，下一次 Actions 下载后自动跑。论文里的阈值是作者在全样本上挑的最好两组，只用这两组，不再调。
