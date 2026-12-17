@@ -21,8 +21,4 @@ jobs:
       - run: python dashboard/build.py
       - name: Commit
         run: |
-          git config user.name "quant-bot"
-          git config user.email "quant-bot@users.noreply.github.com"
-          git add reports/market dashboard/data.json
-          git diff --cached --quiet || git commit -m "market snapshot $(date -u +%FT%H%MZ)"
-          git pull --rebase --autostash -X theirs origin main && git push
+          .github/scripts/commit_push.sh "market snapshot $(date -u +%FT%H%MZ)" reports/market dashboard/data.json

@@ -26,8 +26,4 @@ jobs:
       - name: Commit results
         run: |
           cp data/download_log.txt reports/ || true
-          git config user.name "quant-bot"
-          git config user.email "quant-bot@users.noreply.github.com"
-          git add state reports dashboard/data.json data/prices.csv.gz
-          git diff --cached --quiet || git commit -m "research run $(date -u +%F)"
-          git pull --rebase --autostash -X theirs origin main && git push
+          .github/scripts/commit_push.sh "research run $(date -u +%F)" state reports dashboard/data.json data/prices.csv.gz

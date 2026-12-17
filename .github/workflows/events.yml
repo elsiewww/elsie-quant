@@ -46,8 +46,4 @@ jobs:
         run: python -m quantlab.event_book
       - name: Commit
         run: |
-          git config user.name "quant-bot"
-          git config user.email "quant-bot@users.noreply.github.com"
-          for f in state/events reports/events reports/EVENTS.md reports/events_study_log.txt data/macro_dates.csv data/macro_prices.csv.gz data/earnings_dates.csv.gz; do [ -e "$f" ] && git add "$f"; done
-          git diff --cached --quiet || git commit -m "events $(date -u +%F)"
-          git pull --rebase --autostash -X theirs origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}"
+          .github/scripts/commit_push.sh "events $(date -u +%F)" state/events reports/events reports/EVENTS.md reports/events_study_log.txt data/macro_dates.csv data/macro_prices.csv.gz data/earnings_dates.csv.gz
