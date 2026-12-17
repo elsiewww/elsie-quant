@@ -220,15 +220,20 @@ def books(factor_book):
     ev = jload(P("state", "events", "book.json"))
     if ev and ev.get("history"):
         h = [[x["date"], x["equity"]] if isinstance(x, dict) else list(x[:2]) for x in ev["history"]]
-        start = ev.get("start_cash") or h[0][1]
+        start = ev.get("start_cash") or ev.get("start") or h[0][1]
         evpos = ev.get("positions") or ev.get("pos") or {}
+        if isinstance(evpos, list):  # event_book.py keeps a list of {ticker, side, shares, entry, entry_date}
+            evpos = {x["ticker"]: {"qty": x.get("side", 1) * x.get("shares", 0), "avg": x.get("entry"),
+                                   "opened": x.get("entry_date")} for x in evpos}
         ecl, _ = last_closes(set(evpos))
         pos = []
         for t, v in evpos.items():
             q = v.get("qty") if isinstance(v, dict) else v
             px = ecl.get(t, (None, None))[1]
             pos.append({"ticker": t, "qty": q, "avg": v.get("avg") if isinstance(v, dict) else None, "price": px,
-                        "value": q * px if px and q is not None else None, "upnl": None, "stop": None,
+                        "value": q * px if px and q is not None else None,
+                        "upnl": q * (px - v["avg"]) if px and q is not None and isinstance(v, dict) and v.get("avg") else None,
+                        "stop": None,
                         "target": None, "opened": v.get("opened") if isinstance(v, dict) else None})
         spyd = dict(next((b["spy"] for b in out if b.get("spy")), []))
         out.append({"key": "events", "name": ev.get("name", "事件驱动（$5,000）"),

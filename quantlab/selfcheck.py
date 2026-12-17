@@ -103,6 +103,37 @@ def run() -> dict:
         h_last = max(a.get("history", []), key=lambda h: h["date"], default=None)
         if h_last and h_last["date"] == f"{last:%Y-%m-%d}" and abs(val - h_last["equity"]) > 0.005 * val:
             issues.append(f"factor: equity {h_last['equity']:,.2f} does not match cash + positions {val:,.2f}")
+    # event-driven account (quantlab/event_book.py, another thread): positions are a list
+    ev_path = os.path.join(ROOT, "state", "events", "book.json")
+    if os.path.exists(ev_path):
+        e = json.load(open(ev_path)); checked += 1
+        eh = e.get("history", [])
+        ed = [h["date"] for h in eh]
+        if ed != sorted(set(ed)):
+            issues.append("events: history has duplicate or out-of-order dates")
+        ed = sorted(set(ed))
+        if ed and ed[-1] > f"{last:%Y-%m-%d}":
+            feed.append(f"events: marked to {ed[-1]}, data feed ends {last:%Y-%m-%d}")
+        elif ed:
+            if ed[-1] != f"{last:%Y-%m-%d}":
+                issues.append(f"events: marked to {ed[-1]}, latest trading day is {last:%Y-%m-%d}")
+            lf = e.get("live_from") or ed[0]
+            want = [f"{d:%Y-%m-%d}" for d in idx if lf <= f"{d:%Y-%m-%d}" <= ed[-1]]
+            missing = sorted(set(want) - set(ed))
+            if missing:
+                issues.append(f"events: missed days {missing[:5]}")
+            px = p.close.loc[last]
+            eq = max(eh, key=lambda h: h["date"])["equity"]
+            if ed[-1] == f"{last:%Y-%m-%d}":
+                vals = [pos["side"] * pos["shares"] * px.get(pos["ticker"], np.nan) for pos in e.get("positions", [])]
+                if all(np.isfinite(v) for v in vals):
+                    val = e["cash"] + sum(vals)
+                    if abs(val - eq) > 0.005 * max(eq, 1):
+                        issues.append(f"events: equity {eq:,.2f} does not match cash + positions {val:,.2f}")
+            start = e.get("start") or (eh[0]["equity"] if eh else 0)
+            peak = max([start] + [h["equity"] for h in eh])
+            if peak and eq < 0.75 * peak:
+                issues.append(f"events: drawdown {eq / peak - 1:.1%} is past the 25% limit")
     # factor book targets
     tg = sorted(glob.glob(os.path.join(ROOT, "state", "targets_*.json")))
     if tg:
