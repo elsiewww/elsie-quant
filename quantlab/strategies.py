@@ -566,6 +566,21 @@ def s_vixm_rsi(m, t="SPY", L=1, n=6, thr=80, w=0.5):
     return pd.DataFrame({k: pd.Series(1.0, index=m.idx), "VIXM": sig * w}), {k: m.lev(t, L), "VIXM": m.ret["VIXM"]}
 
 
+def s_factor_mom(m, top=2, lb=252, L=1, trend_n=200):
+    """Gupta & Kelly (2019) / Arnott et al. (2023) factor momentum on factor ETFs: each
+    month hold the top `top` of MTUM, VLUE, QUAL, USMV, SIZE, SPY by lb-day return (only
+    those above their trend SMA; the rest in cash), at L-x. Factor ETFs start 2013, so
+    training is 2014-2022."""
+    u = [t for t in ("MTUM", "VLUE", "QUAL", "USMV", "SIZE", "SPY") if t in m.close]
+    mom = m.close[u].pct_change(lb)
+    up = m.close[u] > m.close[u].rolling(trend_n).mean()
+    rk = mom.rank(axis=1, ascending=False)
+    w = ((rk <= top) & up).astype(float) / top
+    w = w.where(mom.notna(), 0)
+    w = w.loc[w.index.isin(_month_ends(m))]
+    return w.reindex(m.idx).ffill().fillna(0), {t: m.lev(t, L) for t in u}
+
+
 FAMILIES = {
     "trend": [dict(t=t, L=L, n=n) for t in ("QQQ", "SPY") for L in (2, 3) for n in (150, 200, 250)],
     "vrp": [dict(t=t, L=3, rv_n=rv, iv_n=iv, trend_n=tn) for t in ("SPY", "QQQ")
@@ -601,6 +616,7 @@ FAMILIES = {
     "daa": [dict(top=k, L=L) for k in (2, 6) for L in (1, 2)],
     "rsi2": [dict(t=t, L=L, lo=lo) for t in ("SPY", "QQQ") for L in (2, 3) for lo in (5, 10)],
     "macd": [dict(t=t, L=L) for t in ("SPY", "QQQ") for L in (2, 3)],
+    "factor_mom": [dict(top=k, lb=lb, L=L) for k in (1, 2) for lb in (126, 252) for L in (1, 3)],
     "quarter_month": [dict(t=t, L=L, comp=c) for t in ("SPY", "QQQ") for L in (2, 3) for c in (2, 4)],
     "vixm_rsi": [dict(t=t, L=L, n=n, thr=th, w=w) for t in ("SPY",) for L in (1, 3)
                  for n, th in ((6, 80), (5, 85)) for w in (0.5, 1.0)],
@@ -612,7 +628,7 @@ FUNCS = {"trend": s_trend, "vrp": s_vrp, "tsmom": s_tsmom, "sector_mom": s_secto
          "xasset": s_xasset, "corr_stress": s_corr_stress, "vix_spike": s_vix_spike, "halloween": s_halloween,
          "breadth": s_breadth, "beta_rotation": s_beta_rotation, "timing_ens": s_timing_ens,
          "mtsmom": s_mtsmom, "vaa": s_vaa, "daa": s_daa, "rsi2": s_rsi2, "macd": s_macd,
-         "quarter_month": s_quarter_month, "vixm_rsi": s_vixm_rsi}
+         "quarter_month": s_quarter_month, "factor_mom": s_factor_mom, "vixm_rsi": s_vixm_rsi}
 SOURCES = {
     "trend": "Faber 2007; Gayed & Bilello 2016 (leverage for the long run)",
     "vrp": "Quantpedia 2025, leveraged ETFs in low-volatility environments",
@@ -640,6 +656,7 @@ SOURCES = {
     "daa": "Keller & Keuning 2018, Defensive Asset Allocation (canary EEM/AGG)",
     "rsi2": "Connors & Alvarez 2009 RSI(2); open-source repos (je-suis-tm/quant-trading)",
     "macd": "Appel 1979 MACD crossover; open-source repos",
+    "factor_mom": "Gupta & Kelly 2019; Arnott, Kalesnik & Linnainmaa 2023, factor momentum",
     "quarter_month": "Quantpedia 2026-12-04, earnings-calendar seasonality in SPY",
     "vixm_rsi": "Quantpedia 2026-12-16, timing volatility with RSI (VIXM)",
     "timing_ens": "Combination of 4 timing signals; Out-of-Sample Alphas (ASU 2025) on combining",
