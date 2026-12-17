@@ -38,7 +38,7 @@ OPT_FEE = 0.65       # per option contract per leg (typical broker fee)
 
 BOOKS = {
     "trader": {"name": "交易员：交易计划", "cash": 100_000, "sweep": True,  # idle cash earns ~T-bill - 0.5% (from 12-16)
-               "desc": "多 AVGO/META/ORCL（站上 50 日线后回踩 10 日线、收盘重新站上前一天高点才进，2 ATR 止损，3R 止盈，跌破 20 日线出）；"
+               "desc": "多 AVGO/META/ORCL/MSFT（站上 50 日线后回踩 10 日线、收盘重新站上前一天高点才进，2 ATR 止损，3R 止盈，跌破 20 日线出）；"
                        "SPY/IWM 在 200 日线下方反弹到 20 日线失败时做空（止损在反弹高点上 0.5 ATR，2R 止盈，最多拿 10 天）。"
                        "每笔风险 0.5% 净值，AI 三只合计不超过 1.5%。"},
     "small": {"name": "小资金：Robinhood $6,000", "cash": 6_000,
@@ -352,7 +352,7 @@ def _halted(bk, eq):
     return bk.get("halt", False)
 
 
-AI = ["AVGO", "META", "ORCL"]
+AI = ["AVGO", "META", "ORCL", "MSFT"]   # MSFT added 2026-12-17 (backtest/books/AI_LONGS.md)
 SHORTS = ["SPY", "IWM"]
 
 
