@@ -1,13 +1,6 @@
 {
- "asof": "2026-12-15",
+ "asof": "2026-12-16",
  "books_checked": 6,
  "issues": [],
- "feed_behind": [
-  "aggr: marked to 2026-12-16, data feed ends 2026-12-15",
-  "aggr_vt: marked to 2026-12-16, data feed ends 2026-12-15",
-  "small: marked to 2026-12-16, data feed ends 2026-12-15",
-  "trader: marked to 2026-12-16, data feed ends 2026-12-15",
-  "trend: marked to 2026-12-16, data feed ends 2026-12-15",
-  "factor: marked to 2026-12-16, data feed ends 2026-12-15"
- ]
+ "feed_behind": []
 }
