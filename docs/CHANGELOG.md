@@ -26,6 +26,7 @@
 - 新增 `quantlab/papers.py` + `.github/workflows/papers.yml`：每天抓 arXiv q-fin 新论文打分，写 `reports/papers/`，并重跑策略门槛。
 
 ## 2026-12-16
+- 激进 3 倍账户改用 150 日线（12-18 起，之前的日子不变）。网格 2/3 倍 × QQQ/SPY × 150/200 日线：前半段 2008–17 夏普 0.92（现行 200 日线 0.81），后半段 2018 起 0.84（现行 0.71），年化 +35% vs +26%，最大回撤 −56% vs −57%。125–225 日线敏感性：150–175 是平台。见 backtest/leverage/VARIANTS.md。
 - 因子组合 IC 加权 vs 等权：加了 `screener.combine` 选项（默认 ic_t 不变）。训练 2010–22 夏普 0.78 vs 0.74，验证 2023–26 1.06 vs 0.96，保留 IC 加权。见 backtest/combine/REPORT.md。
 - 小资金期权“亏一半就停”改成每年重置（backtest/books/OPT_RESET.md）：训练期期权多做 117 笔、多亏 $680，账户夏普 0.688 → 0.628，验证期 1.156 → 1.078。不上线，books.py 加了开关 OPT_RESET_YEARLY，默认关。
 - 交易计划做多名单加 MSFT（backtest/books/AI_LONGS.md）：每只单独判断，训练期夏普 −0.16 → 0.15，验证期 1.30 → 1.44，回撤更小，12-17 起实跑生效。NVDA 训练期好但验证期变差（1.03），AMD 训练期没变好，三只都加验证期变差，都不加。TSM 不在数据里。

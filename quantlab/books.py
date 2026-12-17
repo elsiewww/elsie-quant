@@ -49,8 +49,8 @@ BOOKS = {
               "desc": "10 日线在 200 日线上方满仓 SPY，否则全部 BIL。回测里唯一在验证期站得住的规则。"},
     # Elsie 2026-12-15: "$5,000 给你…小资金 3 倍…目标是发财". Picked by backtest/leverage/REPORT.md.
     "aggr": {"name": "激进 3 倍：$5,000", "cash": 5_000, "live_from": "2026-12-16", "needs": ["TQQQ", "QQQ", "BIL"],
-             "desc": "QQQ 收盘在 200 日线上方时满仓 TQQQ（3 倍纳指），跌破就全部换成 BIL，零碎股。"
-                     "2008–2026 回测（按真实 TQQQ 校准）年化 +27%，最大回撤 −58%，一年内回撤超过 50% 的概率约 15%。"},
+             "desc": "QQQ 收盘在 150 日线上方时满仓 TQQQ（3 倍纳指），跌破就全部换成 BIL，零碎股（12-18 起由 200 日线改为 150 日线）。"
+                     "回测（按真实 TQQQ 校准）2008–2017 年化 +34%、2018 年起 +35%，最大回撤约 −56%。"},
     "aggr_vt": {"name": "3 倍·控波动：$5,000", "cash": 5_000, "live_from": "2026-12-16", "needs": ["TQQQ", "QQQ", "BIL"],
                 "desc": "QQQ 在 200 日线上方时，杠杆 = 45% ÷ QQQ 近 20 日年化波动，最多 3 倍（用 TQQQ 和 QQQ 配出来），其余 BIL；"
                         "跌破 200 日线全部 BIL。回测年化 +26%，最大回撤 −47%。和激进账户对照。"},
@@ -89,7 +89,7 @@ class Ind:
     def __init__(self, p):
         c, h, l = p.close, p.high, p.low
         self.p = p
-        self.ma = {n: c.rolling(n).mean() for n in (10, 20, 50, 200)}
+        self.ma = {n: c.rolling(n).mean() for n in (10, 20, 50, 150, 200)}
         tr = pd.concat([h - l, (h - c.shift()).abs(), (l - c.shift()).abs()]).groupby(level=0).max()
         self.atr = tr.rolling(14).mean()
 
@@ -408,8 +408,12 @@ def strat_trader(bk, p, ind, d):
                                      "note": "200 日线下方，反弹到 20 日线失败"})
 
 
+AGGR_MA150_FROM = pd.Timestamp("2026-12-18")  # backtest/leverage/VARIANTS.md; earlier days keep the 200-day rule
+
+
 def strat_aggr(bk, p, ind, d):
-    up = p.close.at[d, "QQQ"] > ind.ma[200].at[d, "QQQ"]
+    n = 150 if pd.Timestamp(d) >= AGGR_MA150_FROM else 200
+    up = p.close.at[d, "QQQ"] > ind.ma[n].at[d, "QQQ"]
     _target_orders(bk, p, d, {"TQQQ": 0.995} if up else {"BIL": 0.995}, "lev3", frac=True)
 
 
