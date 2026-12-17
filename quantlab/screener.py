@@ -168,7 +168,10 @@ class Screener:
         if not sel["factors"]:
             da = self.cfg.get("defensive_asset")
             return {**sel, "exposure": 1.0 if da else 0.0, "weights": {da: 1.0} if da else {}}
-        wts = np.array([max(f["score_t"], 0.1) for f in sel["factors"]])
+        if self.cfg.get("combine", "ic_t") == "equal":
+            wts = np.ones(len(sel["factors"]))
+        else:  # ic_t: weight each factor by its regime IC t-stat (floor 0.1)
+            wts = np.array([max(f["score_t"], 0.1) for f in sel["factors"]])
         comp = sum(self.vals[f["name"]].loc[d].rank(pct=True) * w for f, w in zip(sel["factors"], wts)) / wts.sum()
         comp = comp.dropna()
         top = comp.nlargest(self.cfg["top_n_stocks"]).index
