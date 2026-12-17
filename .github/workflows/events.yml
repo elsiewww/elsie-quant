@@ -44,6 +44,11 @@ jobs:
       - name: Daily scan + event book
         if: github.event_name != 'push'
         run: python -m quantlab.event_book
+      - name: Self-check + dashboard again (daily runs before this, so the event account looked a day behind)
+        if: github.event_name != 'push'
+        run: |
+          python -m quantlab.selfcheck || true
+          python dashboard/build.py || true
       - name: Commit
         run: |
-          .github/scripts/commit_push.sh "events $(date -u +%F)" state/events reports/events reports/EVENTS.md reports/events_study_log.txt data/macro_dates.csv data/macro_prices.csv.gz data/earnings_dates.csv.gz
+          .github/scripts/commit_push.sh "events $(date -u +%F)" state/selfcheck.json dashboard/data.json state/events reports/events reports/EVENTS.md reports/events_study_log.txt data/macro_dates.csv data/macro_prices.csv.gz data/earnings_dates.csv.gz

@@ -26,6 +26,7 @@
 - 新增 `quantlab/papers.py` + `.github/workflows/papers.yml`：每天抓 arXiv q-fin 新论文打分，写 `reports/papers/`，并重跑策略门槛。
 
 ## 2026-12-16
+- 事件运行之后再跑一次自检和看板数据，去掉每天“事件账户落后一天”的误报（docs/BUGS.md）。
 - 控波动 3 倍账户（aggr_vt）也改用 150 日线（12-18 起）：前半段夏普 0.92 vs 0.83，后半段 0.84 vs 0.75，后半段最大回撤 −34% vs −44%。见 backtest/leverage/VARIANTS.md。
 - 激进 3 倍账户改用 150 日线（12-18 起，之前的日子不变）。网格 2/3 倍 × QQQ/SPY × 150/200 日线：前半段 2008–17 夏普 0.92（现行 200 日线 0.81），后半段 2018 起 0.84（现行 0.71），年化 +35% vs +26%，最大回撤 −56% vs −57%。125–225 日线敏感性：150–175 是平台。见 backtest/leverage/VARIANTS.md。
 - 因子组合 IC 加权 vs 等权：加了 `screener.combine` 选项（默认 ic_t 不变）。训练 2010–22 夏普 0.78 vs 0.74，验证 2023–26 1.06 vs 0.96，保留 IC 加权。见 backtest/combine/REPORT.md。
