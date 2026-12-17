@@ -12,5 +12,12 @@
   "accepted": 0,
   "validated": 0,
   "left": 696
+ },
+ {
+  "date": "2026-12-17",
+  "tested": 40,
+  "accepted": 0,
+  "validated": 0,
+  "left": 656
  }
 ]
