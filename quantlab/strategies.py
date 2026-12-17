@@ -529,6 +529,43 @@ def s_macd(m, t="SPY", L=3, fast=12, slow=26, sig=9):
     return pd.DataFrame({k: (mac > mac.ewm(span=sig).mean()).astype(float)}), {k: m.lev(t, L)}
 
 
+def s_quarter_month(m, t="SPY", L=2, comp=2):
+    """Quantpedia (2026-12-04) 'Earnings-calendar seasonality in SPY': month-of-quarter
+    rules, long-only, monthly. Composite 2: own M1 (Jan/Apr/Jul/Oct, earnings season)
+    always, own M2 only if this quarter's M1 return was positive, never M3. Composite 4
+    adds December when November was positive. Else cash."""
+    c = m.close[t]
+    me = pd.Index(_month_ends(m))
+    mr = c.loc[me].pct_change()            # return of the month ending at each month-end
+    rows = {}
+    for i, d in enumerate(me[:-1]):
+        nxt = me[i + 1]                    # month to be held, decided at close d
+        pos = (nxt.month - 1) % 3          # 0=M1, 1=M2, 2=M3
+        prev = mr.iloc[i]
+        if pos == 0:
+            on = 1.0
+        elif pos == 1:
+            on = float(prev > 0)
+        else:
+            on = float(comp == 4 and nxt.month == 12 and prev > 0)
+        rows[d] = on
+    w = pd.Series(rows)
+    k = f"{t}x{L}"
+    return pd.DataFrame({k: w}).reindex(m.idx).ffill().fillna(0), {k: m.lev(t, L)}
+
+
+def s_vixm_rsi(m, t="SPY", L=1, n=6, thr=80, w=0.5):
+    """Quantpedia (2026-12-16) 'Timing volatility with RSI': hold t continuously; when
+    RSI(n) of VIXM (mid-term VIX futures ETF) crosses up through thr, add a one-day long
+    VIXM position of weight w. Thresholds/lookbacks are the paper's two best (in-sample
+    to them)."""
+    v = m.close["VIXM"]
+    r = _rsi(v, n)
+    sig = ((r >= thr) & (r.shift(1) < thr)).astype(float).fillna(0)
+    k = f"{t}x{L}"
+    return pd.DataFrame({k: pd.Series(1.0, index=m.idx), "VIXM": sig * w}), {k: m.lev(t, L), "VIXM": m.ret["VIXM"]}
+
+
 FAMILIES = {
     "trend": [dict(t=t, L=L, n=n) for t in ("QQQ", "SPY") for L in (2, 3) for n in (150, 200, 250)],
     "vrp": [dict(t=t, L=3, rv_n=rv, iv_n=iv, trend_n=tn) for t in ("SPY", "QQQ")
@@ -564,6 +601,9 @@ FAMILIES = {
     "daa": [dict(top=k, L=L) for k in (2, 6) for L in (1, 2)],
     "rsi2": [dict(t=t, L=L, lo=lo) for t in ("SPY", "QQQ") for L in (2, 3) for lo in (5, 10)],
     "macd": [dict(t=t, L=L) for t in ("SPY", "QQQ") for L in (2, 3)],
+    "quarter_month": [dict(t=t, L=L, comp=c) for t in ("SPY", "QQQ") for L in (2, 3) for c in (2, 4)],
+    "vixm_rsi": [dict(t=t, L=L, n=n, thr=th, w=w) for t in ("SPY",) for L in (1, 3)
+                 for n, th in ((6, 80), (5, 85)) for w in (0.5, 1.0)],
 }
 FUNCS = {"trend": s_trend, "vrp": s_vrp, "tsmom": s_tsmom, "sector_mom": s_sector_mom,
          "tom": s_tom, "sector_intramonth": s_sector_intramonth, "overnight": s_overnight,
@@ -571,7 +611,8 @@ FUNCS = {"trend": s_trend, "vrp": s_vrp, "tsmom": s_tsmom, "sector_mom": s_secto
          "vrp_vm": s_vrp_vm, "credit_gate": s_credit_gate, "ensemble": s_ensemble,
          "xasset": s_xasset, "corr_stress": s_corr_stress, "vix_spike": s_vix_spike, "halloween": s_halloween,
          "breadth": s_breadth, "beta_rotation": s_beta_rotation, "timing_ens": s_timing_ens,
-         "mtsmom": s_mtsmom, "vaa": s_vaa, "daa": s_daa, "rsi2": s_rsi2, "macd": s_macd}
+         "mtsmom": s_mtsmom, "vaa": s_vaa, "daa": s_daa, "rsi2": s_rsi2, "macd": s_macd,
+         "quarter_month": s_quarter_month, "vixm_rsi": s_vixm_rsi}
 SOURCES = {
     "trend": "Faber 2007; Gayed & Bilello 2016 (leverage for the long run)",
     "vrp": "Quantpedia 2025, leveraged ETFs in low-volatility environments",
@@ -599,6 +640,8 @@ SOURCES = {
     "daa": "Keller & Keuning 2018, Defensive Asset Allocation (canary EEM/AGG)",
     "rsi2": "Connors & Alvarez 2009 RSI(2); open-source repos (je-suis-tm/quant-trading)",
     "macd": "Appel 1979 MACD crossover; open-source repos",
+    "quarter_month": "Quantpedia 2026-12-04, earnings-calendar seasonality in SPY",
+    "vixm_rsi": "Quantpedia 2026-12-16, timing volatility with RSI (VIXM)",
     "timing_ens": "Combination of 4 timing signals; Out-of-Sample Alphas (ASU 2025) on combining",
 }
 
@@ -624,7 +667,11 @@ def evaluate(only=None, write=True):
     for fam in fams:
         for p in FAMILIES[fam]:
             nm = name_of(fam, p)
-            w, rets = FUNCS[fam](m, **p)
+            try:
+                w, rets = FUNCS[fam](m, **p)
+            except KeyError as e:          # ticker not downloaded yet (research universe)
+                print("skip", nm, "missing", e)
+                continue
             r, turn = run_weights(m, w, rets)
             st, sv = stats(r[tr]), stats(r[va])
             row = dict(name=nm, family=fam, train_cagr=st["cagr"], train_sharpe=st["sharpe"],

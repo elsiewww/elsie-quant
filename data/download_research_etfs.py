@@ -15,7 +15,7 @@ import yfinance as yf
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "research_etfs.csv.gz")
-TICKERS = ("EFA EEM EWJ VGK VWO EWZ FXI VNQ IYR DBC USO UNG SLV DBA GDX UUP FXE FXY FXA "
+TICKERS = ("VIXM VIXY EFA EEM EWJ VGK VWO EWZ FXI VNQ IYR DBC USO UNG SLV DBA GDX UUP FXE FXY FXA "
            "LQD TIP SHY AGG EMB MUB IBB KRE XRT XHB ITB XME OIH KBE").split()
 
 

@@ -251,7 +251,7 @@ def store_pdfs(lib):
             break
         if p.get("stored_pdf") or not p.get("pdf_url") or not p.get("licence") or not OPEN.match(p["licence"]):
             continue
-        if p["score"] < 6:
+        if p["score"] < 15:          # arXiv/good venue plus strong keyword match
             continue
         name = re.sub(r"[^A-Za-z0-9._-]", "_", p["id"]) + ".pdf"
         try:
