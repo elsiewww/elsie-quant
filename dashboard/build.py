@@ -172,6 +172,20 @@ def _mdd(vals):
     return mdd
 
 
+def trade_stats(trades):
+    """Win rate and payoff on closed trades (pnl recorded at the exit), replay and live together."""
+    pn = [t["pnl"] for t in trades if t.get("pnl") is not None]
+    if not pn:
+        return None
+    w = [x for x in pn if x > 0]
+    l = [x for x in pn if x <= 0]
+    aw = sum(w) / len(w) if w else 0.0
+    al = sum(l) / len(l) if l else 0.0
+    return {"n": len(pn), "win": len(w) / len(pn), "avg_win": aw, "avg_loss": al,
+            "payoff": aw / abs(al) if al else None, "total": sum(pn),
+            "since": min(t["date"] for t in trades if t.get("pnl") is not None)}
+
+
 def books(factor_book):
     """Paper trader books (state/books/*.json) in one shape, plus the factor book."""
     out = []
@@ -200,7 +214,8 @@ def books(factor_book):
                     "max_dd": _mdd(vals), "cash": b["cash"], "asof": b.get("last"),
                     "hist": [[x["date"], x["equity"]] for x in h], "spy": [[x["date"], x["spy"]] for x in h],
                     "positions": pos, "option": opt, "orders": b["orders"], "trades": b["trades"][-60:],
-                    "n_trades": len(b["trades"]), "live_from": b.get("live_from", "2026-12-15")})
+                    "n_trades": len(b["trades"]), "stats": trade_stats(b["trades"]),
+                    "live_from": b.get("live_from", "2026-12-15")})
     # the event-driven account (another thread; state/events/book.json), shown once it exists
     ev = jload(P("state", "events", "book.json"))
     if ev and ev.get("history"):

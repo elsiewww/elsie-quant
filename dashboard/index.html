@@ -98,6 +98,7 @@ nav.scroll a:hover{color:var(--acc)}
   <div class="legend" id="bklegend"></div>
   <div class="chart" id="bkchart"><svg height="260"></svg><div class="tip"></div></div>
   <div class="scroll" style="margin-top:14px"><table class="stack" id="bktab"></table></div>
+  <p class="note" id="bkstat"></p>
 </div></section>
 
 <section class="band" id="plan"><div class="wrap panel">
@@ -216,7 +217,9 @@ function renderBooks(D){
   const AG=BK.filter(b=>b.key.startsWith('aggr'));
   if(AG.length)chart(AG,'#aglegend','#agchart');else{$('#agchart').innerHTML='<p class="note">等下一次每日运行下载到 TQQQ 数据后开始（从 2026-01-02 按规则回放，12-16 起实跑）。</p>'}
   chart(BK.filter(b=>!b.key.startsWith('aggr')),'#bklegend','#bkchart');
-  $('#bktab').innerHTML='<thead><tr><th>账户</th><th class="r">起始</th><th class="r">净值</th><th class="r">累计</th><th class="r">最新一天</th><th class="r">最大回撤</th><th class="r">成交笔数</th></tr></thead><tbody>'+BK.map((b,i)=>`<tr><td><i style="display:inline-block;width:10px;height:10px;border-radius:2px;background:${bc(b,i)};margin-right:8px"></i>${esc(b.name)}</td><td class="r num">${money(b.start)}</td><td class="r num">${money(b.equity)}</td><td class="r num ${cls(b.ret)}">${sp(b.ret*100)}</td><td class="r num ${cls(b.day_pnl)}">${signed(b.day_pnl)}</td><td class="r num">${pct(b.max_dd)}</td><td class="r num">${b.n_trades}</td></tr>`).join('')+'</tbody>';
+  const st=x=>x?`<td class="r num" title="${x.n} 笔平仓，平均赚 ${money(x.avg_win)}，平均亏 ${money(-x.avg_loss)}">${Math.round(x.win*100)}% <span class="note">/ ${x.n}</span></td><td class="r num">${x.payoff==null?'—':x.payoff.toFixed(2)}</td>`:'<td class="r num">—</td><td class="r num">—</td>';
+  $('#bktab').innerHTML='<thead><tr><th>账户</th><th class="r">起始</th><th class="r">净值</th><th class="r">累计</th><th class="r">最新一天</th><th class="r">最大回撤</th><th class="r">成交笔数</th><th class="r">平仓胜率</th><th class="r">盈亏比</th></tr></thead><tbody>'+BK.map((b,i)=>`<tr><td><i style="display:inline-block;width:10px;height:10px;border-radius:2px;background:${bc(b,i)};margin-right:8px"></i>${esc(b.name)}</td><td class="r num">${money(b.start)}</td><td class="r num">${money(b.equity)}</td><td class="r num ${cls(b.ret)}">${sp(b.ret*100)}</td><td class="r num ${cls(b.day_pnl)}">${signed(b.day_pnl)}</td><td class="r num">${pct(b.max_dd)}</td><td class="r num">${b.n_trades}</td>${st(b.stats)}</tr>`).join('')+'</tbody>';
+  $('#bkstat').textContent='平仓胜率和盈亏比：按每笔平仓的已实现盈亏算（盈利笔数 ÷ 平仓笔数；平均盈利 ÷ 平均亏损），包括 2026-01-02 起的回放和 12-15 起的实跑。笔数少的账户看个大概。';
   const last=BK.map(b=>b.asof).filter(Boolean).sort().pop();
   $('#tdh').textContent=`最新一个交易日的成交（${last}）`;
   const td=BK.flatMap(b=>b.trades.filter(x=>x.date===last).map(x=>({...x,book:short(b)})));
