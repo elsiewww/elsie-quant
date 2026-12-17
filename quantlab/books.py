@@ -233,7 +233,8 @@ def _spread_value(o, S, d, vol):
     return bs_put(S, o["short"], T, vol + 0.02) - bs_put(S, o["long"], T, vol + 0.03)
 
 
-OPT_DELTA, OPT_DTE = 0.20, 35   # short-put target delta and days to expiry (backtest/books/OPT_PARAMS.md)
+OPT_DELTA, OPT_DTE = 0.20, 35
+OPT_RESET_YEARLY = False   # stop-after-half-the-budget counted per calendar year (backtest/books/OPT_RESET.md)   # short-put target delta and days to expiry (backtest/books/OPT_PARAMS.md)
 
 
 def _open_spread(bk, p, d, o):
@@ -295,6 +296,14 @@ def strat_trend(bk, p, ind, d):
     _target_orders(bk, p, d, {"SPY": 0.995} if on else {"BIL": 0.995}, "trend")
 
 
+def _opt_loss(bk, d):
+    """Options P&L that counts toward the stop: all of it, or this calendar year's."""
+    if not OPT_RESET_YEARLY:
+        return bk["opt_pnl"]
+    y = str(d.date())[:4]
+    return sum(t["pnl"] for t in bk["trades"] if t["tag"] == "options" and t["pnl"] is not None and t["date"][:4] == y)
+
+
 def strat_small(bk, p, ind, d):
     spy, ma200 = p.close.at[d, "SPY"], ind.ma[200].at[d, "SPY"]
     vix = _vix(p, d) * 100
@@ -317,7 +326,7 @@ def strat_small(bk, p, ind, d):
             bk["orders"].append({"kind": "opt_close", "why": "亏到收入的 2 倍，止损", "ticker": "SPY", "dq": -1})
         elif dte <= 21:
             bk["orders"].append({"kind": "opt_close", "why": "剩 21 天，平仓", "ticker": "SPY", "dq": -1})
-    elif spy > ma200 and vix < 30 and bk["opt_pnl"] > -0.5 * bk["start_cash"] * 0.10:
+    elif spy > ma200 and vix < 30 and _opt_loss(bk, d) > -0.5 * bk["start_cash"] * 0.10:
         opened = [t for t in bk["trades"] if t["tag"] == "options" and t["side"] == "SELL"]
         this_month = opened and opened[-1]["date"][:7] == str(d.date())[:7]
         if not this_month:
