@@ -26,6 +26,7 @@
 - 新增 `quantlab/papers.py` + `.github/workflows/papers.yml`：每天抓 arXiv q-fin 新论文打分，写 `reports/papers/`，并重跑策略门槛。
 
 ## 2026-12-16
+- 每日运行加“数据落后”判断（quantlab/feedguard.py）：备用运行下载到的数据比账户旧时，不再重跑交易、自检和看板；同一天定时重跑不重复挖因子。起因见 BUGS 12-17。
 - 所有工作流的提交和推送改用 .github/scripts/commit_push.sh：缺的文件跳过不报错、推送被抢先时重新 rebase 再推、最多试 6 次并逐次等更久。原来 12-14、12-15 的 7 次失败是：有未暂存的改动时 pull --rebase 报错（daily 2 次）、rebase 冲突（research 3 次）、git add 一个还没生成的文件（fundamentals 2 次）；backtest.yml 还没有 autostash。
 - 自检：因子账户也查漏跑的日子和日期顺序；账户比数据新时记为“数据源落后”，不算故障。trader.py 重跑旧日子后按日期排序历史（12-15 那行原来排在 12-14 前面，已改正）。
 - 2026-12-16（Elsie：按月、按年看哪个策略最赚，分激进和稳健）：新增 `backtest/ranking/ranking.py`，把现有回测曲线（激进 3 倍的 10 种、小资金、趋势、交易计划、SPY、QQQ）从 2010-01 月末到 2026-11 月末，按年化、最大回撤、赚钱月份和年份、跑赢 SPY 的年份、12 个月翻倍的比例排名，加每年和每月收益表。看板最上面是这张表。
