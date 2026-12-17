@@ -233,12 +233,15 @@ def _spread_value(o, S, d, vol):
     return bs_put(S, o["short"], T, vol + 0.02) - bs_put(S, o["long"], T, vol + 0.03)
 
 
+OPT_DELTA, OPT_DTE = 0.20, 35   # short-put target delta and days to expiry (backtest/books/OPT_PARAMS.md)
+
+
 def _open_spread(bk, p, d, o):
     S, vol = float(p.open.at[d, "SPY"]), o["vol"]
-    expiry = _fri_after(d.date(), 35)
+    expiry = _fri_after(d.date(), OPT_DTE)
     T = (pd.Timestamp(expiry) - d).days / 365
     k = 5 * math.floor(S / 5)
-    while k > 5 and bs_put_delta(S, k, T, vol) < -0.20:
+    while k > 5 and bs_put_delta(S, k, T, vol) < -OPT_DELTA:
         k -= 5
     spread = {"short": float(k), "long": float(k - 5), "expiry": str(expiry), "opened": str(d.date()), "n": 1}
     credit = _spread_value(spread, S, d, vol) - _slip(vol)      # fill worse than model mid
