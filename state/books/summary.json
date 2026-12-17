@@ -1,57 +1,61 @@
 {
  "trader": {
-  "days": 0,
-  "equity": 96685.15,
-  "day_pnl": -77.81,
-  "asof": "2026-12-16",
-  "ret": -0.0331,
+  "days": 1,
+  "equity": 96362.02,
+  "day_pnl": -323.13,
+  "asof": "2026-12-17",
+  "ret": -0.0364,
+  "trades_today": [],
+  "queued": [
+   {
+    "ticker": "SPY",
+    "dq": 30.0,
+    "full_exit": true,
+    "tag": "short_rally",
+    "note": "收盘站回 20 日线"
+   },
+   {
+    "ticker": "ORCL",
+    "dq": 37,
+    "tag": "ai_long",
+    "stop": 107.06214141845703,
+    "rmult": 3,
+    "note": "回踩后收盘站上前高"
+   }
+  ]
+ },
+ "small": {
+  "days": 1,
+  "equity": 5806.62,
+  "day_pnl": 90.07,
+  "asof": "2026-12-17",
+  "ret": -0.0322,
   "trades_today": [],
   "queued": []
  },
- "small": {
-  "days": 0,
-  "equity": 5716.55,
-  "day_pnl": 29.81,
-  "asof": "2026-12-16",
-  "ret": -0.0472,
-  "trades_today": [
-   {
-    "date": "2026-12-16",
-    "ticker": "SPY",
-    "side": "BUY",
-    "qty": 0.0558,
-    "px": 692.246,
-    "tag": "core",
-    "pnl": null,
-    "note": "",
-    "live": true
-   }
-  ],
-  "queued": []
- },
  "trend": {
-  "days": 0,
+  "days": 1,
   "equity": 99472.98,
-  "day_pnl": 10.81,
-  "asof": "2026-12-16",
+  "day_pnl": 0.0,
+  "asof": "2026-12-17",
   "ret": -0.0053,
   "trades_today": [],
   "queued": []
  },
  "aggr": {
-  "days": 0,
+  "days": 1,
   "equity": 4403.09,
-  "day_pnl": 0.48,
-  "asof": "2026-12-16",
+  "day_pnl": 0.0,
+  "asof": "2026-12-17",
   "ret": -0.1194,
   "trades_today": [],
   "queued": []
  },
  "aggr_vt": {
-  "days": 0,
+  "days": 1,
   "equity": 4770.56,
-  "day_pnl": 0.53,
-  "asof": "2026-12-16",
+  "day_pnl": 0.0,
+  "asof": "2026-12-17",
   "ret": -0.0459,
   "trades_today": [],
   "queued": []
