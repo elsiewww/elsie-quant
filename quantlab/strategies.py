@@ -581,6 +581,20 @@ def s_factor_mom(m, top=2, lb=252, L=1, trend_n=200):
     return w.reindex(m.idx).ffill().fillna(0), {t: m.lev(t, L) for t in u}
 
 
+def s_sb_corr(m, L=3, n=63, eq=0.55, trend_n=200):
+    """Brixton, Brooks, Hecht, Ilmanen, Maloney & McQuinn (AQR 2023) 'A changing
+    stock-bond correlation': bonds hedge equities only when the stock-bond correlation
+    is negative. Hold L-x SPY/TLT at eq/(1-eq) when the n-day SPY-TLT correlation is
+    below zero; otherwise hold L-x SPY alone above its trend SMA, else cash."""
+    c = m.ret["SPY"].rolling(n).corr(m.ret["TLT"])
+    up = m.close["SPY"] > sma(m.close["SPY"], trend_n)
+    neg = c < 0
+    w = pd.DataFrame({"EQ": np.where(neg, eq, up.astype(float)), "BD": np.where(neg, 1 - eq, 0.0)}, index=m.idx)
+    w = w.mul(c.notna().astype(float), axis=0)
+    w = w.loc[w.index.isin(_month_ends(m))]
+    return w.reindex(m.idx).ffill().fillna(0), {"EQ": m.lev("SPY", L), "BD": m.lev("TLT", L)}
+
+
 FAMILIES = {
     "trend": [dict(t=t, L=L, n=n) for t in ("QQQ", "SPY") for L in (2, 3) for n in (150, 200, 250)],
     "vrp": [dict(t=t, L=3, rv_n=rv, iv_n=iv, trend_n=tn) for t in ("SPY", "QQQ")
@@ -616,6 +630,7 @@ FAMILIES = {
     "daa": [dict(top=k, L=L) for k in (2, 6) for L in (1, 2)],
     "rsi2": [dict(t=t, L=L, lo=lo) for t in ("SPY", "QQQ") for L in (2, 3) for lo in (5, 10)],
     "macd": [dict(t=t, L=L) for t in ("SPY", "QQQ") for L in (2, 3)],
+    "sb_corr": [dict(L=L, n=n, eq=e) for L in (2, 3) for n in (63, 126) for e in (0.55, 0.7)],
     "factor_mom": [dict(top=k, lb=lb, L=L) for k in (1, 2) for lb in (126, 252) for L in (1, 3)],
     "quarter_month": [dict(t=t, L=L, comp=c) for t in ("SPY", "QQQ") for L in (2, 3) for c in (2, 4)],
     "vixm_rsi": [dict(t=t, L=L, n=n, thr=th, w=w) for t in ("SPY",) for L in (1, 3)
@@ -628,7 +643,7 @@ FUNCS = {"trend": s_trend, "vrp": s_vrp, "tsmom": s_tsmom, "sector_mom": s_secto
          "xasset": s_xasset, "corr_stress": s_corr_stress, "vix_spike": s_vix_spike, "halloween": s_halloween,
          "breadth": s_breadth, "beta_rotation": s_beta_rotation, "timing_ens": s_timing_ens,
          "mtsmom": s_mtsmom, "vaa": s_vaa, "daa": s_daa, "rsi2": s_rsi2, "macd": s_macd,
-         "quarter_month": s_quarter_month, "factor_mom": s_factor_mom, "vixm_rsi": s_vixm_rsi}
+         "quarter_month": s_quarter_month, "factor_mom": s_factor_mom, "sb_corr": s_sb_corr, "vixm_rsi": s_vixm_rsi}
 SOURCES = {
     "trend": "Faber 2007; Gayed & Bilello 2016 (leverage for the long run)",
     "vrp": "Quantpedia 2025, leveraged ETFs in low-volatility environments",
@@ -656,6 +671,7 @@ SOURCES = {
     "daa": "Keller & Keuning 2018, Defensive Asset Allocation (canary EEM/AGG)",
     "rsi2": "Connors & Alvarez 2009 RSI(2); open-source repos (je-suis-tm/quant-trading)",
     "macd": "Appel 1979 MACD crossover; open-source repos",
+    "sb_corr": "Brixton et al. (AQR 2023), a changing stock-bond correlation",
     "factor_mom": "Gupta & Kelly 2019; Arnott, Kalesnik & Linnainmaa 2023, factor momentum",
     "quarter_month": "Quantpedia 2026-12-04, earnings-calendar seasonality in SPY",
     "vixm_rsi": "Quantpedia 2026-12-16, timing volatility with RSI (VIXM)",
