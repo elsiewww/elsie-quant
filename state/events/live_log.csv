@@ -17,3 +17,5 @@ date,kind,rule,ticker,gap,ret,vol_x,news,x1,x5,x20
 2026-12-17,stock,earn_gapdn_any,LEN,-0.0754,-0.0549,3.8,"Dow, S&P 500, Nasdaq Futures Edge Higher Overnight After Tech-Led Rebound — BB, LEN, JBL, SCHW, SNDK, LEN In Focus",,,
 2026-12-17,stock,nonearn_gapup_any,MRNA,0.1863,0.0961,4.4,"Nvidia, Anthropic, Micron, Alphabet, Moderna, Accenture, and More Stocks That Explain Today’s Market | Moderna’s Bladder Cancer Vaccine Data Is a Win. Why the Stakes Are Now Higher. | Moderna Shoots 10% Higher On Cancer Vaccine Data; But Analysts Have Questions",,,
 2026-12-17,market,dollar_spike_short,SPY,,0.033,,,,,
+2026-12-16,stock,earn_gapup_strong,JBL,0.2085,0.2099,4.0,Jabil Stock Soars 21% in Its Best Day Since 2009 | From AI Ambition to Earnings Acceleration: Is Wall Street Underpricing Jabil? | Jabil’s AI sales are set to nearly double as its customer base widens,,,
+2026-12-16,stock,earn_gapup_any,JBL,0.2085,0.2099,4.0,Jabil Stock Soars 21% in Its Best Day Since 2009 | From AI Ambition to Earnings Acceleration: Is Wall Street Underpricing Jabil? | Jabil’s AI sales are set to nearly double as its customer base widens,,,
