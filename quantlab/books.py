@@ -234,6 +234,7 @@ def _spread_value(o, S, d, vol):
 
 
 OPT_DELTA, OPT_DTE = 0.20, 35
+OPT_VIX_MIN = 0.0          # only open a spread when VIX >= this (backtest/books/OPT_VIX.md)
 OPT_RESET_YEARLY = False   # stop-after-half-the-budget counted per calendar year (backtest/books/OPT_RESET.md)   # short-put target delta and days to expiry (backtest/books/OPT_PARAMS.md)
 
 
@@ -326,7 +327,7 @@ def strat_small(bk, p, ind, d):
             bk["orders"].append({"kind": "opt_close", "why": "亏到收入的 2 倍，止损", "ticker": "SPY", "dq": -1})
         elif dte <= 21:
             bk["orders"].append({"kind": "opt_close", "why": "剩 21 天，平仓", "ticker": "SPY", "dq": -1})
-    elif spy > ma200 and vix < 30 and _opt_loss(bk, d) > -0.5 * bk["start_cash"] * 0.10:
+    elif spy > ma200 and OPT_VIX_MIN <= vix < 30 and _opt_loss(bk, d) > -0.5 * bk["start_cash"] * 0.10:
         opened = [t for t in bk["trades"] if t["tag"] == "options" and t["side"] == "SELL"]
         this_month = opened and opened[-1]["date"][:7] == str(d.date())[:7]
         if not this_month:
