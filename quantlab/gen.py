@@ -5,7 +5,8 @@ Each candidate is a spec string, so a factor can be rebuilt from its name alone:
     g.<op>.<field>.<n>[.<m>][_sn][_e10]
 
     op     mean | std | skew | z | pos | ratio | corr | tsrank
-    field  ret absret ovn intra rng clv dvol vol px xret vret
+    field  ret absret ovn intra rng clv dvol vol px xret vret sret vxr
+           (sret = return minus its sector's average; vxr = return x abnormal log volume)
            (xret = return minus the day's cross-sectional mean; vret = return / its past 63d volatility)   (corr uses a pair: "ret~dvol")
     _sn    sector-neutral rank       _e10   10-day EMA of the signal
 
@@ -30,7 +31,7 @@ from datetime import datetime
 import numpy as np
 import pandas as pd
 
-from .data import ROOT, load_panel, load_settings, membership
+from .data import ROOT, SECTOR, load_panel, load_settings, membership
 from .factors import sector_neutral, smoothed
 from .metrics import evaluate, forward_returns, rebalance_dates
 
@@ -59,6 +60,13 @@ def field(p, name: str) -> pd.DataFrame:
     if name == "vret":
         r = c.pct_change(fill_method=None)
         return r / r.rolling(63, min_periods=30).std().shift(1).replace(0, np.nan)
+    if name == "sret":   # return minus the stock's sector average that day
+        r = c.pct_change(fill_method=None)[p.stocks]
+        sec = pd.Series({t: SECTOR.get(t, "Other") for t in r.columns})
+        return r - r.T.groupby(sec).transform("mean").T
+    if name == "vxr":    # return x abnormal log volume (volume-confirmed moves)
+        lv = np.log(v.replace(0, np.nan))
+        return c.pct_change(fill_method=None) * (lv - lv.rolling(63, min_periods=30).mean().shift(1))
     if name == "absret":
         return c.pct_change(fill_method=None).abs()
     if name == "ovn":
@@ -149,9 +157,20 @@ def space() -> list[str]:
         ext.append(f"g.corr.{pair}.{n}")
     ext = _variants(ext)
     random.Random(20261218).shuffle(ext)
-    merged = []
-    for i in range(max(len(full), len(ext))):
-        merged += full[i:i + 1] + ext[i:i + 1]
+    # 2026-12-18 second extension: sector-relative strength and volume x return interaction.
+    ext2 = []
+    for op, fld, n in itertools.product(["mean", "z"], ["sret", "vxr"], WINDOWS):
+        ext2.append(f"g.{op}.{fld}.{n}")
+    for (a, b) in RATIOS:
+        ext2.append(f"g.ratio.sret.{a}.{b}")
+    for n in [21, 63, 126, 252]:
+        ext2.append(f"g.tsrank.sret.{n}")
+    ext2 = _variants(ext2)
+    random.Random(202612182).shuffle(ext2)
+    blocks, merged = [full, ext, ext2], []
+    for i in range(max(map(len, blocks))):
+        for b in blocks:
+            merged += b[i:i + 1]
     return merged
 
 
