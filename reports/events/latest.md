@@ -1,4 +1,4 @@
-# 事件扫描 2026-12-16
+# 事件扫描 2026-12-17
 
 模拟研究，不是投资建议。
 
@@ -6,11 +6,17 @@
 
 ## 今天的操作
 
-- already ran 2026-12-16
+- already ran 2026-12-17
+
+## 大盘 / 跨资产事件
+
+- dollar_spike_short（SPY +3.30%）
 
 ## 有新闻、价格真的动了的股票
 
 | 股票 | 类型 | 跳空 | 当日 | 量比 | 新闻 |
 |---|---|---|---|---|---|
-| JBL | gapup_strong | +20.8% | +21.0% | 4.0 | Jabil Stock Soars 21% in Its Best Day Since 2009 / From AI Ambition to Earnings Acceleration: Is Wall Street Underpricing Jabil? / Jabil’s AI sales are set to n |
-| TRMB | loud_rip | +3.0% | +7.5% | 2.3 | Trimble (TRMB) Soars 7.5%: Is Further Upside Left in the Stock? / Trimble Is Selling Its Transportation Business for $2.2 Billion / Trimble Flags $90 Million Re |
+| MRNA | gapup_weak | +18.7% | +9.6% | 4.4 | Nasdaq, S&P 500, Dow Futures Decline Overnight After Market Rally On Tech-Led Rebound — BB, MU, NKE, MRNA In Focus / Nasdaq Futures Ease After Micron Earnings F |
+| FDS | gapup_weak | +8.3% | -2.4% | 2.5 | Premarket earnings trading risks for ACN, KMX, GIS, FDS and CTAS |
+| LEN | earn_gapdn_any | -7.5% | -5.5% | 3.9 | Dow, S&P 500, Nasdaq Futures Edge Higher Overnight After Tech-Led Rebound — BB, LEN, JBL, SCHW, SNDK, LEN In Focus |
+| SKYD | loud_rip | +0.1% | +10.6% | 2.4 | What Would A Netflix-NBCU Combination Look Like? / Here's who gets paid when Avengers: Doomsday hits theaters / A $25.5 Million Insider Buying Spree Puts Skydan |

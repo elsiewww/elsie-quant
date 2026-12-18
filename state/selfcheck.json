@@ -1,5 +1,11 @@
 {
  "asof": "2026-12-17",
+ "tqqq_check": {
+  "days": 21,
+  "synthetic": -0.0061,
+  "tqqq": -0.0058,
+  "gap": -0.0004
+ },
  "books_checked": 7,
  "issues": [],
  "feed_behind": []
