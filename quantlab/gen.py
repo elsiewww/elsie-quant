@@ -4,8 +4,9 @@ Each candidate is a spec string, so a factor can be rebuilt from its name alone:
 
     g.<op>.<field>.<n>[.<m>][_sn][_e10]
 
-    op     mean | std | skew | z | pos | ratio | corr
-    field  ret absret ovn intra rng clv dvol vol px   (corr uses a pair: "ret~dvol")
+    op     mean | std | skew | z | pos | ratio | corr | tsrank
+    field  ret absret ovn intra rng clv dvol vol px xret vret
+           (xret = return minus the day's cross-sectional mean; vret = return / its past 63d volatility)   (corr uses a pair: "ret~dvol")
     _sn    sector-neutral rank       _e10   10-day EMA of the signal
 
 Rules (docs/PRD.md):
@@ -52,6 +53,12 @@ def field(p, name: str) -> pd.DataFrame:
         return c
     if name == "ret":
         return c.pct_change(fill_method=None)
+    if name == "xret":
+        r = c.pct_change(fill_method=None)
+        return r.sub(r.mean(axis=1), axis=0)
+    if name == "vret":
+        r = c.pct_change(fill_method=None)
+        return r / r.rolling(63, min_periods=30).std().shift(1).replace(0, np.nan)
     if name == "absret":
         return c.pct_change(fill_method=None).abs()
     if name == "ovn":
@@ -84,6 +91,8 @@ def _base(op: str, fld: str, a: int, b: int | None):
             return r.skew()
         if op == "z":
             return (x - r.mean()) / r.std().replace(0, np.nan)
+        if op == "tsrank":
+            return x.rolling(a, min_periods=max(3, a // 2)).rank(pct=True)
         if op == "pos":
             lo, hi = r.min(), r.max()
             return (x - lo) / (hi - lo).replace(0, np.nan)
@@ -125,16 +134,37 @@ def space() -> list[str]:
         out.append(f"g.ratio.{fld}.{a}.{b}")
     for pair, n in itertools.product(PAIRS, [21, 63, 126]):
         out.append(f"g.corr.{pair}.{n}")
-    full = []
-    for s in out:
-        full += [s, s + "_sn", s + "_e10", s + "_sn_e10"]
+    full = _variants(out)
     random.Random(20261215).shuffle(full)   # fixed order: same queue every run
-    return full
+    # 2026-12-18 extension (BACKLOG #4): market-relative and vol-adjusted returns, time-series rank.
+    # Shuffled on its own and interleaved, so the original queue keeps its order.
+    ext = []
+    for op, fld, n in itertools.product(["mean", "z"], ["xret", "vret"], WINDOWS):
+        ext.append(f"g.{op}.{fld}.{n}")
+    for fld, n in itertools.product(["px", "dvol", "vol", "rng", "xret"], [21, 63, 126, 252]):
+        ext.append(f"g.tsrank.{fld}.{n}")
+    for fld, (a, b) in itertools.product(["xret", "vret"], RATIOS):
+        ext.append(f"g.ratio.{fld}.{a}.{b}")
+    for pair, n in itertools.product(["xret~dvol", "vret~vol"], [21, 63, 126]):
+        ext.append(f"g.corr.{pair}.{n}")
+    ext = _variants(ext)
+    random.Random(20261218).shuffle(ext)
+    merged = []
+    for i in range(max(len(full), len(ext))):
+        merged += full[i:i + 1] + ext[i:i + 1]
+    return merged
+
+
+def _variants(specs):
+    out = []
+    for s in specs:
+        out += [s, s + "_sn", s + "_e10", s + "_sn_e10"]
+    return out
 
 
 def describe(name: str) -> str:
     words = {"mean": "average", "std": "volatility", "skew": "skewness", "z": "z-score",
-             "pos": "position in range", "ratio": "short/long average ratio", "corr": "rolling correlation"}
+             "pos": "position in range", "tsrank": "rank within its own history", "ratio": "short/long average ratio", "corr": "rolling correlation"}
     spec = name.replace("_sn", "").replace("_e10", "")
     p = spec.split(".")
     s = f"{words.get(p[1], p[1])} of {p[2]} over {'/'.join(p[3:])}d"
