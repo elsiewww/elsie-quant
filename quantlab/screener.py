@@ -108,6 +108,9 @@ class Screener:
         # Only use ICs whose forward window has fully closed by `asof`.
         known_until = self.regime.index[max(0, self.regime.index.get_loc(asof) - self.h)]
         hist = self.ic.loc[:known_until]
+        lb = self.cfg.get("ic_lookback_years")   # None = expanding window (all history)
+        if lb:
+            hist = hist.loc[known_until - pd.DateOffset(years=int(lb)):]
         rh = self.regime.reindex(hist.index)
         same = hist[rh == reg]
         min_obs = 12 if self.h >= 21 else 26
