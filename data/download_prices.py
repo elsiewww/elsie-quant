@@ -40,7 +40,7 @@ def clean(out: pd.DataFrame, now=None) -> pd.DataFrame:
     return out.sort_values(["ticker", "date"])
 
 
-def patch_missing(raw: pd.DataFrame, fetch, limit: int = 250) -> tuple[pd.DataFrame, list]:
+def patch_missing(raw: pd.DataFrame, fetch, limit: int = 600) -> tuple[pd.DataFrame, list]:
     """Refetch, one ticker at a time, the latest day the batch download left half-filled.
 
     Yahoo's batch call sometimes returns today's close for the ETFs but blanks for many

@@ -26,7 +26,7 @@
 - 新增 `quantlab/papers.py` + `.github/workflows/papers.yml`：每天抓 arXiv q-fin 新论文打分，写 `reports/papers/`，并重跑策略门槛。
 
 ## 2026-12-16
-- 下载价格：批量下载后最新一天缺的股票逐个用 yf.Ticker.history 重取（最多 250 个），减少晚上 Yahoo 空值造成的整天等待。逻辑用假数据测过，线上效果看下一次运行的 data/download_log.txt。
+- 下载价格：批量下载后最新一天缺的股票逐个用 yf.Ticker.history 重取（最多 600 个，覆盖全部），减少晚上 Yahoo 空值造成的整天等待。逻辑用假数据测过，线上效果看下一次运行的 data/download_log.txt。
 - 合成 3 倍 QQQ 对照真实 TQQQ：2010 年起日收益相关 0.998+，合成每年略保守 0.1–1.7 个百分点；自检每天查最近 21 天，差超过 2 个百分点报问题（backtest/leverage/TQQQ_CHECK.md）。
 - 事件运行加数据源检查：数据落后时不重写自检和看板（docs/BUGS.md 12-18）。
 - 小资金期权按 VIX 下限开仓（18/20/22）都不比现行好；不做期权训练夏普 0.729 vs 0.688、验证 1.159 vs 1.156。没上线，周复盘请 Elsie 决定（backtest/books/OPT_VIX.md）。
