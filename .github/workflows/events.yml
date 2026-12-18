@@ -29,6 +29,9 @@ jobs:
       - run: pip install -r requirements.txt
       - name: Prices (stocks + ETFs)
         run: python data/download_prices.py
+      - name: Is the download behind the books?
+        id: feed
+        run: python -m quantlab.feedguard
       - name: Study day?
         id: mode
         run: |
@@ -45,7 +48,7 @@ jobs:
         if: github.event_name != 'push'
         run: python -m quantlab.event_book
       - name: Self-check + dashboard again (daily runs before this, so the event account looked a day behind)
-        if: github.event_name != 'push'
+        if: github.event_name != 'push' && steps.feed.outputs.behind != 'true'
         run: |
           python -m quantlab.selfcheck || true
           python dashboard/build.py || true
