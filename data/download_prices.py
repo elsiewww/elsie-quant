@@ -74,9 +74,27 @@ def patch_missing(raw: pd.DataFrame, fetch, limit: int = 600) -> tuple[pd.DataFr
     return pd.concat([raw, add[raw.columns]]), sorted(add["ticker"].unique())
 
 
-def _single(yf):
+def retry_failed(frames, failed, fetch):
+    """Fetch each failed ticker alone; returns (frames, still_failed)."""
+    still = []
+    for t in failed:
+        try:
+            sub = fetch(t)
+        except Exception as e:  # network hiccup: leave it to the next run
+            print("single retry failed", t, e); sub = None
+        if sub is None or sub.empty:
+            still.append(t); continue
+        sub = sub.dropna(subset=["close"]).assign(ticker=t)
+        sub["date"] = pd.to_datetime(sub["date"]).dt.tz_localize(None).dt.normalize()
+        frames.append(sub[["date", "ticker", "open", "high", "low", "close", "volume"]])
+        print("recovered", t, "alone")
+    return frames, still
+
+
+def _single(yf, start=None):
     def fetch(t):
-        h = yf.Ticker(t).history(period="1mo", auto_adjust=True)
+        kw = {"start": start} if start else {"period": "1mo"}
+        h = yf.Ticker(t).history(auto_adjust=True, **kw)
         if h.empty:
             return h
         return h.rename(columns=str.lower).reset_index().rename(columns={"Date": "date"})[
@@ -111,6 +129,8 @@ def main():
             sub = sub.rename(columns=str.lower).reset_index().rename(columns={"Date": "date"})
             sub["ticker"] = t
             frames.append(sub[["date", "ticker", "open", "high", "low", "close", "volume"]])
+    # a ticker missing from its whole batch (12-18: TLT) gets one full-history retry on its own
+    frames, failed = retry_failed(frames, failed, _single(yf, start=a.start))
     raw, patched = patch_missing(pd.concat(frames), _single(yf))
     if patched:
         print(f"refetched the latest day one by one for {len(patched)} tickers")
