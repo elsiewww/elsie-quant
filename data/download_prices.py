@@ -40,6 +40,50 @@ def clean(out: pd.DataFrame, now=None) -> pd.DataFrame:
     return out.sort_values(["ticker", "date"])
 
 
+def patch_missing(raw: pd.DataFrame, fetch, limit: int = 250) -> tuple[pd.DataFrame, list]:
+    """Refetch, one ticker at a time, the latest day the batch download left half-filled.
+
+    Yahoo's batch call sometimes returns today's close for the ETFs but blanks for many
+    stocks (12-16 evening). `fetch(ticker)` returns that ticker's recent bars in the same
+    columns; rows it adds are only those the batch did not have.
+    """
+    raw = raw.dropna(subset=["close"])
+    if raw.empty:
+        return raw, []
+    raw = raw.assign(date=pd.to_datetime(raw["date"]).dt.tz_localize(None).dt.normalize())
+    last = raw["date"].max()
+    have = set(raw.loc[raw["date"] == last, "ticker"])
+    allt = raw["ticker"].unique()
+    missing = [t for t in allt if t not in have]
+    if not missing or len(missing) > limit:
+        return raw, []
+    got = []
+    for t in missing:
+        try:
+            sub = fetch(t)
+        except Exception as e:  # network hiccup: leave it to the next run
+            print("single retry failed", t, e); continue
+        if sub is None or sub.empty:
+            continue
+        sub = sub.dropna(subset=["close"]).assign(ticker=t)
+        sub["date"] = pd.to_datetime(sub["date"]).dt.tz_localize(None).dt.normalize()
+        got.append(sub[sub["date"] > raw.loc[raw["ticker"] == t, "date"].max()])
+    if not got:
+        return raw, []
+    add = pd.concat(got)
+    return pd.concat([raw, add[raw.columns]]), sorted(add["ticker"].unique())
+
+
+def _single(yf):
+    def fetch(t):
+        h = yf.Ticker(t).history(period="1mo", auto_adjust=True)
+        if h.empty:
+            return h
+        return h.rename(columns=str.lower).reset_index().rename(columns={"Date": "date"})[
+            ["date", "open", "high", "low", "close", "volume"]]
+    return fetch
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--start", default="2008-01-01")
@@ -67,13 +111,16 @@ def main():
             sub = sub.rename(columns=str.lower).reset_index().rename(columns={"Date": "date"})
             sub["ticker"] = t
             frames.append(sub[["date", "ticker", "open", "high", "low", "close", "volume"]])
-    out = clean(pd.concat(frames))
+    raw, patched = patch_missing(pd.concat(frames), _single(yf))
+    if patched:
+        print(f"refetched the latest day one by one for {len(patched)} tickers")
+    out = clean(raw)
     out.to_csv(os.path.join(HERE, "prices.csv"), index=False)
     # compressed snapshot committed to the repo so research sessions can work offline
     out.to_csv(os.path.join(HERE, "prices.csv.gz"), index=False, float_format="%.6g", compression="gzip")
     g = out.groupby("ticker")["date"].agg(["count", "min", "max"])
     with open(os.path.join(HERE, "download_log.txt"), "w") as fh:
-        fh.write(g.to_string() + f"\n\nfailed: {failed}\n")
+        fh.write(g.to_string() + f"\n\nfailed: {failed}\npatched one by one: {patched}\n")
     print(f"saved {out.ticker.nunique()} tickers, last date {out.date.max()}, failed={failed}")
 
 
