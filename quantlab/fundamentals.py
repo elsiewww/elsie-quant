@@ -20,6 +20,7 @@ from .data import ROOT, Panel
 
 PATH = os.path.join(ROOT, "data", "fundamentals.csv.gz")
 SPLITS = os.path.join(ROOT, "data", "splits.csv.gz")
+EARN = os.path.join(ROOT, "data", "earnings_dates.csv.gz")  # SEC 8-K item 2.02 acceptance times
 STALE_DAYS = 320  # trading days a value stays usable
 EAR_HOLD = 60     # trading days the filing-reaction signal stays on
 
@@ -107,6 +108,28 @@ def _ttm_rows(item: str) -> pd.DataFrame:
     return o
 
 
+def _to_8k(rows: pd.DataFrame) -> pd.DataFrame:
+    """Move each row's date from the 10-Q/10-K filing to the earnings release (BACKLOG #2, 2026-12-18).
+
+    The release is the first 8-K item 2.02 accepted after the period end and no later than
+    the filing; rows without one keep the filing date. Usable from the next trading day
+    after the 8-K (same rule as filings), so a pre-open release is still counted a day late.
+    """
+    if rows.empty or not os.path.exists(EARN):
+        return rows
+    e = pd.read_csv(EARN, parse_dates=["accepted"])
+    e["d8k"] = e["accepted"].dt.normalize()
+    e = e.sort_values("d8k")[["ticker", "d8k"]]
+    r = rows.reset_index(drop=True).copy()
+    r["_i"] = r.index
+    m = pd.merge_asof(r.sort_values("end"), e, left_on="end", right_on="d8k", by="ticker",
+                      direction="forward", allow_exact_matches=False).set_index("_i").sort_index()
+    ok = m["d8k"].notna() & (m["d8k"] <= m["filed"])
+    r["filed"] = np.where(ok, m["d8k"], m["filed"])
+    r["filed"] = pd.to_datetime(r["filed"])
+    return r.drop(columns="_i")
+
+
 def _instant(item: str) -> pd.DataFrame:
     d = _raw()
     return d[(d["item"] == item) & d["start"].isna()]
@@ -146,6 +169,11 @@ class F:
         elif key == "gp":
             gp = self.get("gp_raw")
             v = gp.fillna(self.get("rev") - self.get("cogs"))
+        elif key in ("ttm_ni_8k", "ttm_cfo_8k"):
+            v = _to_panel(_to_8k(_ttm_rows(key[4:-3])), i, c, stale=130)
+        elif key == "ni_growth_8k":
+            r = _to_8k(_ttm_rows("ni"))
+            v = _to_panel(r.assign(val=r["val"] - r["prev"]).dropna(subset=["val"]), i, c, stale=130)
         elif key in ("ttm_ni", "ttm_cfo"):
             v = _to_panel(_ttm_rows(key[4:]), i, c, stale=130)
         elif key == "ni_growth":
@@ -163,11 +191,13 @@ class F:
                         rows.append({"ticker": t, "filed": r["filed"], "end": r["end"],
                                      "val": r["val"] / prev["val"].iloc[-1] - 1})
             v = _to_panel(pd.DataFrame(rows, columns=["ticker", "filed", "end", "val"]), i, c)
-        elif key == "filing_ret":
-            # abnormal return from the close before the filing to the close of the next day
+        elif key in ("filing_ret", "filing_ret_8k"):
+            # abnormal return from the close before the filing (or 8-K release) to the close of the next day
             d = _raw()
-            f = d[d["item"].isin(["ni", "rev"]) & d["form"].isin(["10-K", "10-Q"])][["ticker", "filed"]]
-            f = f.drop_duplicates()
+            f = d[d["item"].isin(["ni", "rev"]) & d["form"].isin(["10-K", "10-Q"])][["ticker", "end", "filed"]]
+            if key.endswith("_8k"):
+                f = _to_8k(f.drop_duplicates())
+            f = f[["ticker", "filed"]].drop_duplicates()
             v = pd.DataFrame(np.nan, index=i, columns=c)
             for t, g in f.groupby("ticker"):
                 if t not in v.columns:
@@ -239,6 +269,17 @@ FACTORS = {
     "f_ni_growth": (lambda p: _f(p).get("ni_growth") / _pos(_f(p).get("assets")), "drift",
                     "year-over-year growth in TTM earnings (scaled by assets) keeps drifting",
                     "Foster, Olsen & Shevlin (1984) AR; Chan, Jegadeesh & Lakonishok (1996) JF"),
+    # dated by the 8-K earnings release instead of the 10-Q/10-K filing (BACKLOG #2, 2026-12-18)
+    "f_ttm_ey_8k": (lambda p: _f(p).get("ttm_ni_8k") / _f(p).get("mcap"), "value",
+                    "high TTM earnings yield, known from the earnings release", "Basu (1977) JF"),
+    "f_ttm_cfp_8k": (lambda p: _f(p).get("ttm_cfo_8k") / _f(p).get("mcap"), "value",
+                     "high TTM cash flow yield, known from the earnings release", "Lakonishok, Shleifer & Vishny (1994)"),
+    "f_ni_growth_8k": (lambda p: _f(p).get("ni_growth_8k") / _pos(_f(p).get("assets")), "drift",
+                       "TTM earnings growth keeps drifting after the earnings release",
+                       "Foster, Olsen & Shevlin (1984) AR"),
+    "f_earn_drift_8k": (lambda p: _f(p).get("filing_ret_8k"), "drift",
+                        "price reaction to the earnings release keeps drifting (post-earnings-announcement drift)",
+                        "Bernard & Thomas (1989) JAR"),
     # composites (BACKLOG #2, 2026-12-16): single signals were close but under the gates
     "f_quality": (lambda p: _rank_mean(_f(p).get("gp") / _pos(_f(p).get("assets")),
                                        _f(p).get("ni") / _pos(_f(p).get("assets")),
@@ -261,7 +302,7 @@ def candidates():
     return [Candidate(n, fam, hyp, src, fn, ["fundamental", fam]) for n, (fn, fam, hyp, src) in FACTORS.items()]
 
 
-def report(out_md: str | None = None):
+def report(out_md: str | None = None, only: list[str] | None = None):
     """Evaluate fundamental candidates (+ sector-neutral) under the miner's gates."""
     from .data import load_panel, load_settings, membership
     from .factors import sector_neutral, Candidate
@@ -275,7 +316,7 @@ def report(out_md: str | None = None):
     tr = rebalance_dates(idx[(idx >= s["train"][0]) & (idx <= s["train"][1])], h)
     va = rebalance_dates(idx[(idx >= s["validate"][0]) & (idx <= s["validate"][1])], h)
     va = va[va <= idx[-1 - h]]
-    cs = candidates()
+    cs = [c for c in candidates() if only is None or c.name in only]
     cs += [Candidate(c.name + "_sn", c.family, c.hypothesis + " within sector", c.source,
                      sector_neutral(c.fn), c.tags + ["sector-neutral"]) for c in cs]
     lines = ["| factor | coverage | train IC | t | hit | turnover | net LS Sharpe | val IC | val t | gates |",
