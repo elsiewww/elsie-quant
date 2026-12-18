@@ -26,6 +26,7 @@
 - 新增 `quantlab/papers.py` + `.github/workflows/papers.yml`：每天抓 arXiv q-fin 新论文打分，写 `reports/papers/`，并重跑策略门槛。
 
 ## 2026-12-16
+- 交易成本敏感性：因子账户成本从 6bp 提到 20bp / 40bp，验证年化 12.6% → 11.4% / 9.9%，夏普 1.06 → 0.98 / 0.86；不改实跑（backtest/costs/REPORT.md）。
 - 下载价格：批量下载后最新一天缺的股票逐个用 yf.Ticker.history 重取（最多 600 个，覆盖全部），减少晚上 Yahoo 空值造成的整天等待。逻辑用假数据测过，线上效果看下一次运行的 data/download_log.txt。
 - 合成 3 倍 QQQ 对照真实 TQQQ：2010 年起日收益相关 0.998+，合成每年略保守 0.1–1.7 个百分点；自检每天查最近 21 天，差超过 2 个百分点报问题（backtest/leverage/TQQQ_CHECK.md）。
 - 事件运行加数据源检查：数据落后时不重写自检和看板（docs/BUGS.md 12-18）。
