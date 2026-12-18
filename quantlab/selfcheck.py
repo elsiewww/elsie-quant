@@ -149,7 +149,21 @@ def run() -> dict:
         d = json.load(open(daily))
         if not d or d[-1]["date"] < f"{last:%Y-%m-%d}":
             issues.append(f"factor generator did not run for {last:%Y-%m-%d}")
-    out = {"asof": f"{last:%Y-%m-%d}", "books_checked": checked, "issues": issues, "feed_behind": feed}
+    # The 3x books were chosen on a synthetic 3x QQQ (backtest/leverage). Check it still tracks real TQQQ.
+    if {"QQQ", "TQQQ", "BIL"} <= set(p.close.columns):
+        r = p.close[["QQQ", "TQQQ", "BIL"]].pct_change(fill_method=None).dropna().tail(21)
+        if len(r) >= 15:
+            syn = 3 * r["QQQ"] - 2 * r["BIL"] - 0.0285 / 252
+            gap = float((1 + syn).prod() - (1 + r["TQQQ"]).prod())
+            tq = {"days": len(r), "synthetic": round(float((1 + syn).prod() - 1), 4),
+                  "tqqq": round(float((1 + r["TQQQ"]).prod() - 1), 4), "gap": round(gap, 4)}
+            if abs(gap) > 0.02:
+                issues.append(f"synthetic 3x QQQ is {gap:+.1%} off real TQQQ over {len(r)} days: recheck backtest/leverage")
+        else:
+            tq = None
+    else:
+        tq = None
+    out = {"asof": f"{last:%Y-%m-%d}", "tqqq_check": tq, "books_checked": checked, "issues": issues, "feed_behind": feed}
     with open(os.path.join(ROOT, "state", "selfcheck.json"), "w", encoding="utf-8") as fh:
         json.dump(out, fh, indent=1, ensure_ascii=False)
     print(json.dumps(out, indent=1, ensure_ascii=False))
