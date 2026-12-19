@@ -612,6 +612,18 @@ def s_opex(m, t="SPY", L=3, base=0.0):
     return w, {k: m.lev(t, L), "base": m.ret[t]}
 
 
+def s_risk_appetite(m, t="SPY", L=3, n=50, need=2):
+    """Intermarket risk-appetite gate (Gayed & Bilello 2015 'Lumber/gold' style; Ned
+    Davis-type breadth of ratios): three ratios, high-yield vs Treasuries (HYG/IEF),
+    discretionary vs staples (XLY/XLP), equities vs long bonds (SPY/TLT). Hold L-x when
+    at least `need` of them are above their n-day SMA, else cash. Weekly (Friday)."""
+    pairs = (("HYG", "IEF"), ("XLY", "XLP"), ("SPY", "TLT"))
+    votes = sum(((m.close[a] / m.close[b]) > sma(m.close[a] / m.close[b], n)).astype(int) for a, b in pairs)
+    on = (votes >= need).astype(float).where(m.idx.dayofweek == 4).ffill().fillna(0)
+    k = f"{t}x{L}"
+    return pd.DataFrame({k: on}), {k: m.lev(t, L)}
+
+
 FAMILIES = {
     "trend": [dict(t=t, L=L, n=n) for t in ("QQQ", "SPY") for L in (2, 3) for n in (150, 200, 250)],
     "vrp": [dict(t=t, L=3, rv_n=rv, iv_n=iv, trend_n=tn) for t in ("SPY", "QQQ")
@@ -647,6 +659,8 @@ FAMILIES = {
     "daa": [dict(top=k, L=L) for k in (2, 6) for L in (1, 2)],
     "rsi2": [dict(t=t, L=L, lo=lo) for t in ("SPY", "QQQ") for L in (2, 3) for lo in (5, 10)],
     "macd": [dict(t=t, L=L) for t in ("SPY", "QQQ") for L in (2, 3)],
+    "risk_appetite": [dict(t=t, L=L, n=n, need=k) for t in ("SPY", "QQQ") for L in (2, 3)
+                      for n in (50, 100) for k in (2,)],
     "opex": [dict(t=t, L=L, base=b) for t in ("SPY", "QQQ") for L in (2, 3) for b in (0.0, 1.0)],
     "sb_corr": [dict(L=L, n=n, eq=e) for L in (2, 3) for n in (63, 126) for e in (0.55, 0.7)],
     "factor_mom": [dict(top=k, lb=lb, L=L) for k in (1, 2) for lb in (126, 252) for L in (1, 3)],
@@ -661,7 +675,7 @@ FUNCS = {"trend": s_trend, "vrp": s_vrp, "tsmom": s_tsmom, "sector_mom": s_secto
          "xasset": s_xasset, "corr_stress": s_corr_stress, "vix_spike": s_vix_spike, "halloween": s_halloween,
          "breadth": s_breadth, "beta_rotation": s_beta_rotation, "timing_ens": s_timing_ens,
          "mtsmom": s_mtsmom, "vaa": s_vaa, "daa": s_daa, "rsi2": s_rsi2, "macd": s_macd,
-         "quarter_month": s_quarter_month, "factor_mom": s_factor_mom, "sb_corr": s_sb_corr, "opex": s_opex, "vixm_rsi": s_vixm_rsi}
+         "quarter_month": s_quarter_month, "factor_mom": s_factor_mom, "sb_corr": s_sb_corr, "opex": s_opex, "risk_appetite": s_risk_appetite, "vixm_rsi": s_vixm_rsi}
 SOURCES = {
     "trend": "Faber 2007; Gayed & Bilello 2016 (leverage for the long run)",
     "vrp": "Quantpedia 2025, leveraged ETFs in low-volatility environments",
@@ -689,6 +703,7 @@ SOURCES = {
     "daa": "Keller & Keuning 2018, Defensive Asset Allocation (canary EEM/AGG)",
     "rsi2": "Connors & Alvarez 2009 RSI(2); open-source repos (je-suis-tm/quant-trading)",
     "macd": "Appel 1979 MACD crossover; open-source repos",
+    "risk_appetite": "Gayed & Bilello 2015 intermarket ratios; risk-appetite vote of 3 ratios",
     "opex": "Stivers & Sun 2013, option-expiration week effect",
     "sb_corr": "Brixton et al. (AQR 2023), a changing stock-bond correlation",
     "factor_mom": "Gupta & Kelly 2019; Arnott, Kalesnik & Linnainmaa 2023, factor momentum",
