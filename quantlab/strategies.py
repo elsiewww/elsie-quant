@@ -624,6 +624,17 @@ def s_risk_appetite(m, t="SPY", L=3, n=50, need=2):
     return pd.DataFrame({k: on}), {k: m.lev(t, L)}
 
 
+def s_turn_of_year(m, L=3, base="SPY", base_L=1):
+    """Keim (1983) / Reinganum (1983) turn-of-the-year effect: small caps outperform from
+    mid-December to the end of January. Hold L-x IWM from Dec 15 to Jan 31, otherwise
+    base_L-x of `base` (BIL = cash)."""
+    idx = m.idx
+    on = pd.Series(((idx.month == 12) & (idx.day >= 15)) | (idx.month == 1), index=idx)
+    hold = on.shift(-1).fillna(False).astype(bool)
+    w = pd.DataFrame({"IWM": hold.astype(float), "B": (~hold).astype(float)}, index=idx)
+    return w, {"IWM": m.lev("IWM", L), "B": m.lev(base, base_L) if base != "BIL" else m.cash}
+
+
 FAMILIES = {
     "trend": [dict(t=t, L=L, n=n) for t in ("QQQ", "SPY") for L in (2, 3) for n in (150, 200, 250)],
     "vrp": [dict(t=t, L=3, rv_n=rv, iv_n=iv, trend_n=tn) for t in ("SPY", "QQQ")
@@ -661,6 +672,7 @@ FAMILIES = {
     "macd": [dict(t=t, L=L) for t in ("SPY", "QQQ") for L in (2, 3)],
     "risk_appetite": [dict(t=t, L=L, n=n, need=k) for t in ("SPY", "QQQ") for L in (2, 3)
                       for n in (50, 100) for k in (2,)],
+    "turn_of_year": [dict(L=L, base=b, base_L=bl) for L in (2, 3) for b, bl in (("BIL", 1), ("SPY", 1), ("QQQ", 2))],
     "opex": [dict(t=t, L=L, base=b) for t in ("SPY", "QQQ") for L in (2, 3) for b in (0.0, 1.0)],
     "sb_corr": [dict(L=L, n=n, eq=e) for L in (2, 3) for n in (63, 126) for e in (0.55, 0.7)],
     "factor_mom": [dict(top=k, lb=lb, L=L) for k in (1, 2) for lb in (126, 252) for L in (1, 3)],
@@ -675,7 +687,7 @@ FUNCS = {"trend": s_trend, "vrp": s_vrp, "tsmom": s_tsmom, "sector_mom": s_secto
          "xasset": s_xasset, "corr_stress": s_corr_stress, "vix_spike": s_vix_spike, "halloween": s_halloween,
          "breadth": s_breadth, "beta_rotation": s_beta_rotation, "timing_ens": s_timing_ens,
          "mtsmom": s_mtsmom, "vaa": s_vaa, "daa": s_daa, "rsi2": s_rsi2, "macd": s_macd,
-         "quarter_month": s_quarter_month, "factor_mom": s_factor_mom, "sb_corr": s_sb_corr, "opex": s_opex, "risk_appetite": s_risk_appetite, "vixm_rsi": s_vixm_rsi}
+         "quarter_month": s_quarter_month, "factor_mom": s_factor_mom, "sb_corr": s_sb_corr, "opex": s_opex, "turn_of_year": s_turn_of_year, "risk_appetite": s_risk_appetite, "vixm_rsi": s_vixm_rsi}
 SOURCES = {
     "trend": "Faber 2007; Gayed & Bilello 2016 (leverage for the long run)",
     "vrp": "Quantpedia 2025, leveraged ETFs in low-volatility environments",
@@ -704,6 +716,7 @@ SOURCES = {
     "rsi2": "Connors & Alvarez 2009 RSI(2); open-source repos (je-suis-tm/quant-trading)",
     "macd": "Appel 1979 MACD crossover; open-source repos",
     "risk_appetite": "Gayed & Bilello 2015 intermarket ratios; risk-appetite vote of 3 ratios",
+    "turn_of_year": "Keim 1983; Reinganum 1983, turn-of-the-year small-cap effect",
     "opex": "Stivers & Sun 2013, option-expiration week effect",
     "sb_corr": "Brixton et al. (AQR 2023), a changing stock-bond correlation",
     "factor_mom": "Gupta & Kelly 2019; Arnott, Kalesnik & Linnainmaa 2023, factor momentum",
