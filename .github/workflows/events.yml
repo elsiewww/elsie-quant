@@ -4,6 +4,9 @@ on:
   schedule:
     - cron: "15 22 * * 1-5"   # weekdays after the close: scan + book
     - cron: "0 14 * * 0"      # Sundays: refresh SEC earnings dates + rerun the study
+  workflow_run:                # right after each successful daily run (GitHub cron is often hours late)
+    workflows: ["daily-paper-trading"]
+    types: [completed]
   workflow_dispatch:
     inputs:
       study:
@@ -18,6 +21,7 @@ permissions:
 concurrency: events
 jobs:
   run:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:

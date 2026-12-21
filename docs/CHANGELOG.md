@@ -5,6 +5,9 @@
 ## 2026-12-21 (pm)
 - papers: dollar_gate + metal_gold families (16 variants), 0 pass; total 296.
 
+## 2026-12-21
+- events.yml 加 `workflow_run`：每次 daily-paper-trading 成功跑完，马上接着跑事件账户。原因：GitHub 定时经常晚几个小时，12-17、12-18、12-21 事件账户都比每日运行晚一天，自检报“events: marked to …”，收盘任务只能手动补。原来的定时保留，重复跑时事件账户按日期幂等。
+
 ## 2026-12-15
 - 三个规则账户（交易计划、小资金、趋势）从 01-02 回放，12-15 起每天实跑。上线。
 - 每日因子生成器 `quantlab/gen.py`：每天测 40 个机器生成的因子，门槛 |t| ≥ 3。第一批 40 个全部没通过（最高 t = 2.61，g.std.vol.126）。上线。
