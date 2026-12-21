@@ -1,82 +1,69 @@
 {
  "trader": {
-  "days": 0,
-  "equity": 96524.12,
-  "day_pnl": 162.1,
-  "asof": "2026-12-18",
-  "ret": -0.0348,
+  "days": 1,
+  "equity": 96664.76,
+  "day_pnl": 140.64,
+  "asof": "2026-12-21",
+  "ret": -0.0334,
+  "trades_today": [],
+  "queued": []
+ },
+ "small": {
+  "days": 1,
+  "equity": 5855.19,
+  "day_pnl": 15.26,
+  "asof": "2026-12-21",
+  "ret": -0.0241,
   "trades_today": [
    {
-    "date": "2026-12-18",
-    "ticker": "SPY",
-    "side": "BUY",
-    "qty": 30.0,
-    "px": 717.3285,
-    "tag": "short_rally",
-    "pnl": 212.92,
-    "note": "收盘站回 20 日线",
+    "date": "2026-12-21",
+    "ticker": "BIL",
+    "side": "SELL",
+    "qty": 11.7915,
+    "px": 91.5342,
+    "tag": "core",
+    "pnl": 0.94,
+    "note": "",
     "live": true
    },
    {
-    "date": "2026-12-18",
-    "ticker": "ORCL",
+    "date": "2026-12-21",
+    "ticker": "SPY",
     "side": "BUY",
-    "qty": 37,
-    "px": 119.1195,
-    "tag": "ai_long",
+    "qty": 1.4748,
+    "px": 731.7057,
+    "tag": "core",
     "pnl": null,
-    "note": "回踩后收盘站上前高",
+    "note": "",
     "live": true
    }
   ],
   "queued": []
  },
- "small": {
-  "days": 0,
-  "equity": 5839.93,
-  "day_pnl": 33.31,
-  "asof": "2026-12-18",
-  "ret": -0.0267,
-  "trades_today": [],
-  "queued": [
-   {
-    "ticker": "BIL",
-    "dq": -11.7915,
-    "tag": "core",
-    "frac": true
-   },
-   {
-    "ticker": "SPY",
-    "dq": 1.4828702314414373,
-    "tag": "core",
-    "frac": true
-   }
-  ]
- },
  "trend": {
-  "days": 0,
-  "equity": 99505.41,
-  "day_pnl": 32.43,
-  "asof": "2026-12-18",
-  "ret": -0.0049,
+  "days": 1,
+  "equity": 99516.22,
+  "day_pnl": 10.81,
+  "asof": "2026-12-21",
+  "ret": -0.0048,
   "trades_today": [],
   "queued": []
  },
  "aggr": {
-  "days": 0,
-  "equity": 4404.53,
-  "day_pnl": 1.44,
-  "asof": "2026-12-18",
-  "ret": -0.1191,
+  "days": 1,
+  "equity": 4405.01,
+  "day_pnl": 0.48,
+  "asof": "2026-12-21",
+  "ret": -0.119,
   "trades_today": [],
   "queued": []
  },
  "aggr_vt": {
-  "days": 0,
-  "equity": 4772.12,
-  "day_pnl": 1.56,
-  "asof": "2026-12-18",
-  "ret": -0.0456,
+  "days": 1,
+  "equity": 4772.64,
+  "day_pnl": 0.52,
+  "asof": "2026-12-21",
+  "ret": -0.0455,
   "trades_today": [],
   "queued": []
  }
