@@ -2,6 +2,9 @@
 
 每条：日期、做了什么、证据、上没上线。
 
+## 2026-12-22 (pm)
+- papers: macro_vote family (4 macro gates, 8 variants), 0 pass; best QQQ 2x prop train Sharpe 0.80, P 0.64; total 316.
+
 ## 2026-12-22 (am)
 - papers: lead_ratio family (KRE/IWM/EEM vs SPY gate, 12 variants), 0 pass; best EEM-gated QQQ 2x train Sharpe 0.90, P 0.74; total 308.
 

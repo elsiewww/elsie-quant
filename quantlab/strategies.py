@@ -706,6 +706,22 @@ def s_lead_ratio(m, t="QQQ", L=3, lead="KRE", n=100):
     return pd.DataFrame({k: on}), {k: m.lev(t, L)}
 
 
+def s_macro_vote(m, t="QQQ", L=3, mode="prop"):
+    """Many weak macro gates combined (the 'breadth of signals' survivors in the
+    literature; Grinold 1989 fundamental law). Four votes, each from a family already
+    tested on its own: EEM/SPY above 100d SMA, UUP below 200d SMA, HYG/IEF above 50d
+    SMA, SPY above 200d SMA. mode 'prop' holds L * votes/4; 'need3' holds L-x when at
+    least 3 agree, else cash. Weekly (Friday)."""
+    c = m.close
+    r1, r3 = c["EEM"] / c["SPY"], c["HYG"] / c["IEF"]
+    votes = ((r1 > sma(r1, 100)).astype(int) + (c["UUP"] < sma(c["UUP"], 200)).astype(int)
+             + (r3 > sma(r3, 50)).astype(int) + (c["SPY"] > sma(c["SPY"], 200)).astype(int))
+    w = votes / 4 if mode == "prop" else (votes >= 3).astype(float)
+    w = w.where(m.idx.dayofweek == 4).ffill().fillna(0)
+    k = f"{t}x{L}"
+    return pd.DataFrame({k: w}), {k: m.lev(t, L)}
+
+
 FAMILIES = {
     "trend": [dict(t=t, L=L, n=n) for t in ("QQQ", "SPY") for L in (2, 3) for n in (150, 200, 250)],
     "vrp": [dict(t=t, L=3, rv_n=rv, iv_n=iv, trend_n=tn) for t in ("SPY", "QQQ")
@@ -750,6 +766,7 @@ FAMILIES = {
     "dollar_gate": [dict(t=t, L=L, n=n, base=1.0) for t in ("SPY", "QQQ") for L in (2, 3) for n in (100, 200)],
     "metal_gold": [dict(t=t, L=L, n=n, base=0.0) for t in ("SPY", "QQQ") for L in (2, 3) for n in (50, 100)],
     "lead_ratio": [dict(t=t, L=L, lead=ld, n=100) for t in ("SPY", "QQQ") for L in (2, 3) for ld in ("KRE", "IWM", "EEM")],
+    "macro_vote": [dict(t=t, L=L, mode=md) for t in ("SPY", "QQQ") for L in (2, 3) for md in ("prop", "need3")],
     "mom_vm": [dict(t=t, target=tg, n=n) for t in ("MTUM", "QQQ") for tg in (0.20, 0.30) for n in (63, 126)],
     "opex": [dict(t=t, L=L, base=b) for t in ("SPY", "QQQ") for L in (2, 3) for b in (0.0, 1.0)],
     "sb_corr": [dict(L=L, n=n, eq=e) for L in (2, 3) for n in (63, 126) for e in (0.55, 0.7)],
@@ -765,7 +782,7 @@ FUNCS = {"trend": s_trend, "vrp": s_vrp, "tsmom": s_tsmom, "sector_mom": s_secto
          "xasset": s_xasset, "corr_stress": s_corr_stress, "vix_spike": s_vix_spike, "halloween": s_halloween,
          "breadth": s_breadth, "beta_rotation": s_beta_rotation, "timing_ens": s_timing_ens,
          "mtsmom": s_mtsmom, "vaa": s_vaa, "daa": s_daa, "rsi2": s_rsi2, "macd": s_macd,
-         "quarter_month": s_quarter_month, "factor_mom": s_factor_mom, "sb_corr": s_sb_corr, "opex": s_opex, "mom_vm": s_mom_vm, "dd_control": s_dd_control, "lead_ratio": s_lead_ratio, "dollar_gate": s_dollar_gate, "metal_gold": s_metal_gold, "industry_lead": s_industry_lead, "turn_of_year": s_turn_of_year, "risk_appetite": s_risk_appetite, "vixm_rsi": s_vixm_rsi}
+         "quarter_month": s_quarter_month, "factor_mom": s_factor_mom, "sb_corr": s_sb_corr, "opex": s_opex, "mom_vm": s_mom_vm, "dd_control": s_dd_control, "macro_vote": s_macro_vote, "lead_ratio": s_lead_ratio, "dollar_gate": s_dollar_gate, "metal_gold": s_metal_gold, "industry_lead": s_industry_lead, "turn_of_year": s_turn_of_year, "risk_appetite": s_risk_appetite, "vixm_rsi": s_vixm_rsi}
 SOURCES = {
     "trend": "Faber 2007; Gayed & Bilello 2016 (leverage for the long run)",
     "vrp": "Quantpedia 2025, leveraged ETFs in low-volatility environments",
@@ -799,6 +816,7 @@ SOURCES = {
     "dollar_gate": "Avdjiev, Du, Koch & Shin 2019 AER:Insights; Lustig, Roussanov & Verdelhan 2014 dollar factor",
     "metal_gold": "Copper/gold growth gauge (Gundlach); Erb & Harvey 2013 'The golden dilemma'",
     "lead_ratio": "Gayed & Bilello 2015-16 intermarket risk-on/off ratios; Hong, Torous & Valkanov 2007 JFE",
+    "macro_vote": "Grinold 1989 fundamental law (breadth); votes from lead_ratio, dollar_gate, risk_appetite, trend families",
     "dd_control": "Grossman & Zhou 1993, optimal investment with drawdown control",
     "mom_vm": "Barroso & Santa-Clara 2015; Feng, Huang & Su (Alpha Architect 2026-12-18)",
     "opex": "Stivers & Sun 2013, option-expiration week effect",
