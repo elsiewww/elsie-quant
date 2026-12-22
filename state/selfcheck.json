@@ -1,12 +1,15 @@
 {
- "asof": "2026-12-21",
+ "asof": "2026-12-22",
  "tqqq_check": {
   "days": 21,
-  "synthetic": 0.1071,
-  "tqqq": 0.1057,
-  "gap": 0.0014
+  "synthetic": 0.2916,
+  "tqqq": 0.2641,
+  "gap": 0.0275
  },
  "books_checked": 7,
- "issues": [],
+ "issues": [
+  "events: marked to 2026-12-21, latest trading day is 2026-12-22",
+  "synthetic 3x QQQ is +2.7% off real TQQQ over 21 days: recheck backtest/leverage"
+ ],
  "feed_behind": []
 }
