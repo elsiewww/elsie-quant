@@ -2,6 +2,9 @@
 
 每条：日期、做了什么、证据、上没上线。
 
+## 2026-12-22 (am)
+- papers: lead_ratio family (KRE/IWM/EEM vs SPY gate, 12 variants), 0 pass; best EEM-gated QQQ 2x train Sharpe 0.90, P 0.74; total 308.
+
 ## 2026-12-21 (pm)
 - papers: dollar_gate + metal_gold families (16 variants), 0 pass; total 296.
 
