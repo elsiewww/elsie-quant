@@ -2,9 +2,9 @@
  "asof": "2026-12-21",
  "tqqq_check": {
   "days": 21,
-  "synthetic": 0.1013,
+  "synthetic": 0.1071,
   "tqqq": 0.1057,
-  "gap": -0.0044
+  "gap": 0.0014
  },
  "books_checked": 7,
  "issues": [],
