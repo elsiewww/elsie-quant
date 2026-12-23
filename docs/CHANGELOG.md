@@ -2,6 +2,9 @@
 
 每条：日期、做了什么、证据、上没上线。
 
+## 2026-12-23 (pm)
+- papers: bond_vol family (TLT realized-vol gate as MOVE proxy, 8 variants), 0 pass; total 332.
+
 ## 2026-12-23 (am)
 - papers: pre_holiday family (Ariel 1990, 8 variants), 0 pass; ~3.7bp extra per pre-holiday day, eaten by switching costs; total 324.
 
