@@ -722,6 +722,21 @@ def s_macro_vote(m, t="QQQ", L=3, mode="prop"):
     return pd.DataFrame({k: w}), {k: m.lev(t, L)}
 
 
+def s_pre_holiday(m, t="SPY", L=3, base=1.0):
+    """Ariel (1990, JF) 'High stock returns before holidays'; Kim & Park (1994):
+    returns on the trading day before an exchange holiday are several times a normal
+    day. A holiday is found from the calendar: the next trading day is more than one
+    business day away. Hold L-x t on pre-holiday days, `base`-x otherwise."""
+    idx = m.idx
+    nxt = pd.Series(idx[1:].append(idx[-1:]), index=idx)
+    gap = np.busday_count(idx.values.astype("datetime64[D]"), nxt.values.astype("datetime64[D]"))
+    pre = pd.Series(gap > 1, index=idx)
+    pre.iloc[-1] = False
+    on = pre.shift(-1).fillna(False).astype(float)
+    k = f"{t}x{L}"
+    return pd.DataFrame({k: on, "one": (1 - on) * base}), {k: m.lev(t, L), "one": m.ret[t]}
+
+
 FAMILIES = {
     "trend": [dict(t=t, L=L, n=n) for t in ("QQQ", "SPY") for L in (2, 3) for n in (150, 200, 250)],
     "vrp": [dict(t=t, L=3, rv_n=rv, iv_n=iv, trend_n=tn) for t in ("SPY", "QQQ")
@@ -767,6 +782,7 @@ FAMILIES = {
     "metal_gold": [dict(t=t, L=L, n=n, base=0.0) for t in ("SPY", "QQQ") for L in (2, 3) for n in (50, 100)],
     "lead_ratio": [dict(t=t, L=L, lead=ld, n=100) for t in ("SPY", "QQQ") for L in (2, 3) for ld in ("KRE", "IWM", "EEM")],
     "macro_vote": [dict(t=t, L=L, mode=md) for t in ("SPY", "QQQ") for L in (2, 3) for md in ("prop", "need3")],
+    "pre_holiday": [dict(t=t, L=L, base=b) for t in ("SPY", "QQQ") for L in (2, 3) for b in (0.0, 1.0)],
     "mom_vm": [dict(t=t, target=tg, n=n) for t in ("MTUM", "QQQ") for tg in (0.20, 0.30) for n in (63, 126)],
     "opex": [dict(t=t, L=L, base=b) for t in ("SPY", "QQQ") for L in (2, 3) for b in (0.0, 1.0)],
     "sb_corr": [dict(L=L, n=n, eq=e) for L in (2, 3) for n in (63, 126) for e in (0.55, 0.7)],
@@ -782,7 +798,7 @@ FUNCS = {"trend": s_trend, "vrp": s_vrp, "tsmom": s_tsmom, "sector_mom": s_secto
          "xasset": s_xasset, "corr_stress": s_corr_stress, "vix_spike": s_vix_spike, "halloween": s_halloween,
          "breadth": s_breadth, "beta_rotation": s_beta_rotation, "timing_ens": s_timing_ens,
          "mtsmom": s_mtsmom, "vaa": s_vaa, "daa": s_daa, "rsi2": s_rsi2, "macd": s_macd,
-         "quarter_month": s_quarter_month, "factor_mom": s_factor_mom, "sb_corr": s_sb_corr, "opex": s_opex, "mom_vm": s_mom_vm, "dd_control": s_dd_control, "macro_vote": s_macro_vote, "lead_ratio": s_lead_ratio, "dollar_gate": s_dollar_gate, "metal_gold": s_metal_gold, "industry_lead": s_industry_lead, "turn_of_year": s_turn_of_year, "risk_appetite": s_risk_appetite, "vixm_rsi": s_vixm_rsi}
+         "quarter_month": s_quarter_month, "factor_mom": s_factor_mom, "sb_corr": s_sb_corr, "opex": s_opex, "mom_vm": s_mom_vm, "dd_control": s_dd_control, "pre_holiday": s_pre_holiday, "macro_vote": s_macro_vote, "lead_ratio": s_lead_ratio, "dollar_gate": s_dollar_gate, "metal_gold": s_metal_gold, "industry_lead": s_industry_lead, "turn_of_year": s_turn_of_year, "risk_appetite": s_risk_appetite, "vixm_rsi": s_vixm_rsi}
 SOURCES = {
     "trend": "Faber 2007; Gayed & Bilello 2016 (leverage for the long run)",
     "vrp": "Quantpedia 2025, leveraged ETFs in low-volatility environments",
@@ -817,6 +833,7 @@ SOURCES = {
     "metal_gold": "Copper/gold growth gauge (Gundlach); Erb & Harvey 2013 'The golden dilemma'",
     "lead_ratio": "Gayed & Bilello 2015-16 intermarket risk-on/off ratios; Hong, Torous & Valkanov 2007 JFE",
     "macro_vote": "Grinold 1989 fundamental law (breadth); votes from lead_ratio, dollar_gate, risk_appetite, trend families",
+    "pre_holiday": "Ariel 1990 JF 'High stock returns before holidays'; Kim & Park 1994",
     "dd_control": "Grossman & Zhou 1993, optimal investment with drawdown control",
     "mom_vm": "Barroso & Santa-Clara 2015; Feng, Huang & Su (Alpha Architect 2026-12-18)",
     "opex": "Stivers & Sun 2013, option-expiration week effect",
