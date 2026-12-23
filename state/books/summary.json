@@ -1,27 +1,40 @@
 {
  "trader": {
   "days": 1,
-  "equity": 96128.97,
-  "day_pnl": -535.79,
-  "asof": "2026-12-22",
-  "ret": -0.0387,
+  "equity": 95973.57,
+  "day_pnl": -155.4,
+  "asof": "2026-12-23",
+  "ret": -0.0403,
   "trades_today": [],
   "queued": []
  },
  "small": {
   "days": 1,
-  "equity": 5833.94,
-  "day_pnl": -21.25,
-  "asof": "2026-12-22",
-  "ret": -0.0277,
+  "equity": 5864.89,
+  "day_pnl": 30.95,
+  "asof": "2026-12-23",
+  "ret": -0.0225,
   "trades_today": [],
-  "queued": []
+  "queued": [
+   {
+    "ticker": "SPY",
+    "dq": 2.2825835516801742,
+    "tag": "core",
+    "frac": true
+   },
+   {
+    "ticker": "BIL",
+    "dq": -18.3781,
+    "tag": "core",
+    "frac": true
+   }
+  ]
  },
  "trend": {
   "days": 1,
   "equity": 99191.92,
-  "day_pnl": -324.3,
-  "asof": "2026-12-22",
+  "day_pnl": 0.0,
+  "asof": "2026-12-23",
   "ret": -0.0081,
   "trades_today": [],
   "queued": []
@@ -29,8 +42,8 @@
  "aggr": {
   "days": 1,
   "equity": 4390.58,
-  "day_pnl": -14.43,
-  "asof": "2026-12-22",
+  "day_pnl": 0.0,
+  "asof": "2026-12-23",
   "ret": -0.1219,
   "trades_today": [],
   "queued": []
@@ -38,8 +51,8 @@
  "aggr_vt": {
   "days": 1,
   "equity": 4757.01,
-  "day_pnl": -15.63,
-  "asof": "2026-12-22",
+  "day_pnl": 0.0,
+  "asof": "2026-12-23",
   "ret": -0.0486,
   "trades_today": [],
   "queued": []
