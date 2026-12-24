@@ -1,0 +1,48 @@
+{
+  "asof": "2026-12-24",
+  "regime": "bull_calm",
+  "regime_obs": 137,
+  "factors": [
+    {
+      "name": "g.corr.intra~vol.126_sn",
+      "score_t": 2.31,
+      "status": "validated"
+    },
+    {
+      "name": "ma_gap_50_ema10",
+      "score_t": 0.24,
+      "status": "validated"
+    }
+  ],
+  "dropped": [
+    {
+      "factor": "amihud_21",
+      "reason": "status probation: watch only (use_probation=false)"
+    }
+  ],
+  "exposure": 1.0,
+  "weights": {
+    "TER": 0.0093,
+    "INTC": 0.0089,
+    "MRVL": 0.0085,
+    "DVA": 0.0217,
+    "UNH": 0.0236,
+    "LRCX": 0.0102,
+    "EXPE": 0.0158,
+    "C": 0.03,
+    "WST": 0.03,
+    "RF": 0.03,
+    "STLD": 0.0219,
+    "KLAC": 0.0109,
+    "LYB": 0.0237,
+    "ELV": 0.0256,
+    "SYF": 0.03,
+    "SPY": 0.7,
+    "BIL": -0.0001
+  },
+  "core_sleeve": {
+    "ticker": "SPY",
+    "weight": 0.7,
+    "exposure": 1.0
+  }
+}

@@ -1,59 +1,69 @@
 {
  "trader": {
-  "days": 0,
-  "equity": 95973.57,
-  "day_pnl": -155.4,
-  "asof": "2026-12-23",
-  "ret": -0.0403,
+  "days": 1,
+  "equity": 96075.36,
+  "day_pnl": 101.79,
+  "asof": "2026-12-24",
+  "ret": -0.0392,
   "trades_today": [],
   "queued": []
  },
  "small": {
-  "days": 0,
-  "equity": 5864.89,
-  "day_pnl": 30.95,
-  "asof": "2026-12-23",
-  "ret": -0.0225,
-  "trades_today": [],
-  "queued": [
+  "days": 1,
+  "equity": 5903.24,
+  "day_pnl": 38.35,
+  "asof": "2026-12-24",
+  "ret": -0.0161,
+  "trades_today": [
    {
-    "ticker": "SPY",
-    "dq": 2.2825835516801742,
+    "date": "2026-12-24",
+    "ticker": "BIL",
+    "side": "SELL",
+    "qty": 18.3781,
+    "px": 91.2793,
     "tag": "core",
-    "frac": true
+    "pnl": -3.22,
+    "note": "",
+    "live": true
    },
    {
-    "ticker": "BIL",
-    "dq": -18.3781,
+    "date": "2026-12-24",
+    "ticker": "SPY",
+    "side": "BUY",
+    "qty": 2.2758,
+    "px": 736.9883,
     "tag": "core",
-    "frac": true
+    "pnl": null,
+    "note": "",
+    "live": true
    }
-  ]
+  ],
+  "queued": []
  },
  "trend": {
-  "days": 0,
-  "equity": 99191.92,
-  "day_pnl": 0.0,
-  "asof": "2026-12-23",
-  "ret": -0.0081,
+  "days": 1,
+  "equity": 99235.16,
+  "day_pnl": 43.24,
+  "asof": "2026-12-24",
+  "ret": -0.0076,
   "trades_today": [],
   "queued": []
  },
  "aggr": {
-  "days": 0,
-  "equity": 4390.58,
-  "day_pnl": 0.0,
-  "asof": "2026-12-23",
-  "ret": -0.1219,
+  "days": 1,
+  "equity": 4392.51,
+  "day_pnl": 1.93,
+  "asof": "2026-12-24",
+  "ret": -0.1215,
   "trades_today": [],
   "queued": []
  },
  "aggr_vt": {
-  "days": 0,
-  "equity": 4757.01,
-  "day_pnl": 0.0,
-  "asof": "2026-12-23",
-  "ret": -0.0486,
+  "days": 1,
+  "equity": 4759.09,
+  "day_pnl": 2.08,
+  "asof": "2026-12-24",
+  "ret": -0.0482,
   "trades_today": [],
   "queued": []
  }
