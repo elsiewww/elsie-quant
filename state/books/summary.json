@@ -1,6 +1,6 @@
 {
  "trader": {
-  "days": 1,
+  "days": 0,
   "equity": 95973.57,
   "day_pnl": -155.4,
   "asof": "2026-12-23",
@@ -9,7 +9,7 @@
   "queued": []
  },
  "small": {
-  "days": 1,
+  "days": 0,
   "equity": 5864.89,
   "day_pnl": 30.95,
   "asof": "2026-12-23",
@@ -31,7 +31,7 @@
   ]
  },
  "trend": {
-  "days": 1,
+  "days": 0,
   "equity": 99191.92,
   "day_pnl": 0.0,
   "asof": "2026-12-23",
@@ -40,7 +40,7 @@
   "queued": []
  },
  "aggr": {
-  "days": 1,
+  "days": 0,
   "equity": 4390.58,
   "day_pnl": 0.0,
   "asof": "2026-12-23",
@@ -49,7 +49,7 @@
   "queued": []
  },
  "aggr_vt": {
-  "days": 1,
+  "days": 0,
   "equity": 4757.01,
   "day_pnl": 0.0,
   "asof": "2026-12-23",
