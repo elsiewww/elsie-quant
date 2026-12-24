@@ -2,6 +2,9 @@
 
 每条：日期、做了什么、证据、上没上线。
 
+## 2026-12-24 (am)
+- papers: risk_parity family (inverse-vol SPY|QQQ/TLT/GLD levered to target vol, 8 variants), 0 pass but 8/8 beat SPY train Sharpe; best P 0.78; total 340.
+
 ## 2026-12-23 (pm)
 - papers: bond_vol family (TLT realized-vol gate as MOVE proxy, 8 variants), 0 pass; total 332.
 
