@@ -2,6 +2,9 @@
 
 每条：日期、做了什么、证据、上没上线。
 
+## 2026-12-25
+- papers: rp_tsmom (risk parity + absolute momentum, 8 variants), 0 pass, 8/8 beat SPY train Sharpe, best P 0.69; total 356.
+
 ## 2026-12-24 (pm)
 - papers: risk_parity4 (adds DBC commodities, 8 variants), 0 pass; worse than 3-asset version; total 348.
 
