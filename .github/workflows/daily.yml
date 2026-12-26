@@ -25,9 +25,9 @@ jobs:
       - name: Is the download behind the books?
         id: feed
         run: python -m quantlab.feedguard
-      - name: Factor generator (40 new candidates a day)
+      - name: Factor generator (50 new candidates a day; M2 needs 1,500 by 01-31)
         if: steps.feed.outputs.behind != 'true' && (steps.feed.outputs.same != 'true' || github.event_name == 'workflow_dispatch')
-        run: python -m quantlab.gen --n 40
+        run: python -m quantlab.gen --n 50
       - name: Miner (weekly) + screener + paper trader
         if: steps.feed.outputs.behind != 'true'
         run: python -m quantlab.daily_run --skip-download
