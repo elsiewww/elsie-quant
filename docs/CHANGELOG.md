@@ -2,6 +2,9 @@
 
 每条：日期、做了什么、证据、上没上线。
 
+## 2026-12-26 (am)
+- papers: kelly family (trailing mean/variance leverage, 8 variants), 0 pass, drawdowns −56% to −73%; total 372.
+
 ## 2026-12-25 (pm)
 - papers: dispersion family (sector return dispersion gate, 8 variants), 0 pass; 21d SPY 3x train Sharpe 0.91 P 0.72, 63d poor; total 364.
 
