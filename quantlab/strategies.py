@@ -814,6 +814,29 @@ def s_kelly(m, t="SPY", frac=0.5, lb=252, n=63, cap=3.0):
     return pd.DataFrame({t: lev}), {t: m.ret[t]}
 
 
+def s_sector_season(m, top=2, L=1, min_years=5):
+    """Heston & Sadka (2008, JFE) 'Seasonality in the cross-section of stock returns',
+    applied to sectors (Quantpedia 'sector seasonality'): at each month end, rank the nine
+    original SPDR sectors by their average return in the same calendar month (next month)
+    over all prior years (at least min_years), hold the top `top` equally at L-x."""
+    sec = ["XLB", "XLE", "XLF", "XLI", "XLK", "XLP", "XLU", "XLV", "XLY"]
+    mr = m.close[sec].resample("ME").last().pct_change()
+    rows = {}
+    for i, d in enumerate(mr.index):
+        nxt = (d.month % 12) + 1
+        past = mr.iloc[:i + 1]
+        past = past[past.index.month == nxt]
+        if len(past.dropna(how="all")) < min_years:
+            continue
+        pick = past.mean().nlargest(top).index
+        rows[d] = pd.Series({s_: (L / top if s_ in pick else 0.0) for s_ in sec})
+    W = pd.DataFrame(rows).T.reindex(columns=sec).fillna(0)
+    me = _month_ends(m)
+    W.index = [me[me <= d][-1] if (me <= d).any() else d for d in W.index]
+    W = W[~W.index.duplicated(keep="last")]
+    return W.reindex(m.idx).ffill().fillna(0), {s_: m.ret[s_] for s_ in sec}
+
+
 FAMILIES = {
     "trend": [dict(t=t, L=L, n=n) for t in ("QQQ", "SPY") for L in (2, 3) for n in (150, 200, 250)],
     "vrp": [dict(t=t, L=3, rv_n=rv, iv_n=iv, trend_n=tn) for t in ("SPY", "QQQ")
@@ -866,6 +889,7 @@ FAMILIES = {
     "rp_tsmom": [dict(eq=e, target=tg, lb=lb) for e in ("SPY", "QQQ") for tg in (0.12, 0.18) for lb in (126, 252)],
     "dispersion": [dict(t=t, L=L, n=n) for t in ("SPY", "QQQ") for L in (2, 3) for n in (21, 63)],
     "kelly": [dict(t=t, frac=f, lb=lb) for t in ("SPY", "QQQ") for f in (0.5, 1.0) for lb in (126, 252)],
+    "sector_season": [dict(top=k, L=L) for k in (1, 2, 3) for L in (1, 2)],
     "mom_vm": [dict(t=t, target=tg, n=n) for t in ("MTUM", "QQQ") for tg in (0.20, 0.30) for n in (63, 126)],
     "opex": [dict(t=t, L=L, base=b) for t in ("SPY", "QQQ") for L in (2, 3) for b in (0.0, 1.0)],
     "sb_corr": [dict(L=L, n=n, eq=e) for L in (2, 3) for n in (63, 126) for e in (0.55, 0.7)],
@@ -881,7 +905,7 @@ FUNCS = {"trend": s_trend, "vrp": s_vrp, "tsmom": s_tsmom, "sector_mom": s_secto
          "xasset": s_xasset, "corr_stress": s_corr_stress, "vix_spike": s_vix_spike, "halloween": s_halloween,
          "breadth": s_breadth, "beta_rotation": s_beta_rotation, "timing_ens": s_timing_ens,
          "mtsmom": s_mtsmom, "vaa": s_vaa, "daa": s_daa, "rsi2": s_rsi2, "macd": s_macd,
-         "quarter_month": s_quarter_month, "factor_mom": s_factor_mom, "sb_corr": s_sb_corr, "opex": s_opex, "mom_vm": s_mom_vm, "dd_control": s_dd_control, "kelly": s_kelly, "dispersion": s_dispersion, "rp_tsmom": s_rp_tsmom, "risk_parity4": s_risk_parity4, "risk_parity": s_risk_parity, "bond_vol": s_bond_vol, "pre_holiday": s_pre_holiday, "macro_vote": s_macro_vote, "lead_ratio": s_lead_ratio, "dollar_gate": s_dollar_gate, "metal_gold": s_metal_gold, "industry_lead": s_industry_lead, "turn_of_year": s_turn_of_year, "risk_appetite": s_risk_appetite, "vixm_rsi": s_vixm_rsi}
+         "quarter_month": s_quarter_month, "factor_mom": s_factor_mom, "sb_corr": s_sb_corr, "opex": s_opex, "mom_vm": s_mom_vm, "dd_control": s_dd_control, "sector_season": s_sector_season, "kelly": s_kelly, "dispersion": s_dispersion, "rp_tsmom": s_rp_tsmom, "risk_parity4": s_risk_parity4, "risk_parity": s_risk_parity, "bond_vol": s_bond_vol, "pre_holiday": s_pre_holiday, "macro_vote": s_macro_vote, "lead_ratio": s_lead_ratio, "dollar_gate": s_dollar_gate, "metal_gold": s_metal_gold, "industry_lead": s_industry_lead, "turn_of_year": s_turn_of_year, "risk_appetite": s_risk_appetite, "vixm_rsi": s_vixm_rsi}
 SOURCES = {
     "trend": "Faber 2007; Gayed & Bilello 2016 (leverage for the long run)",
     "vrp": "Quantpedia 2025, leveraged ETFs in low-volatility environments",
@@ -923,6 +947,7 @@ SOURCES = {
     "rp_tsmom": "Clare, Seaton, Smith & Thomas 2016 JBEF 'The trend is our friend: risk parity, momentum and trend following'",
     "dispersion": "Garcia, Mantilla-Garcia & Martellini 2014 JFQA; Stivers 2003 (cross-sectional dispersion)",
     "kelly": "Merton 1969; Rotando & Thorp 1992 'The Kelly criterion and the stock market'",
+    "sector_season": "Heston & Sadka 2008 JFE return seasonality, applied to sectors (Quantpedia)",
     "dd_control": "Grossman & Zhou 1993, optimal investment with drawdown control",
     "mom_vm": "Barroso & Santa-Clara 2015; Feng, Huang & Su (Alpha Architect 2026-12-18)",
     "opex": "Stivers & Sun 2013, option-expiration week effect",
