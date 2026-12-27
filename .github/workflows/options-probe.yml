@@ -1,0 +1,24 @@
+name: options-probe
+on:
+  push:
+    branches: ["claude/project-thread-as3yq4"]
+    paths: [".github/workflows/options-probe.yml"]
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - run: |
+          g(){ echo "== $1"; curl -sS -L -m 40 -w '\n[%{http_code}]\n' "$1" | head -c ${2:-1500}; echo; }
+          g https://github.com/philippdubach/options-data 300
+          g "https://api.github.com/repos/philippdubach/options-data" 600
+          g "https://api.github.com/users/philippdubach/repos?per_page=100&sort=updated" 200
+          g "https://api.github.com/search/repositories?q=options-data+parquet+EOD+in:readme,description&per_page=20" 100
+          curl -s "https://api.github.com/search/repositories?q=historical+options+chain+data+parquet&per_page=30" | jq -r '.items[]|[.full_name,.description]|@tsv' | head -30
+          for u in options/spy/options.parquet options/SPY/options.parquet options/spy/underlying.parquet options/spy.parquet; do curl -sIL -m 20 https://static.philippdubach.com/data/$u | egrep -i '^HTTP|length'; done
+          g "https://philippdubach.com/?s=options" 300
+          g "https://huggingface.co/api/datasets?search=options&limit=100&sort=downloads" 1
+          for q in option-chain options-chain "spy options" "options data" optionsdx 0dte "stock options" "option prices"; do curl -sG "https://huggingface.co/api/datasets" --data-urlencode "search=$q" -d limit=40 | jq -r '.[]|[.id,.downloads,.lastModified]|@tsv'; done | sort -u
+          g "https://www.dolthub.com/api/v1alpha1/post-no-preference/options/master?q=select+min(date),max(date)+from+option_chain+where+act_symbol='SPY'" 1500
+          g "https://www.dolthub.com/api/v1alpha1/post-no-preference/options/master?q=select+*+from+option_chain+where+act_symbol='SPY'+and+date='2024-06-05'+limit+5" 2500
+          g "https://www.dolthub.com/api/v1alpha1/post-no-preference/options/master?q=select+expiration,count(*)+from+option_chain+where+act_symbol='SPY'+and+date='2024-06-05'+group+by+expiration" 1500
