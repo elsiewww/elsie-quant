@@ -1,22 +1,25 @@
 name: options-data
 on:
   workflow_dispatch:
+    inputs:
+      part:
+        description: "base or dolthub"
+        default: base
   push:
     branches: ["claude/project-thread-as3yq4"]
-    paths: ["backtest/options/extract.py", ".github/workflows/options-data.yml"]
+    paths: [".github/workflows/options-data.yml"]
 permissions:
   contents: write
-concurrency: options-data
+concurrency: options-data-${{ inputs.part || 'base' }}
 jobs:
   run:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
       - run: pip install pandas yfinance
-      - run: python backtest/options/extract.py
-      - run: |
-          .github/scripts/commit_push.sh "options: EOD chain extract" backtest/options/data
+      - run: python backtest/options/extract.py ${{ inputs.part || 'base' }}
+      - run: .github/scripts/commit_push.sh "options: refresh ${{ inputs.part || 'base' }} data" backtest/options/data

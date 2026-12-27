@@ -8,6 +8,7 @@
 import io
 import json
 import os
+import sys
 import time
 import urllib.parse
 import urllib.request
@@ -88,20 +89,22 @@ def prices():
     return df.round(4)
 
 
-def main():
+def main(part):
+    """part: 'base' (small files, about a minute) or 'dolthub' (slow, about half an hour)."""
     os.makedirs(OUT, exist_ok=True)
     info = {}
     save = lambda df, n: (df.to_csv(f"{OUT}/{n}.csv.gz", index=False), info.update({n: len(df)}), print(n, len(df), flush=True))
-    save(prices(), "prices")
-    for x in ("VIX1D", "VIX9D"):
-        save(pd.read_csv(io.BytesIO(get(f"https://cdn.cboe.com/api/global/us_indices/daily_prices/{x}_History.csv"))), x.lower())
-    save(nvda(), "nvda_short")
-    save(spy_nov(), "spy_nov2026")
-    df, failed = dolthub()
-    save(df, "dolthub")
-    info["dolthub_failed_days"] = failed
-    json.dump(info, open(f"{OUT}/info.json", "w"), indent=1)
+    if part == "base":
+        save(prices(), "prices")
+        for x in ("VIX1D", "VIX9D"):
+            save(pd.read_csv(io.BytesIO(get(f"https://cdn.cboe.com/api/global/us_indices/daily_prices/{x}_History.csv"))), x.lower())
+        save(nvda(), "nvda_short")
+        save(spy_nov(), "spy_nov2026")
+    else:
+        df, info["dolthub_failed_days"] = dolthub()
+        save(df, "dolthub")
+    json.dump(info, open(f"{OUT}/info_{part}.json", "w"), indent=1)
 
 
 if __name__ == "__main__":
-    main()
+    main(sys.argv[1])
