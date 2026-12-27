@@ -16,7 +16,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install duckdb
+      - run: pip install pandas yfinance
       - run: python backtest/options/extract.py
       - run: |
           .github/scripts/commit_push.sh "options: EOD chain extract" backtest/options/data

@@ -1,78 +1,106 @@
-"""Download free end-of-day option chains and keep only the rows the backtests need.
+"""Collect real option quotes and prices for the option backtests. Runs on GitHub Actions.
 
-Source: https://github.com/philippdubach/options-data (2008-01 to 2025-12, educational/research use).
-Runs on GitHub Actions (the cloud sandbox cannot reach the host).
-Keeps, per quote date: expiries 1-4 calendar days out within 6% of spot, and the two strikes on each
-side of spot for expiries 5-9 and 24-38 days out.
+- DoltHub post-no-preference/options: end-of-day bid/ask, |delta| 0.3-0.7, expiries about 2-8 weeks out.
+- Hugging Face CodyJiang/nvda-option-chains: NVDA end-of-day chains 2020-2022, expiries 0-4 days out.
+- Hugging Face marilux-data/spy-options-eod-chains-sample: SPY chains, November 2026, expiries 0-4 days out.
+- Cboe VIX1D / VIX9D history; Yahoo unadjusted prices, dividends and splits.
 """
+import io
 import json
 import os
+import time
+import urllib.parse
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 
-import duckdb
+import pandas as pd
+import yfinance as yf
 
-BASE = "https://static.philippdubach.com/data/options"
-TICKERS = ["spy", "qqq", "iwm", "aapl", "msft", "nvda", "tsla", "amzn", "meta", "googl", "amd"]
+TICKERS = ["SPY", "QQQ", "IWM", "AAPL", "MSFT", "NVDA", "TSLA", "AMZN", "META", "GOOGL", "AMD"]
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data")
-TMP = os.environ.get("RUNNER_TEMP", "/tmp")
+DOLT = "https://www.dolthub.com/api/v1alpha1/post-no-preference/options/master?q="
+HF = "https://huggingface.co/datasets/"
 
 
-def fetch(url, path):
-    req = urllib.request.Request(url, headers={"User-Agent": "quant-research"})
-    with urllib.request.urlopen(req, timeout=300) as r, open(path, "wb") as f:
-        while chunk := r.read(1 << 22):
-            f.write(chunk)
+def get(url, timeout=120):
+    with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "quant-research"}), timeout=timeout) as r:
+        return r.read()
+
+
+def dolt_day(day, symbols=TICKERS):
+    syms = ",".join(f"'{s}'" for s in symbols + (["FB"] if "META" in symbols and day < "2022-07-01" else []))
+    sql = ("select act_symbol,date,expiration,strike,call_put,bid,ask,vol,delta from option_chain "
+           f"where date='{day}' and act_symbol in ({syms}) and abs(delta) between 0.3 and 0.7")
+    for i in range(5):
+        try:
+            d = json.loads(get(DOLT + urllib.parse.quote(sql)))
+            if d["query_execution_status"] in ("Success", "RowLimit"):
+                rows = d["rows"]
+                if len(rows) >= 1000 and len(symbols) > 1:  # response cap: split and retry
+                    h = len(symbols) // 2
+                    return dolt_day(day, symbols[:h]) + dolt_day(day, symbols[h:])
+                return rows
+            err = d["query_execution_message"]
+        except Exception as e:
+            err = str(e)
+        time.sleep(3 * (i + 1))
+    print("FAILED", day, err, flush=True)
+    return [{"date": day, "act_symbol": "FAILED"}]
+
+
+def dolthub():
+    days = [d.strftime("%Y-%m-%d") for d in pd.bdate_range("2019-02-01", "2026-12-24")]
+    with ThreadPoolExecutor(6) as ex:
+        rows = [r for part in ex.map(dolt_day, days) for r in part]
+    df = pd.DataFrame(rows)
+    failed = df[df.act_symbol == "FAILED"].date.tolist()
+    df = df[df.act_symbol != "FAILED"].replace({"act_symbol": {"FB": "META"}})
+    return df.sort_values(["act_symbol", "date", "expiration", "strike"]), failed
+
+
+def nvda():
+    raw = pd.read_csv(io.BytesIO(get(HF + "CodyJiang/nvda-option-chains/resolve/main/nvda_2020_2022.csv", 600)),
+                      skipinitialspace=True, encoding="utf-8-sig", low_memory=False)
+    raw.columns = [c.strip(" []") for c in raw.columns]
+    keep = ["QUOTE_DATE", "UNDERLYING_LAST", "EXPIRE_DATE", "DTE", "STRIKE", "C_BID", "C_ASK", "P_BID", "P_ASK", "C_IV", "P_IV"]
+    raw = raw[keep]
+    for c in keep:
+        if c not in ("QUOTE_DATE", "EXPIRE_DATE"):
+            raw[c] = pd.to_numeric(raw[c], errors="coerce")
+    return raw[(raw.DTE <= 4.5) & ((raw.STRIKE / raw.UNDERLYING_LAST - 1).abs() < 0.08)].drop_duplicates()
+
+
+def spy_nov():
+    d = pd.read_csv(io.BytesIO(get(HF + "marilux-data/spy-options-eod-chains-sample/resolve/main/SPY_options_eod_2026-11.csv", 300)))
+    dte = (pd.to_datetime(d.expiration) - pd.to_datetime(d.date)).dt.days
+    return d[(dte <= 4) & ((d.strike / d.underlying_close - 1).abs() < 0.04)]
+
+
+def prices():
+    out = []
+    for t in TICKERS:
+        h = yf.Ticker(t).history(start="2010-01-01", auto_adjust=False).reset_index()
+        h["ticker"] = t
+        h["Date"] = h["Date"].dt.strftime("%Y-%m-%d")
+        out.append(h[["ticker", "Date", "Open", "High", "Low", "Close", "Adj Close", "Dividends", "Stock Splits"]])
+    df = pd.concat(out)
+    df.columns = ["ticker", "date", "open", "high", "low", "close", "adj", "div", "split"]
+    return df.round(4)
 
 
 def main():
     os.makedirs(OUT, exist_ok=True)
-    con = duckdb.connect()
-    con.execute("create table chains(ticker varchar, date date, expiration date, strike float, type varchar, "
-                "bid float, ask float, iv float, delta float, volume int, oi int)")
-    con.execute("create table px(ticker varchar, date date, open float, high float, low float, close float, "
-                "dividend float, split float)")
     info = {}
-    for t in TICKERS:
-        o, u = f"{TMP}/{t}_o.parquet", f"{TMP}/{t}_u.parquet"
-        try:
-            fetch(f"{BASE}/{t}/options.parquet", o)
-            fetch(f"{BASE}/{t}/underlying.parquet", u)
-        except Exception as e:  # recorded in info.json so a missing ticker is visible
-            info[t] = {"error": str(e)}
-            print(t, e)
-            continue
-        cols = con.execute(f"describe select * from '{o}'").fetchall()
-        ucols = con.execute(f"describe select * from '{u}'").fetchall()
-        if t == TICKERS[0]:
-            info["schema"] = {"options": [c[:2] for c in cols], "underlying": [c[:2] for c in ucols]}
-            print(info["schema"])
-        T = t.upper()
-        con.execute(f"insert into px select '{T}', date::date, open, high, low, close, dividend_amount, "
-                    f"split_coefficient from '{u}'")
-        con.execute(f"""
-            insert into chains
-            with q as (
-              select o.date::date d, o.expiration::date e, o.strike::double k, lower(o.type) ty, o.bid::double bid,
-                     o.ask::double ask, o.implied_volatility iv, o.delta, o.volume, o.open_interest oi, p.close s,
-                     o.expiration::date - o.date::date dte
-              from '{o}' o join px p on p.ticker = '{T}' and p.date = o.date::date
-              where o.expiration::date - o.date::date between 1 and 38
-            ), r as (
-              select *, dense_rank() over (partition by d, e, k >= s order by abs(k - s)) rk from q
-              where dte <= 9 or dte >= 24
-            )
-            select '{T}', d, e, k, ty, bid, ask, iv, delta, volume, oi from r
-            where (dte <= 4 and abs(k / s - 1) <= 0.06) or rk <= 2""")
-        info[t] = dict(zip(["rows", "first", "last"], map(str, con.execute(
-            f"select count(*), min(date), max(date) from chains where ticker='{T}'").fetchone())))
-        print(t, info[t], flush=True)
-        os.remove(o)
-    for name in ("chains", "px"):
-        con.execute(f"copy (select * from {name} order by all) to '{OUT}/{name}.parquet' "
-                    "(format parquet, compression zstd, compression_level 19)")
-        info[f"{name}_mb"] = round(os.path.getsize(f"{OUT}/{name}.parquet") / 1e6, 2)
+    save = lambda df, n: (df.to_csv(f"{OUT}/{n}.csv.gz", index=False), info.update({n: len(df)}), print(n, len(df), flush=True))
+    save(prices(), "prices")
+    for x in ("VIX1D", "VIX9D"):
+        save(pd.read_csv(io.BytesIO(get(f"https://cdn.cboe.com/api/global/us_indices/daily_prices/{x}_History.csv"))), x.lower())
+    save(nvda(), "nvda_short")
+    save(spy_nov(), "spy_nov2026")
+    df, failed = dolthub()
+    save(df, "dolthub")
+    info["dolthub_failed_days"] = failed
     json.dump(info, open(f"{OUT}/info.json", "w"), indent=1)
-    print(info)
 
 
 if __name__ == "__main__":
