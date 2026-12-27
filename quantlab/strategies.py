@@ -849,6 +849,20 @@ def s_vol_of_vol(m, t="QQQ", L=3, n=21, lb=252):
     return pd.DataFrame({k: on}), {k: m.lev(t, L)}
 
 
+def s_ulcer(m, t="SPY", target=0.03, n=63, cap=3.0):
+    """Ulcer-index position sizing (Martin & McCann 1989, 'The investor's guide to
+    fidelity funds'): the Ulcer Index is the root-mean-square percentage drawdown from
+    the running n-day high, a downside-only risk measure. Leverage = target / UI,
+    clipped to [0, cap]. Monthly."""
+    c = m.close[t]
+    dd = c / c.rolling(n, min_periods=20).max() - 1
+    ui = np.sqrt((dd ** 2).rolling(n).mean())
+    lev = (target / ui.replace(0, np.nan)).clip(upper=cap).fillna(cap)
+    lev = lev.where(ui.notna(), 0)
+    lev = lev.loc[lev.index.isin(_month_ends(m))].reindex(m.idx).ffill().fillna(0)
+    return pd.DataFrame({t: lev}), {t: m.ret[t]}
+
+
 FAMILIES = {
     "trend": [dict(t=t, L=L, n=n) for t in ("QQQ", "SPY") for L in (2, 3) for n in (150, 200, 250)],
     "vrp": [dict(t=t, L=3, rv_n=rv, iv_n=iv, trend_n=tn) for t in ("SPY", "QQQ")
@@ -903,6 +917,7 @@ FAMILIES = {
     "kelly": [dict(t=t, frac=f, lb=lb) for t in ("SPY", "QQQ") for f in (0.5, 1.0) for lb in (126, 252)],
     "sector_season": [dict(top=k, L=L) for k in (1, 2, 3) for L in (1, 2)],
     "vol_of_vol": [dict(t=t, L=L, n=n) for t in ("SPY", "QQQ") for L in (2, 3) for n in (21, 63)],
+    "ulcer": [dict(t=t, target=tg, n=n) for t in ("SPY", "QQQ") for tg in (0.03, 0.05) for n in (63, 126)],
     "mom_vm": [dict(t=t, target=tg, n=n) for t in ("MTUM", "QQQ") for tg in (0.20, 0.30) for n in (63, 126)],
     "opex": [dict(t=t, L=L, base=b) for t in ("SPY", "QQQ") for L in (2, 3) for b in (0.0, 1.0)],
     "sb_corr": [dict(L=L, n=n, eq=e) for L in (2, 3) for n in (63, 126) for e in (0.55, 0.7)],
@@ -918,7 +933,7 @@ FUNCS = {"trend": s_trend, "vrp": s_vrp, "tsmom": s_tsmom, "sector_mom": s_secto
          "xasset": s_xasset, "corr_stress": s_corr_stress, "vix_spike": s_vix_spike, "halloween": s_halloween,
          "breadth": s_breadth, "beta_rotation": s_beta_rotation, "timing_ens": s_timing_ens,
          "mtsmom": s_mtsmom, "vaa": s_vaa, "daa": s_daa, "rsi2": s_rsi2, "macd": s_macd,
-         "quarter_month": s_quarter_month, "factor_mom": s_factor_mom, "sb_corr": s_sb_corr, "opex": s_opex, "mom_vm": s_mom_vm, "dd_control": s_dd_control, "vol_of_vol": s_vol_of_vol, "sector_season": s_sector_season, "kelly": s_kelly, "dispersion": s_dispersion, "rp_tsmom": s_rp_tsmom, "risk_parity4": s_risk_parity4, "risk_parity": s_risk_parity, "bond_vol": s_bond_vol, "pre_holiday": s_pre_holiday, "macro_vote": s_macro_vote, "lead_ratio": s_lead_ratio, "dollar_gate": s_dollar_gate, "metal_gold": s_metal_gold, "industry_lead": s_industry_lead, "turn_of_year": s_turn_of_year, "risk_appetite": s_risk_appetite, "vixm_rsi": s_vixm_rsi}
+         "quarter_month": s_quarter_month, "factor_mom": s_factor_mom, "sb_corr": s_sb_corr, "opex": s_opex, "mom_vm": s_mom_vm, "dd_control": s_dd_control, "ulcer": s_ulcer, "vol_of_vol": s_vol_of_vol, "sector_season": s_sector_season, "kelly": s_kelly, "dispersion": s_dispersion, "rp_tsmom": s_rp_tsmom, "risk_parity4": s_risk_parity4, "risk_parity": s_risk_parity, "bond_vol": s_bond_vol, "pre_holiday": s_pre_holiday, "macro_vote": s_macro_vote, "lead_ratio": s_lead_ratio, "dollar_gate": s_dollar_gate, "metal_gold": s_metal_gold, "industry_lead": s_industry_lead, "turn_of_year": s_turn_of_year, "risk_appetite": s_risk_appetite, "vixm_rsi": s_vixm_rsi}
 SOURCES = {
     "trend": "Faber 2007; Gayed & Bilello 2016 (leverage for the long run)",
     "vrp": "Quantpedia 2025, leveraged ETFs in low-volatility environments",
@@ -962,6 +977,7 @@ SOURCES = {
     "kelly": "Merton 1969; Rotando & Thorp 1992 'The Kelly criterion and the stock market'",
     "sector_season": "Heston & Sadka 2008 JFE return seasonality, applied to sectors (Quantpedia)",
     "vol_of_vol": "Park 2015 RFS; Huang, Schlag, Shaliastovich & Thimme 2019 RFS (vol-of-vol), VIX-change std as VVIX proxy",
+    "ulcer": "Martin & McCann 1989 Ulcer Index (downside-only risk) used for position sizing",
     "dd_control": "Grossman & Zhou 1993, optimal investment with drawdown control",
     "mom_vm": "Barroso & Santa-Clara 2015; Feng, Huang & Su (Alpha Architect 2026-12-18)",
     "opex": "Stivers & Sun 2013, option-expiration week effect",

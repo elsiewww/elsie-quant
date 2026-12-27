@@ -2,6 +2,9 @@
 
 每条：日期、做了什么、证据、上没上线。
 
+## 2026-12-27 (pm)
+- papers: ulcer (Ulcer-index leverage sizing, 8 variants), 0 pass; total 394.
+
 ## 2026-12-27 (am)
 - papers: vol_of_vol (VIX-change std gate, 8 variants), 0 pass, train Sharpe ≤ 0.52; total 386.
 
