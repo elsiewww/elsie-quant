@@ -49,9 +49,13 @@ def dolt_day(day, symbols=TICKERS):
     return [{"date": day, "act_symbol": "FAILED"}]
 
 
-def dolthub(year, budget=900):
-    """Wednesday and Friday chains of one year. Stops after `budget` seconds and reports the days left out."""
-    days = [d.strftime("%Y-%m-%d") for d in pd.bdate_range(f"{year}-01-01", min(f"{year}-12-31", "2026-12-24")) if d.dayofweek in (2, 4)]
+def dolthub(year, budget=1200):
+    """Friday chains of one year, added to the days already saved. Stops after `budget` seconds and reports the days left out."""
+    path = os.path.join(OUT, f"dolthub_{year}.csv.gz")
+    old = pd.read_csv(path) if os.path.exists(path) else pd.DataFrame(columns=["date"])
+    have = set(old.date)
+    days = [d.strftime("%Y-%m-%d") for d in pd.bdate_range(f"{year}-01-01", min(f"{year}-12-31", "2026-12-24")) if d.dayofweek == 4]
+    days = [d for d in days if d not in have]
     t0, rows, late = time.time(), [], []
 
     def one(day):
@@ -69,6 +73,7 @@ def dolthub(year, budget=900):
     df = pd.DataFrame(rows)
     failed = df[df.act_symbol == "FAILED"].date.tolist() + late
     df = df[df.act_symbol != "FAILED"].replace({"act_symbol": {"FB": "META"}})
+    df = pd.concat([old, df]) if len(old) else df
     return df.sort_values(["act_symbol", "date", "expiration", "strike"]), failed
 
 
