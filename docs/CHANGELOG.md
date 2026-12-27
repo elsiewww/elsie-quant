@@ -2,6 +2,9 @@
 
 每条：日期、做了什么、证据、上没上线。
 
+## 2026-12-27 (am)
+- papers: vol_of_vol (VIX-change std gate, 8 variants), 0 pass, train Sharpe ≤ 0.52; total 386.
+
 ## 2026-12-26 (pm)
 - papers: sector_season (Heston-Sadka seasonality on sectors, 6 variants), 0 pass, train Sharpe ≤ 0.50; total 378.
 
