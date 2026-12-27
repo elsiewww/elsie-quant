@@ -22,4 +22,5 @@ jobs:
           python-version: "3.12"
       - run: pip install pandas yfinance
       - run: python backtest/options/extract.py ${{ inputs.part || 'base' }}
-      - run: .github/scripts/commit_push.sh "options: refresh ${{ inputs.part || 'base' }} data" backtest/options/data
+      - run: |
+          .github/scripts/commit_push.sh "options: refresh ${{ inputs.part || 'base' }} data" backtest/options/data
