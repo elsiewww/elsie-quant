@@ -11,7 +11,7 @@ import json
 import numpy as np
 import pandas as pd
 
-from common import DATA, ETFS, HERE, STOCKS, bs, bs_delta_call, cash_index, implied_vol, load_prices
+from common import DATA, ETFS, HERE, STOCKS, bs, bs_delta_call, cash_index, implied_vol, load_dolthub, load_prices
 
 FEE = 0.0065      # $ per share per option leg ($0.65 a contract)
 SLIP = 0.0001     # stock slippage per $ traded
@@ -99,7 +99,7 @@ def stats(r):
 
 def main():
     px = load_prices()
-    q = pd.read_csv(f"{DATA}/dolthub.csv.gz", parse_dates=["date", "expiration"])
+    q = load_dolthub()
     tr, daily = {}, {}
     for t in ETFS + STOCKS:
         tr[t], daily[t] = run_ticker(t, px, q)

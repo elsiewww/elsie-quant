@@ -13,7 +13,7 @@ import os
 import numpy as np
 import pandas as pd
 
-from common import DATA, HERE, STOCKS, load_prices
+from common import DATA, HERE, STOCKS, load_dolthub, load_prices
 
 FEE = 0.0065
 ACCOUNT, BASE, CAP = 5000.0, 100.0, 4       # base bet 2% of the account; the capped version stops after 4 doublings
@@ -96,7 +96,7 @@ def spy_model(g, vol, k, half, days):
 
 
 def stocks_model(px, k, half_frac):
-    q = pd.read_csv(f"{DATA}/dolthub.csv.gz", parse_dates=["date", "expiration"])
+    q = load_dolthub()
     q["near"] = (q.delta.abs() - 0.5).abs()
     iv = (q[(q.near < 0.12) & (q.vol > 0)].sort_values(["act_symbol", "date", "expiration", "near"])
           .groupby(["act_symbol", "date", "expiration"]).vol.apply(lambda x: x.iloc[:2].mean()).reset_index()
@@ -133,6 +133,19 @@ def simulate(R, mode, start=0, n=None):
             lost = 0
         bet = BASE if mode == "flat" or lost == 0 else bet * 2
     return eq, low, big, False, len(seq)
+
+
+def contracts_double(d, side, account, start, n):
+    """Whole contracts: 1, 2, 4, 8 ... until a win. Returns final equity and whether the next bet was unaffordable."""
+    eq, q = account, 1
+    call = d.up if side == "trend" else pd.Series(side == "call", index=d.index)
+    cost = np.where(call, d.cost_c, d.cost_p)[start:start + n] * 100
+    for c, r in zip(cost, d[f"R_{side}"].values[start:start + n]):
+        if q * c > eq:
+            return eq, True
+        eq += q * c * r
+        q = 1 if r > 0 else q * 2
+    return eq, False
 
 
 def streak(R):
@@ -205,6 +218,16 @@ def main():
             sens.append({k: r[k] for k in ("data", "side", "win", "avg_ret", "flat_median", "double_bust", "double_median", "double_mean")})
     pd.DataFrame(sens).round(4).to_csv(f"{HERE}/lastday_sensitivity.csv", index=False)
     print(pd.DataFrame(sens).round(3).to_string())
+    con = []
+    for name, d, n in (("SPY daily", m, 252), ("NVDA weekly", nv, 52)):
+        for acct in (5000, 25000, 100000):
+            for side in SIDES:
+                o = [contracts_double(d, side, acct, i, n) for i in range(len(d) - n + 1)]
+                f = np.array([x[0] for x in o]) / acct - 1
+                con.append(dict(data=name, account=acct, side=side, one_contract=(d.cost_c.mean() + d.cost_p.mean()) * 50,
+                                bust=np.mean([x[1] for x in o]), median=np.median(f), mean=f.mean(), p_profit=(f > 0).mean()))
+    pd.DataFrame(con).round(4).to_csv(f"{HERE}/lastday_contracts.csv", index=False)
+    print(pd.DataFrame(con).round(3).to_string())
     # fair game: keep the win rate, scale payoffs so every bet has exactly zero expected return
     rng = np.random.default_rng(0)
     R = m.R_call.values

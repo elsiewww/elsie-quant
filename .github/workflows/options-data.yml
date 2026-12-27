@@ -1,26 +1,24 @@
 name: options-data
 on:
   workflow_dispatch:
-    inputs:
-      part:
-        description: "base or dolthub"
-        default: base
   push:
     branches: ["claude/project-thread-as3yq4"]
     paths: [".github/workflows/options-data.yml"]
 permissions:
   contents: write
-concurrency: options-data-${{ inputs.part || 'base' }}
 jobs:
   run:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [base, 2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
       - run: pip install pandas yfinance
-      - run: python backtest/options/extract.py ${{ inputs.part || 'base' }}
-      - run: |
-          .github/scripts/commit_push.sh "options: refresh ${{ inputs.part || 'base' }} data" backtest/options/data
+      - run: python backtest/options/extract.py ${{ matrix.part }}
+      - run: .github/scripts/commit_push.sh "options data ${{ matrix.part }}" backtest/options/data

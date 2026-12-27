@@ -23,7 +23,7 @@ DOLT = "https://www.dolthub.com/api/v1alpha1/post-no-preference/options/master?q
 HF = "https://huggingface.co/datasets/"
 
 
-def get(url, timeout=120):
+def get(url, timeout=60):
     with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "quant-research"}), timeout=timeout) as r:
         return r.read()
 
@@ -49,12 +49,25 @@ def dolt_day(day, symbols=TICKERS):
     return [{"date": day, "act_symbol": "FAILED"}]
 
 
-def dolthub():
-    days = [d.strftime("%Y-%m-%d") for d in pd.bdate_range("2019-02-01", "2026-12-24")]
-    with ThreadPoolExecutor(6) as ex:
-        rows = [r for part in ex.map(dolt_day, days) for r in part]
+def dolthub(year, budget=900):
+    """Wednesday and Friday chains of one year. Stops after `budget` seconds and reports the days left out."""
+    days = [d.strftime("%Y-%m-%d") for d in pd.bdate_range(f"{year}-01-01", min(f"{year}-12-31", "2026-12-24")) if d.dayofweek in (2, 4)]
+    t0, rows, late = time.time(), [], []
+
+    def one(day):
+        if time.time() - t0 > budget:
+            late.append(day)
+            return []
+        t = time.time()
+        r = dolt_day(day)
+        print(day, len(r), round(time.time() - t, 1), flush=True)
+        return r
+
+    with ThreadPoolExecutor(2) as ex:
+        for part in ex.map(one, days):
+            rows += part
     df = pd.DataFrame(rows)
-    failed = df[df.act_symbol == "FAILED"].date.tolist()
+    failed = df[df.act_symbol == "FAILED"].date.tolist() + late
     df = df[df.act_symbol != "FAILED"].replace({"act_symbol": {"FB": "META"}})
     return df.sort_values(["act_symbol", "date", "expiration", "strike"]), failed
 
@@ -90,7 +103,7 @@ def prices():
 
 
 def main(part):
-    """part: 'base' (small files, about a minute) or 'dolthub' (slow, about half an hour)."""
+    """part: 'base' (small files, about a minute) or a year such as '2023' (DoltHub chains)."""
     os.makedirs(OUT, exist_ok=True)
     info = {}
     save = lambda df, n: (df.to_csv(f"{OUT}/{n}.csv.gz", index=False), info.update({n: len(df)}), print(n, len(df), flush=True))
@@ -101,8 +114,8 @@ def main(part):
         save(nvda(), "nvda_short")
         save(spy_nov(), "spy_nov2026")
     else:
-        df, info["dolthub_failed_days"] = dolthub()
-        save(df, "dolthub")
+        df, info["failed_days"] = dolthub(int(part))
+        save(df, f"dolthub_{part}")
     json.dump(info, open(f"{OUT}/info_{part}.json", "w"), indent=1)
 
 

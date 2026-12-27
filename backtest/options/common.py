@@ -1,4 +1,5 @@
 """Shared helpers: price table with split factors, Black-Scholes, cash rate."""
+import glob
 import os
 
 import numpy as np
@@ -48,3 +49,8 @@ def implied_vol(price, S, K, T, kind):
 def bs_delta_call(S, K, T, sig):
     T = max(T, 1e-9)
     return norm.cdf((np.log(S / K) + 0.5 * sig**2 * T) / (sig * np.sqrt(T)))
+
+
+def load_dolthub():
+    q = pd.concat([pd.read_csv(f, parse_dates=["date", "expiration"]) for f in sorted(glob.glob(f"{DATA}/dolthub_*.csv.gz"))])
+    return q.drop_duplicates(["act_symbol", "date", "expiration", "strike", "call_put"])
