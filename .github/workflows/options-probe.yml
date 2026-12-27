@@ -7,17 +7,21 @@ jobs:
   run:
     runs-on: ubuntu-latest
     timeout-minutes: 5
-    env: {GH_TOKEN: "${{ github.token }}"}
     steps:
       - run: |
-          gh api repos/philippdubach/options-data -q '[.full_name,.pushed_at,.archived]|@tsv' || true
-          gh api repos/philippdubach/options-data/readme -q .content | base64 -d | head -c 5000 || true
-          (curl -sSG -m 100 "https://www.dolthub.com/api/v1alpha1/post-no-preference/options/master" --data-urlencode "q=select * from option_chain where date='2024-06-05' and act_symbol='SPY' limit 5" -w '[%{http_code}]' | head -c 2500 > d1) &
-          (curl -sSG -m 100 "https://www.dolthub.com/api/v1alpha1/post-no-preference/options" --data-urlencode "q=show create table option_chain" -w '[%{http_code}]' | head -c 2500 > d2) &
-          for d in CodyJiang/nvda-option-chains marilux-data/spy-options-eod-chains-sample roshnicdave/options-data papylove/alpaca-options-data 1a1a11a/optionsData rissin/options-data; do
-            echo "=== $d"; curl -sL -m 15 https://huggingface.co/datasets/$d/raw/main/README.md | head -c 2500; echo
-            curl -s -m 15 "https://huggingface.co/api/datasets/$d/tree/main?recursive=true" | jq -r '.[]|[.path,.size]|@tsv' > t; wc -l < t; head -12 t; tail -5 t
-          done
-          gh search repos "options chain historical data" --limit 30 --sort stars --json fullName,description,size -q '.[]|[.fullName,.size,.description]|@tsv' || true
-          gh search repos "SPY options historical dataset" --limit 30 --json fullName,description,size -q '.[]|[.fullName,.size,.description]|@tsv' || true
-          wait; cat d1; echo; cat d2
+          pip install -q duckdb >/dev/null
+          H=https://huggingface.co/datasets
+          for f in 2025-08-06 2025-10-15 2026-03-11 2026-10-07; do curl -sL -m 60 -o $f.parquet $H/papylove/alpaca-options-data/resolve/main/minute/$f.parquet & done
+          curl -s "https://huggingface.co/api/datasets/papylove/alpaca-options-data/tree/main/minute" | jq -r '.[]|[.path,.size]|@tsv' | awk 'NR%8==0' &
+          curl -sL -m 60 -r 0-3000 $H/CodyJiang/nvda-option-chains/resolve/main/nvda_2020_2022.csv > nv &
+          q(){ curl -sSG -m 100 "https://www.dolthub.com/api/v1alpha1/post-no-preference/options/master" --data-urlencode "q=$1" | jq -c '.query_execution_status,.query_execution_message,(.rows[]?|[.[]]|join(" "))'; }
+          for s in SPY NVDA; do for d in 2019-06-05 2020-06-05 2022-06-03 2024-06-05 2024-06-06 2025-06-06 2026-06-05 2026-12-17; do (q "select expiration,count(*) n,min(strike) a,max(strike) b from option_chain where date='$d' and act_symbol='$s' group by expiration" > q_${s}_$d) & done; done
+          wait
+          for x in q_*; do echo "$x: $(tr '\n' ' ' < $x)"; done
+          head -c 1500 nv; echo
+          python - <<'P'
+          import duckdb,glob
+          for f in sorted(glob.glob('*.parquet')):
+              print(f, duckdb.sql(f"select count(*) from '{f}'").fetchone(), [c[:2] for c in duckdb.sql(f"describe select * from '{f}'").fetchall()])
+              print(duckdb.sql(f"select * from '{f}' limit 3").fetchall())
+          P
