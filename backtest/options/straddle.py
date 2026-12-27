@@ -117,8 +117,8 @@ def main():
 
     for t in daily:
         add(t, daily[t], len(tr[t]))
-    for name, group in (("ETF3", ETFS), ("STOCK8", STOCKS), ("ALL11", ETFS + STOCKS)):
-        d = pd.DataFrame({k: pd.concat([daily[t][k] for t in group], axis=1).mean(axis=1) for k in STRATS})
+    for name, group in (("STOCK8", STOCKS),):
+        d = pd.DataFrame({k: pd.concat([daily[t][k] for t in group], axis=1, sort=True).mean(axis=1) for k in STRATS})
         add(name, d, sum(len(tr[t]) for t in group))
         d.to_csv(f"{HERE}/straddle_daily_{name}.csv.gz")
     res = pd.DataFrame(rows)
@@ -137,7 +137,7 @@ def main():
     sens = []
     for off in (4, 8, 12, 16):
         dd = {t: run_ticker(t, px, q, off)[1] for t in ETFS + STOCKS}
-        d = pd.DataFrame({k: pd.concat([dd[t][k] for t in dd], axis=1).mean(axis=1) for k in STRATS})
+        d = pd.DataFrame({k: pd.concat([dd[t][k] for t in dd], axis=1, sort=True).mean(axis=1) for k in STRATS})
         sens.append({k: stats(d[k])["cagr"] for k in STRATS})
     print(pd.DataFrame(sens).round(4))
     pd.DataFrame(sens).round(4).to_csv(f"{HERE}/straddle_start_sensitivity.csv", index=False)

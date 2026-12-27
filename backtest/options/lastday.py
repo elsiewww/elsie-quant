@@ -109,7 +109,7 @@ def stocks_model(px, k, half_frac):
         d, _ = next_day_payoffs(g, fri)
         s = iv.loc[t]
         s = s[~s.index.duplicated()]
-        d = pd.merge_asof(d, s.rename("vol").reset_index(), on="date", tolerance=pd.Timedelta(days=3)).dropna()
+        d = pd.merge_asof(d, s.rename("vol").reset_index(), on="date", tolerance=pd.Timedelta(days=8)).dropna()
         er = e[e.ticker == t].accepted
         hit = [((er >= a + pd.Timedelta(hours=15)) & (er <= b + pd.Timedelta(hours=16))).any() for a, b in zip(d.date, d.exp)]
         d = d[~np.array(hit) & (d.date <= er.max() + pd.Timedelta(days=80))].reset_index(drop=True)
@@ -195,7 +195,7 @@ def main():
     # scale the two-week IV to NVDA's real one-day price
     st, iv = stocks_model(px, 1.0, 0.0)
     nviv = pd.merge_asof(nv[["date", "straddle_mid", "half"]], iv.loc["NVDA"].rename("vol").reset_index(), on="date",
-                         tolerance=pd.Timedelta(days=3)).dropna()
+                         tolerance=pd.Timedelta(days=8)).dropna()
     ks = (nviv.straddle_mid / 0.7979 / (nviv.vol / 252**0.5))
     print("NVDA one-day / two-week IV: median", round(ks.median(), 3), "iqr", ks.quantile([.25, .75]).round(3).tolist(), "n", len(ks),
           "half spread % of spot", round(nviv.half.median() * 100, 4))

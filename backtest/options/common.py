@@ -8,7 +8,7 @@ from scipy.stats import norm
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(HERE, "data")
-ETFS = ["SPY", "QQQ", "IWM"]
+ETFS = ["SPY"]          # DoltHub has no QQQ or IWM chains
 STOCKS = ["AAPL", "MSFT", "NVDA", "TSLA", "AMZN", "META", "GOOGL", "AMD"]
 
 
