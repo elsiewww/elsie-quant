@@ -6,19 +6,18 @@ on:
 jobs:
   run:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 5
+    env: {GH_TOKEN: "${{ github.token }}"}
     steps:
       - run: |
-          g(){ echo "== $1"; curl -sS -L -m 40 -w '\n[%{http_code}]\n' "$1" | head -c ${2:-1500}; echo; }
-          g https://github.com/philippdubach/options-data 300
-          g "https://api.github.com/repos/philippdubach/options-data" 600
-          g "https://api.github.com/users/philippdubach/repos?per_page=100&sort=updated" 200
-          g "https://api.github.com/search/repositories?q=options-data+parquet+EOD+in:readme,description&per_page=20" 100
-          curl -s "https://api.github.com/search/repositories?q=historical+options+chain+data+parquet&per_page=30" | jq -r '.items[]|[.full_name,.description]|@tsv' | head -30
-          for u in options/spy/options.parquet options/SPY/options.parquet options/spy/underlying.parquet options/spy.parquet; do curl -sIL -m 20 https://static.philippdubach.com/data/$u | egrep -i '^HTTP|length'; done
-          g "https://philippdubach.com/?s=options" 300
-          g "https://huggingface.co/api/datasets?search=options&limit=100&sort=downloads" 1
-          for q in option-chain options-chain "spy options" "options data" optionsdx 0dte "stock options" "option prices"; do curl -sG "https://huggingface.co/api/datasets" --data-urlencode "search=$q" -d limit=40 | jq -r '.[]|[.id,.downloads,.lastModified]|@tsv'; done | sort -u
-          g "https://www.dolthub.com/api/v1alpha1/post-no-preference/options/master?q=select+min(date),max(date)+from+option_chain+where+act_symbol='SPY'" 1500
-          g "https://www.dolthub.com/api/v1alpha1/post-no-preference/options/master?q=select+*+from+option_chain+where+act_symbol='SPY'+and+date='2024-06-05'+limit+5" 2500
-          g "https://www.dolthub.com/api/v1alpha1/post-no-preference/options/master?q=select+expiration,count(*)+from+option_chain+where+act_symbol='SPY'+and+date='2024-06-05'+group+by+expiration" 1500
+          gh api repos/philippdubach/options-data -q '[.full_name,.pushed_at,.archived]|@tsv' || true
+          gh api repos/philippdubach/options-data/readme -q .content | base64 -d | head -c 5000 || true
+          (curl -sSG -m 100 "https://www.dolthub.com/api/v1alpha1/post-no-preference/options/master" --data-urlencode "q=select * from option_chain where date='2024-06-05' and act_symbol='SPY' limit 5" -w '[%{http_code}]' | head -c 2500 > d1) &
+          (curl -sSG -m 100 "https://www.dolthub.com/api/v1alpha1/post-no-preference/options" --data-urlencode "q=show create table option_chain" -w '[%{http_code}]' | head -c 2500 > d2) &
+          for d in CodyJiang/nvda-option-chains marilux-data/spy-options-eod-chains-sample roshnicdave/options-data papylove/alpaca-options-data 1a1a11a/optionsData rissin/options-data; do
+            echo "=== $d"; curl -sL -m 15 https://huggingface.co/datasets/$d/raw/main/README.md | head -c 2500; echo
+            curl -s -m 15 "https://huggingface.co/api/datasets/$d/tree/main?recursive=true" | jq -r '.[]|[.path,.size]|@tsv' > t; wc -l < t; head -12 t; tail -5 t
+          done
+          gh search repos "options chain historical data" --limit 30 --sort stars --json fullName,description,size -q '.[]|[.fullName,.size,.description]|@tsv' || true
+          gh search repos "SPY options historical dataset" --limit 30 --json fullName,description,size -q '.[]|[.fullName,.size,.description]|@tsv' || true
+          wait; cat d1; echo; cat d2
