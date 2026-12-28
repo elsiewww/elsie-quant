@@ -194,7 +194,7 @@ def books(factor_book):
     raw = [b for b in raw if b and "key" in b]
     tick = {t for b in raw if b for t in b.get("pos", {})}
     closes, _ = last_closes(tick)
-    order = {"aggr": 0, "aggr_vt": 1, "trader": 2, "small": 3, "trend": 4}
+    order = {"aggr": 0, "aggr_vt": 1, "trader": 2, "small": 3, "trend": 4, "lowvol": 5}
     for b in sorted((b for b in raw if b), key=lambda b: order.get(b["key"], 9)):
         h = b["hist"]
         eq = h[-1]["equity"] if h else b["start_cash"]

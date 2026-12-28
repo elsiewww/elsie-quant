@@ -26,6 +26,7 @@ from datetime import date, timedelta
 
 import numpy as np
 import pandas as pd
+from pandas.tseries.holiday import USFederalHolidayCalendar
 
 from .data import ROOT, load_panel
 
@@ -54,6 +55,12 @@ BOOKS = {
     "aggr_vt": {"name": "3 倍·控波动：$5,000", "cash": 5_000, "live_from": "2026-12-16", "needs": ["TQQQ", "QQQ", "BIL"],
                 "desc": "QQQ 在 150 日线上方时，杠杆 = 45% ÷ QQQ 近 20 日年化波动，最多 3 倍（用 TQQQ 和 QQQ 配出来），其余 BIL；"
                         "跌破 150 日线全部 BIL（12-18 起，原 200 日线）。回测 2008–17 年化 +30%、2018 起 +29%，最大回撤约 −49%。和激进账户对照。"},
+    # 12-28 论文线程交来（quantlab/strategies.py s_lowvol_sector，ab25b22）：训练期过门槛，验证期跑输 SPY → 只当观察账户。
+    "lowvol": {"name": "观察：低波动行业 1.5 倍", "cash": 5_000, "live_from": "2026-12-29", "borrow": 0.5,
+               "needs": ["XLB", "XLE", "XLF", "XLI", "XLK", "XLP", "XLU", "XLV", "XLY"],
+               "desc": "观察账户（probation，不算进上真钱的候选）：每月最后一个交易日，在 9 个行业 ETF 里选过去 252 日波动最低的 3 个，"
+                       "等权，总仓位 1.5 倍（多出的 0.5 按现金利率 +0.5% 借）。论文：Baker, Bradley & Wurgler 2011；Frazzini & Pedersen 2014。"
+                       "回测训练期 2010–22 年化 +19.9%、回撤 −42%；验证期 2023–26 年化 +10.2%，跑输 SPY 的 +17.1%。"},
 }
 
 
@@ -180,8 +187,9 @@ def _fill_orders(bk, p, d):
             if dq == 0:
                 continue
         px = op * (1 + SLIP) if dq > 0 else op * (1 - SLIP)
-        if dq > 0 and bk["pos"].get(t, {}).get("qty", 0) >= 0:  # buying long: never beyond cash
-            afford = bk["cash"] / (px * (1 + FEE))
+        if dq > 0 and bk["pos"].get(t, {}).get("qty", 0) >= 0:  # buying long: never beyond cash (+ allowed borrowing)
+            room = bk["cash"] + BOOKS[bk["key"]].get("borrow", 0) * _equity(bk, p, d)
+            afford = room / (px * (1 + FEE))
             dq = min(dq, afford if o.get("frac") else math.floor(afford))
             if dq <= 0:
                 continue
@@ -430,8 +438,28 @@ def strat_aggr_vt(bk, p, ind, d):
     _target_orders(bk, p, d, {k: v for k, v in w.items() if v > 0.001}, "lev_vt", frac=True, band=0.08)
 
 
+LOWVOL_SECTORS = ["XLB", "XLE", "XLF", "XLI", "XLK", "XLP", "XLU", "XLV", "XLY"]
+_NYSE_ISH = pd.offsets.CustomBusinessDay(calendar=USFederalHolidayCalendar())
+
+
+def strat_lowvol(bk, p, ind, d):
+    """Monthly: the 3 lowest 252-day-vol sector SPDRs, equal weight, 1.5x gross (s_lowvol_sector top=3 L=1.5 n=252).
+    Decides at the close of the last trading day of the month (known in advance from the holiday calendar),
+    or on the first day if the book is empty."""
+    month_end = (pd.Timestamp(d) + _NYSE_ISH).month != pd.Timestamp(d).month
+    if not month_end and bk["pos"]:
+        return
+    i = p.close.index.get_loc(d)
+    r = p.close[LOWVOL_SECTORS].iloc[max(0, i - 252):i + 1].pct_change().iloc[1:]
+    if len(r) < 252 or r.isna().any().any():
+        return
+    pick = r.std().nsmallest(3).index
+    gross = 1 + BOOKS["lowvol"]["borrow"]
+    _target_orders(bk, p, d, {t: gross / 3 * 0.995 for t in pick}, "lowvol", frac=True, band=0.02)
+
+
 STRATS = {"trader": strat_trader, "small": strat_small, "trend": strat_trend,
-          "aggr": strat_aggr, "aggr_vt": strat_aggr_vt}
+          "aggr": strat_aggr, "aggr_vt": strat_aggr_vt, "lowvol": strat_lowvol}
 
 
 # ---------- driver ----------
@@ -439,16 +467,22 @@ STRATS = {"trader": strat_trader, "small": strat_small, "trend": strat_trend,
 SWEEP_HAIRCUT = 0.005  # broker pays roughly T-bill yield minus ~0.5%/yr on idle cash
 
 
+BORROW_SPREAD = 0.005  # borrowed cash costs roughly T-bill yield + ~0.5%/yr
+
+
 def _sweep(bk, p, d):
-    """Interest on idle cash (broker cash sweep), approximated by BIL's daily return minus a haircut."""
-    if not BOOKS[bk["key"]].get("sweep") or bk["cash"] <= 0 or "BIL" not in p.close:
+    """Interest on idle cash (broker cash sweep), approximated by BIL's daily return minus a haircut;
+    books allowed to borrow pay BIL's return plus a spread on negative cash."""
+    cfg = BOOKS[bk["key"]]
+    borrowing = cfg.get("borrow") and bk["cash"] < 0
+    if not (borrowing or (cfg.get("sweep") and bk["cash"] > 0)) or "BIL" not in p.close:
         return
     i = p.close.index.get_loc(d)
     if i == 0:
         return
     r = p.close["BIL"].iloc[i] / p.close["BIL"].iloc[i - 1] - 1
     if np.isfinite(r):
-        bk["cash"] *= 1 + r - SWEEP_HAIRCUT / 252
+        bk["cash"] *= 1 + r + (BORROW_SPREAD if borrowing else -SWEEP_HAIRCUT) / 252
 
 
 def step(bk, p, ind, d):

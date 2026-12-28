@@ -23,7 +23,7 @@ import numpy as np
 
 from .data import ETFS, ROOT, load_panel
 
-GROSS = {"trader": 1.5}
+GROSS = {"trader": 1.5, "lowvol": 1.6}  # lowvol borrows 0.5x by design (quantlab/books.py)
 JUMP = {"aggr": 0.35, "aggr_vt": 0.35}  # 3x ETF can move ~±30% on a crash day
 LIVE_FROM = "2026-12-15"
 
