@@ -67,7 +67,11 @@ def load():
 
 class Mkt:
     def __init__(self):
-        self.close, self.open = load()
+        close, opn = load()
+        # ^VIX prints on some exchange holidays; drop days with no SPY close so returns
+        # are not NaN on the holiday and the day after (found 2026-12-28).
+        keep = close["SPY"].notna()
+        self.close, self.open = close[keep], opn[keep]
         self.vix = self.close["^VIX"].ffill()
         self.ret = self.close.drop(columns=["^VIX"]).pct_change()
         self.cash = self.ret["BIL"].fillna(0)
@@ -863,6 +867,20 @@ def s_ulcer(m, t="SPY", target=0.03, n=63, cap=3.0):
     return pd.DataFrame({t: lev}), {t: m.ret[t]}
 
 
+def s_lowvol_sector(m, top=3, L=2.0, n=63):
+    """Low-volatility anomaly at the sector level (Baker, Bradley & Wurgler 2011, FAJ
+    'Benchmarks as limits to arbitrage'; Frazzini & Pedersen 2014 'Betting against
+    beta'): hold the `top` lowest n-day-volatility sectors of the nine original SPDRs,
+    equally weighted, levered L-x (financed at cash). Monthly."""
+    sec = ["XLB", "XLE", "XLF", "XLI", "XLK", "XLP", "XLU", "XLV", "XLY"]
+    vol = m.ret[sec].rolling(n).std()
+    rk = vol.rank(axis=1)
+    w = (rk <= top).astype(float) * (L / top)
+    w = w.where(vol.notna().all(axis=1), 0.0, axis=0)
+    w = w.loc[w.index.isin(_month_ends(m))].reindex(m.idx).ffill().fillna(0)
+    return w, {s_: m.ret[s_] for s_ in sec}
+
+
 FAMILIES = {
     "trend": [dict(t=t, L=L, n=n) for t in ("QQQ", "SPY") for L in (2, 3) for n in (150, 200, 250)],
     "vrp": [dict(t=t, L=3, rv_n=rv, iv_n=iv, trend_n=tn) for t in ("SPY", "QQQ")
@@ -918,6 +936,7 @@ FAMILIES = {
     "sector_season": [dict(top=k, L=L) for k in (1, 2, 3) for L in (1, 2)],
     "vol_of_vol": [dict(t=t, L=L, n=n) for t in ("SPY", "QQQ") for L in (2, 3) for n in (21, 63)],
     "ulcer": [dict(t=t, target=tg, n=n) for t in ("SPY", "QQQ") for tg in (0.03, 0.05) for n in (63, 126)],
+    "lowvol_sector": [dict(top=k, L=L, n=n) for k in (2, 3) for L in (1.5, 2.0) for n in (63, 252)],
     "mom_vm": [dict(t=t, target=tg, n=n) for t in ("MTUM", "QQQ") for tg in (0.20, 0.30) for n in (63, 126)],
     "opex": [dict(t=t, L=L, base=b) for t in ("SPY", "QQQ") for L in (2, 3) for b in (0.0, 1.0)],
     "sb_corr": [dict(L=L, n=n, eq=e) for L in (2, 3) for n in (63, 126) for e in (0.55, 0.7)],
@@ -933,7 +952,7 @@ FUNCS = {"trend": s_trend, "vrp": s_vrp, "tsmom": s_tsmom, "sector_mom": s_secto
          "xasset": s_xasset, "corr_stress": s_corr_stress, "vix_spike": s_vix_spike, "halloween": s_halloween,
          "breadth": s_breadth, "beta_rotation": s_beta_rotation, "timing_ens": s_timing_ens,
          "mtsmom": s_mtsmom, "vaa": s_vaa, "daa": s_daa, "rsi2": s_rsi2, "macd": s_macd,
-         "quarter_month": s_quarter_month, "factor_mom": s_factor_mom, "sb_corr": s_sb_corr, "opex": s_opex, "mom_vm": s_mom_vm, "dd_control": s_dd_control, "ulcer": s_ulcer, "vol_of_vol": s_vol_of_vol, "sector_season": s_sector_season, "kelly": s_kelly, "dispersion": s_dispersion, "rp_tsmom": s_rp_tsmom, "risk_parity4": s_risk_parity4, "risk_parity": s_risk_parity, "bond_vol": s_bond_vol, "pre_holiday": s_pre_holiday, "macro_vote": s_macro_vote, "lead_ratio": s_lead_ratio, "dollar_gate": s_dollar_gate, "metal_gold": s_metal_gold, "industry_lead": s_industry_lead, "turn_of_year": s_turn_of_year, "risk_appetite": s_risk_appetite, "vixm_rsi": s_vixm_rsi}
+         "quarter_month": s_quarter_month, "factor_mom": s_factor_mom, "sb_corr": s_sb_corr, "opex": s_opex, "mom_vm": s_mom_vm, "dd_control": s_dd_control, "lowvol_sector": s_lowvol_sector, "ulcer": s_ulcer, "vol_of_vol": s_vol_of_vol, "sector_season": s_sector_season, "kelly": s_kelly, "dispersion": s_dispersion, "rp_tsmom": s_rp_tsmom, "risk_parity4": s_risk_parity4, "risk_parity": s_risk_parity, "bond_vol": s_bond_vol, "pre_holiday": s_pre_holiday, "macro_vote": s_macro_vote, "lead_ratio": s_lead_ratio, "dollar_gate": s_dollar_gate, "metal_gold": s_metal_gold, "industry_lead": s_industry_lead, "turn_of_year": s_turn_of_year, "risk_appetite": s_risk_appetite, "vixm_rsi": s_vixm_rsi}
 SOURCES = {
     "trend": "Faber 2007; Gayed & Bilello 2016 (leverage for the long run)",
     "vrp": "Quantpedia 2025, leveraged ETFs in low-volatility environments",
@@ -978,6 +997,7 @@ SOURCES = {
     "sector_season": "Heston & Sadka 2008 JFE return seasonality, applied to sectors (Quantpedia)",
     "vol_of_vol": "Park 2015 RFS; Huang, Schlag, Shaliastovich & Thimme 2019 RFS (vol-of-vol), VIX-change std as VVIX proxy",
     "ulcer": "Martin & McCann 1989 Ulcer Index (downside-only risk) used for position sizing",
+    "lowvol_sector": "Baker, Bradley & Wurgler 2011 FAJ; Frazzini & Pedersen 2014 JFE betting against beta (sector level, levered)",
     "dd_control": "Grossman & Zhou 1993, optimal investment with drawdown control",
     "mom_vm": "Barroso & Santa-Clara 2015; Feng, Huang & Su (Alpha Architect 2026-12-18)",
     "opex": "Stivers & Sun 2013, option-expiration week effect",

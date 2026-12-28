@@ -2,6 +2,10 @@
 
 每条：日期、做了什么、证据、上没上线。
 
+## 2026-12-28 (am)
+- papers: lowvol_sector (levered low-vol sector rotation, 8 variants): 2 pass training gates (top3, n252, L1.5/2.0; train Sharpe 0.94, P 0.958/0.955), status probation (validation Sharpe 0.64/0.58 < SPY 1.10). Handed to the trading thread as a paper-only candidate.
+- fix: Mkt drops days with no SPY close (^VIX holiday quotes made 2026 holiday rows; rolling-vol strategies went to cash for 2026). Train unchanged; all families rerun.
+
 ## 2026-12-27 (pm)
 - papers: ulcer (Ulcer-index leverage sizing, 8 variants), 0 pass; total 394.
 
