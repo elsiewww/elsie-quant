@@ -3,6 +3,9 @@
 每条：日期、做了什么、证据、上没上线。
 
 ## 2026-12-28 (pm)
+- papers: bab_sector (Frazzini-Pedersen BAB on sectors, 8 variants), 0 pass; worse than lowvol_sector; total 410. Dispatched papers.yml (not run by 20:41 UTC).
+
+## 2026-12-28 (pm)
 - 新观察账户 lowvol（$5,000，12-29 起实跑）：论文线程交来的 lowvol_sector(top=3, L=1.5, n=252)，每月最后一个交易日选 9 个行业 ETF 里 252 日波动最低的 3 个，等权 1.5 倍。验证期跑输 SPY，按 PRD 不上线，只当 probation 观察：不从其他账户挪钱，不在 backtest_ok 里，所以不会成为上真钱的候选。books.py 加了 `borrow`（允许借到 0.5 倍净值，借款按 BIL+0.5%/年计息）；selfcheck 允许 lowvol 毛敞口 1.6 倍；回撤上限 45%。本地回放 01-02→12-14：+4.3%。
 - 核对 ^VIX 休市日问题：data.load_panel 早已去掉没有 SPY 收盘价的日子（books、selfcheck 都走它），账户不受影响。
 
