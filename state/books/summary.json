@@ -66,5 +66,14 @@
   "ret": -0.0482,
   "trades_today": [],
   "queued": []
+ },
+ "lowvol": {
+  "days": 247,
+  "equity": 5481.99,
+  "day_pnl": 67.88,
+  "asof": "2026-12-24",
+  "ret": 0.0964,
+  "trades_today": [],
+  "queued": []
  }
 }
