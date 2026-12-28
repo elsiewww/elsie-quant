@@ -1,1 +1,26 @@
-[]
+[
+ {
+  "name": "lowvol_sector(top=3,L=1.5,n=252)",
+  "family": "lowvol_sector",
+  "status": "probation",
+  "train_cagr": 0.19944355455628981,
+  "train_sharpe": 0.9448035329664601,
+  "train_mdd": -0.4195679760283616,
+  "val_cagr": 0.10165651594358405,
+  "val_sharpe": 0.6394807692586852,
+  "val_mdd": -0.18937864934336213,
+  "boot": 0.9575
+ },
+ {
+  "name": "lowvol_sector(top=3,L=2.0,n=252)",
+  "family": "lowvol_sector",
+  "status": "probation",
+  "train_cagr": 0.259000666019066,
+  "train_sharpe": 0.9395972726254225,
+  "train_mdd": -0.5297230239625029,
+  "val_cagr": 0.11349979252312004,
+  "val_sharpe": 0.5764873658799008,
+  "val_mdd": -0.2511378623409034,
+  "boot": 0.955
+ }
+]
