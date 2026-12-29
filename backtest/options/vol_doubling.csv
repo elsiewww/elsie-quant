@@ -1,0 +1,22 @@
+data,trade,sizing,starts,bust,median,mean,p5,profit
+"monthly 2008-26, 12 trades",long,fixed,225.75,0.0,-0.029,-0.018,-0.086,0.302
+"monthly 2008-26, 12 trades",long,double after loss,225.75,0.24,-0.032,-0.104,-0.632,0.456
+"monthly 2008-26, 12 trades",long,double after win,225.75,0.0,-0.054,-0.025,-0.124,0.278
+"monthly 2008-26, 12 trades",hedged,fixed,225.75,0.0,-0.019,-0.021,-0.064,0.2
+"monthly 2008-26, 12 trades",hedged,double after loss,225.75,0.373,-0.069,-0.113,-0.419,0.313
+"monthly 2008-26, 12 trades",hedged,double after win,225.75,0.0,-0.029,-0.021,-0.068,0.217
+"monthly 2008-26, 12 trades",fly,fixed,225.75,0.0,-0.013,-0.017,-0.092,0.357
+"monthly 2008-26, 12 trades",fly,double after loss,225.75,0.096,0.025,-0.028,-0.391,0.61
+"monthly 2008-26, 12 trades",fly,double after win,225.75,0.0,-0.047,-0.036,-0.15,0.302
+"monthly 2008-26, 12 trades",condor,fixed,225.75,0.0,-0.005,-0.008,-0.059,0.431
+"monthly 2008-26, 12 trades",condor,double after loss,225.75,0.015,0.007,-0.012,-0.119,0.579
+"monthly 2008-26, 12 trades",condor,double after win,225.75,0.0,-0.021,-0.017,-0.116,0.385
+"next-day 2022-26, 250 trades",long,fixed,783.0,0.0,-0.359,-0.375,-0.757,0.0
+"next-day 2022-26, 250 trades",long,double after loss,783.0,1.0,-0.402,-0.353,-0.837,0.162
+"next-day 2022-26, 250 trades",long,double after win,783.0,0.605,-0.937,-0.86,-0.992,0.0
+"next-day 2022-26, 250 trades",fly,fixed,783.0,0.0,-0.01,0.055,-0.157,0.474
+"next-day 2022-26, 250 trades",fly,double after loss,783.0,0.381,2.097,1.37,-0.795,0.642
+"next-day 2022-26, 250 trades",fly,double after win,783.0,0.208,-0.539,-0.488,-0.99,0.152
+"next-day 2022-26, 250 trades",condor,fixed,783.0,0.0,-0.109,-0.027,-0.235,0.384
+"next-day 2022-26, 250 trades",condor,double after loss,783.0,0.0,0.496,0.533,0.306,1.0
+"next-day 2022-26, 250 trades",condor,double after win,783.0,0.178,-0.636,-0.417,-0.97,0.258
