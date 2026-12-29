@@ -1,30 +1,30 @@
-# 论文库和策略库 2026-12-26
+# 论文库和策略库 2026-12-29
 
-论文 1853 篇（今天新增 103，全文 74 篇，今天存了 5 篇开放许可的全文），讨论 21 条（新增 0），开源策略仓库 193 个。
-已复现过的论文 48 篇。检索：`python -m quantlab.library search "关键词"`。
+论文 2091 篇（今天新增 87，全文 80 篇，今天存了 2 篇开放许可的全文），讨论 22 条（新增 0），开源策略仓库 194 个。
+已复现过的论文 54 篇。检索：`python -m quantlab.library search "关键词"`。
 
 ## 今天新增、分数最高的论文
 
-- [15] Comparison of the Accuracy and Efficiency of Linear Regression and Nonlinear Logit and Probit Models in Stock Price Forecasting · 2027-01-01 · Accounting Finance and Computational Intelligence · https://doi.org/10.61838/jafci.355 · event · 全文已存
-- [15] Signaling or Opportunism? Examining the Predictive Ability of Abnormal Accruals Following Corporate Board Governance Reform in Indonesia · 2026-12-25 · Journal of Economics, Finance and Management Studies · https://doi.org/10.47191/jefms/v9-i12-36 · value_quality · 全文已存
-- [15] Illustration of Earnings Quality and Sustainable Market Returns: The AI-Optimization Portfolio for Highly Prospective · 2026-12-25 · Greenation International Journal of Economics and Accounting · https://doi.org/10.38035/gijea.v4i5.1256 · event,value_quality
-- [15] Portfolio Risk-Return Analysis in the Indian Banking and Financial Services Sector · 2026-12-24 · Zenodo (CERN European Organization for Nuclear Research) · https://doi.org/10.5281/zenodo.25597684 · macro_xasset,sentiment_news,value_quality · 全文已存
-- [15] Stochastic Factors can Matter: Improving Robust Growth Under Ergodicity · 2026-12-25 · Mathematical Finance · https://doi.org/10.1111/mafi.70072 · volatility
-- [15] Sentiment-Based Business Intelligence for Monitoring Indonesian Retail Investor Opinion: Comparing SVM and Naïve Bayes on YouTube Comments with N-Gram Features · 2026-12-24 · Jurnal Penelitian Sains Teknologi · https://doi.org/10.23917/saintek.v3i1.21280 · macro_xasset,sentiment_news · 全文已存
-- [15] A Study on a Stock Price Volatility Prediction Model Based on the Fusion of Multi-Source Financial Information · 2026-12-23 · Advances in Economics and Management Research · https://doi.org/10.56028/aemr.18.1.1323-1335.2026 · ml,sentiment_news,value_quality,volatility
-- [15] The Effect of Operating Cash Flow Ratio, Financial Reporting Quality, and Profitability on Firm Value in Companies in the Food and Beverage Subsector Listed on The Indonesia Stock Exchange Period 2020-2024 · 2026-12-20 · Greenation International Journal of Economics and Accounting · https://www.semanticscholar.org/paper/172b3f5e1df28fbbc02157eea336d86baa266e2a · value_quality
-- [14] Sectoral Loan Allocation in Multi-branch Banking Networks by Offline Multi-agent Reinforcement Learning · 2027-01-01 · International Journal of Engineering · https://doi.org/10.5829/ije.2027.40.07a.20 · macro_xasset,options,value_quality,volatility
-- [14] A Machine Learning-Based Decision Support Model for Condominium Unit Mix Planning · 2026-12-25 · Applied System Innovation · https://doi.org/10.3390/asi0004648292 · ml
-- [13] Learning to Trade Efficiently with Financial World Models · 2026-12-24 · arXiv · https://doi.org/10.48550/arxiv.2612.41421 · 
-- [13] Fixed Price Trading after Hours and Stock Liquidity: A Quasi Natural Experiment Based on the Reform of the A-Share Trading System · 2026-12-21 · Advances in Economics, Management and Political Sciences · https://doi.org/10.54254/2754-1169/2026.40450 · value_quality
-- [13] Financial Distress Prediction in the Pharmaceutical Industry: A Panel Logistic Regression Approach · 2026-12-24 · Journal Integration of Management Studies · https://doi.org/10.58229/jims.v4i2.431 · macro_xasset,sentiment_news,value_quality
-- [12] Do short sales and leverage let a learning investor stabilise bubbles? Market depth, momentum and the selection of speculators · 2026-12-24 · Research Square · https://doi.org/10.21203/rs.3.rs-12138565/v1 · momentum,value_quality,volatility
-- [12] Tax Non-Neutrality and Regulatory Uncertainty in Renewable Energy Investment: A PV–Battery Simulation Study of Microenterprises · 2026-12-24 · Energies · https://doi.org/10.3390/en0004783769 · value_quality
-- [12] Critical Success Factors for Supply Chain 5.0 Adoption in Indian Manufacturing Sector: An ISM Approach · 2026-12-23 · Management and Labour Studies · https://www.semanticscholar.org/paper/114d72044e512bb5bd14150e8f989c691e7684d9 · options
-- [11] Factor Portfolio Construction Across the Nifty 500 and BSE 500 Universes - a comparative study · 2026-12-24 · Zenodo (CERN European Organization for Nuclear Research) · https://doi.org/10.5281/zenodo.25591177 · momentum,value_quality,volatility
-- [11] PENGARUH GREEN BANKING DISCLOSURE DAN ESG SCORE TERHADAP FIRM VALUE PADA PERUSAHAAN PERBANKAN · 2026-12-31 · E-Jurnal Akuntansi TSM · https://www.semanticscholar.org/paper/d59b47167f5a8bf4db61d5f60fd1a08136591ef8 · sentiment_news,value_quality
-- [10] The Limits of the Leverage Effect: Sharp Bounds for Long-Horizon Skewness and an S&P 100 Replication · 2026-12-24 · Zenodo (CERN European Organization for Nuclear Research) · https://doi.org/10.5281/zenodo.25611972 · options
-- [10] AI Announcements and Indian IT Services Stocks: Event Evidence and Co-Movement with US IT Services · 2026-12-24 · Journal of risk and financial management · https://doi.org/10.3390/jrfm0004752039 · event,sentiment_news
+- [19] A Sign-Guided Lasso for Multi-Response Regression with Correlated Predictors · 2026-12-26 · arXiv q-fin.ST · https://arxiv.org/abs/2612.42943 · etf_leverage
+- [19] Beyond the Noise: Forwarded News and Stock Return Co‐Movement · 2026-12-27 · International Journal of Finance & Economics · https://doi.org/10.1002/ijfe.70359 · event,sentiment_news
+- [15] Generative AI News and the Semiconductor Value Chain: Evidence from Model Releases and Cloud Capital Expenditure · 2026-12-28 · Advances in Economics, Management and Political Sciences · https://doi.org/10.54254/2754-1169/2027.40567 · event,ml,sentiment_news,value_quality
+- [15] Robust Cauchy‐Based Methods for Predictive Regressions · 2026-12-27 · Oxford Bulletin of Economics and Statistics · https://doi.org/10.1111/obes.70151 · event,volatility · 全文已存
+- [15] Tactical Equity Portfolio Management Using Temporal Structural Forecasting: A Five-Year Comparison with the S&P 500 and U.S. Mutual Funds and ETFs, 2021–2025 · 2026-12-27 · Zenodo (CERN European Organization for Nuclear Research) · https://doi.org/10.5281/zenodo.25692789 · etf_leverage · 全文已存
+- [15] Achieving Brand Excellence through Sustainable Value Chain Linkages: A study of Specialty Coffee Value Chain · 2026-12-28 · Knowex food and agriculture · https://doi.org/10.17501/2682728x.2026.3203 · value_quality
+- [14] How Much Does the Fill Model Matter? Fill Realism, Volume Matching and Placebo Tests in Market-Making Simulations on Binance Perpetuals · 2026-12-27 · arXiv q-fin.TR · https://arxiv.org/abs/2612.43433 · options,value_quality
+- [14] Sustainability reporting and firm value in Nigeria: does risk management carry the effect? · 2026-12-28 · Research Square · https://doi.org/10.21203/rs.3.rs-11961416/v1 · macro_xasset,value_quality
+- [13] Who Watches the Trader? A Control Architecture and Factorial Simulation for LLM/Agentic AI Safety in Financial Decision-Making · 2026-12-27 · arXiv q-fin.TR · https://arxiv.org/abs/2612.43316 · ml,value_quality,volatility
+- [13] Forecast Accuracy and Portfolio Performance in Machine Learning Stock Selection-Evidence from Historical CSI 300 Constituents · 2026-12-28 · Advances in Economics, Management and Political Sciences · https://doi.org/10.54254/2754-1169/2026.40645 · ml,volatility
+- [13] Liquidity-Weighted Support Vector Regression with Validation-Set Convex Stacking for Stock Price Forecasting · 2026-12-28 · Applied and Computational Engineering · https://doi.org/10.54254/2755-2721/2026.40665 · 
+- [12] EXPLAINABLE AI-DRIVEN RISK AND RETURN FORECASTING OF LONG-LISTED NIFTY 50 COMPANIES USING SECTORAL FINANCIAL ANALYTICS · 2026-12-30 · Archives for Technical Sciences · https://doi.org/10.70102/afts.2026.1837.1061 · macro_xasset,ml,volatility
+- [11] When Backtests Lie: Execution Assumptions in Learned Market Making · 2026-12-26 · arXiv q-fin.CP · https://arxiv.org/abs/2612.42444 · 
+- [11] AN INVESTIGATION EMPLOYING WEBSITE PSYCHOLOGY TO EXAMINE WEBSITE HEURISTICS AND TO ANALYZE ITS INFLUENCE ON GEN Z’S PURCHASING BEHAVIOR · 2026-12-30 · Archives for Technical Sciences · https://doi.org/10.70102/afts.2026.1837.801 · value_quality
+- [11] Organizational Resilience in the Social Economy: Trends in Values and Strategies · 2026-12-27 · JOINETECH (International Journal of Economic and Technological Studies) · https://doi.org/10.65479/joinetech.35 · value_quality
+- [11] The Statistical Significance of Temporal Structural Forecasting in Tactical Equity Entry Timing: An Analysis of 3,624,423 Trade Outcomes Across 945 Securities and 99,990 Random Simulations · 2026-12-27 · Zenodo (CERN European Organization for Nuclear Research) · https://doi.org/10.5281/zenodo.25693029 · seasonal,value_quality
+- [10] A Survey of AI Agents in Financial Fraud Detection · 2026-12-26 · arXiv q-fin.GN · https://arxiv.org/abs/2612.42523 · ml
+- [10] Open-End Real Estate Redemption Queues, Appraisal-Smoothing Lag, and Secondary Market Indifference Discounts · 2026-12-27 · Zenodo (CERN European Organization for Nuclear Research) · https://doi.org/10.5281/zenodo.25700222 · event,ml,value_quality
+- [10] Macroeconomic Risk And Market Liquidity In Indonesian Tourism Industries 2022–2025: Policy Implication From Post-Pandemic Recovery · 2026-12-28 · Jurnal Kepariwisataan Indonesia: Jurnal Penelitian dan Pengembangan Kepariwisataan Indonesia · https://doi.org/10.47608/jki.v20i22026.385-406 · macro_xasset
+- [9] QuantitativeFinance-Bench: Benchmarking AI Agents on Real-World Quantitative Finance Tasks · 2026-12-28 · arXiv q-fin.GN · https://arxiv.org/abs/2612.44333 · 
 
 ## 新的讨论
 
@@ -33,33 +33,33 @@
 
 | 仓库 | 星 | 许可 | 语言 | 标签 |
 |---|---|---|---|---|
-| [ZhuLinsen/daily_stock_analysis](https://github.com/ZhuLinsen/daily_stock_analysis) | 78800 | MIT | Python | ml,sentiment_news |
-| [openbq-org/OpenBB](https://github.com/openbq-org/OpenBB) | 76991 | NOASSERTION | Python | options |
-| [freqtrade/freqtrade](https://github.com/freqtrade/freqtrade) | 58395 | GPL-3.0 | Python | macro_xasset |
-| [microsoft/qlib](https://github.com/microsoft/qlib) | 51467 | MIT | Python |  |
-| [vnpy/vnpy](https://github.com/vnpy/vnpy) | 46880 | MIT | Python |  |
-| [HKUDS/Vibe-Trading](https://github.com/HKUDS/Vibe-Trading) | 43879 | MIT | Python | ml |
-| [Fincept-Corporation/FinceptTerminal](https://github.com/Fincept-Corporation/FinceptTerminal) | 35109 | AGPL-3.0 | C++ |  |
-| [wilsonfreitas/awesome-quant](https://github.com/wilsonfreitas/awesome-quant) | 31813 | 无 | Python |  |
-| [mementum/backtrader](https://github.com/mementum/backtrader) | 23979 | GPL-3.0 | Python |  |
-| [akfamily/akshare](https://github.com/akfamily/akshare) | 23914 | MIT | Python | macro_xasset,options |
-| [QuantConnect/Lean](https://github.com/QuantConnect/Lean) | 23176 | Apache-2.0 | C# | options |
-| [stefan-jansen/machine-learning-for-trading](https://github.com/stefan-jansen/machine-learning-for-trading) | 22734 | MIT | Jupyter Notebook | ml |
-| [hummingbot/hummingbot](https://github.com/hummingbot/hummingbot) | 21898 | Apache-2.0 | Python | macro_xasset |
-| [quantopian/zipline](https://github.com/quantopian/zipline) | 20345 | Apache-2.0 | Python |  |
-| [bbfamily/abu](https://github.com/bbfamily/abu) | 19469 | GPL-3.0 | Python |  |
-| [UFund-Me/Qbot](https://github.com/UFund-Me/Qbot) | 18972 | MIT | Jupyter Notebook | sentiment_news |
-| [questdb/questdb](https://github.com/questdb/questdb) | 17619 | Apache-2.0 | Java |  |
-| [RyanCodrai/turbovec](https://github.com/RyanCodrai/turbovec) | 17602 | MIT | Rust |  |
-| [AI4Finance-Foundation/FinRL](https://github.com/AI4Finance-Foundation/FinRL) | 17399 | MIT | Jupyter Notebook |  |
-| [paperswithbacktest/awesome-systematic-trading](https://github.com/paperswithbacktest/awesome-systematic-trading) | 16728 | 无 | Python |  |
-| [myhhub/stock](https://github.com/myhhub/stock) | 15744 | Apache-2.0 | Python |  |
-| [goldmansachs/gs-quant](https://github.com/goldmansachs/gs-quant) | 15023 | Apache-2.0 | Python |  |
-| [OpenByteInc/QuantDinger](https://github.com/OpenByteInc/QuantDinger) | 14688 | Apache-2.0 | Python | ml |
-| [Jakeschincariol/day-trader-skill](https://github.com/Jakeschincariol/day-trader-skill) | 13419 | MIT | Python | sentiment_news |
-| [simonlin1212/a-stock-data](https://github.com/simonlin1212/a-stock-data) | 12806 | Apache-2.0 | Python | event,macro_xasset,ml |
-| [TA-Lib/ta-lib-python](https://github.com/TA-Lib/ta-lib-python) | 12576 | BSD-2-Clause | Cython |  |
-| [je-suis-tm/quant-trading](https://github.com/je-suis-tm/quant-trading) | 11518 | Apache-2.0 | Python | macro_xasset,momentum,options,volatility |
-| [yutiansut/QUANTAXIS](https://github.com/yutiansut/QUANTAXIS) | 11459 | MIT | Python |  |
-| [StockSharp/StockSharp](https://github.com/StockSharp/StockSharp) | 11314 | NOASSERTION | C# | macro_xasset,options |
-| [tradermonty/claude-trading-skills](https://github.com/tradermonty/claude-trading-skills) | 11288 | MIT | Python | seasonal |
+| [ZhuLinsen/daily_stock_analysis](https://github.com/ZhuLinsen/daily_stock_analysis) | 78944 | MIT | Python | ml,sentiment_news |
+| [openbq-org/OpenBB](https://github.com/openbq-org/OpenBB) | 77164 | NOASSERTION | Python | options |
+| [freqtrade/freqtrade](https://github.com/freqtrade/freqtrade) | 58532 | GPL-3.0 | Python | macro_xasset |
+| [microsoft/qlib](https://github.com/microsoft/qlib) | 51687 | MIT | Python |  |
+| [vnpy/vnpy](https://github.com/vnpy/vnpy) | 46919 | MIT | Python |  |
+| [HKUDS/Vibe-Trading](https://github.com/HKUDS/Vibe-Trading) | 44818 | MIT | Python | ml |
+| [Fincept-Corporation/FinceptTerminal](https://github.com/Fincept-Corporation/FinceptTerminal) | 35207 | AGPL-3.0 | C++ |  |
+| [wilsonfreitas/awesome-quant](https://github.com/wilsonfreitas/awesome-quant) | 31917 | 无 | Python |  |
+| [akfamily/akshare](https://github.com/akfamily/akshare) | 24005 | MIT | Python | macro_xasset,options |
+| [mementum/backtrader](https://github.com/mementum/backtrader) | 23990 | GPL-3.0 | Python |  |
+| [QuantConnect/Lean](https://github.com/QuantConnect/Lean) | 23219 | Apache-2.0 | C# | options |
+| [stefan-jansen/machine-learning-for-trading](https://github.com/stefan-jansen/machine-learning-for-trading) | 22808 | MIT | Jupyter Notebook | ml |
+| [hummingbot/hummingbot](https://github.com/hummingbot/hummingbot) | 21925 | Apache-2.0 | Python | macro_xasset |
+| [quantopian/zipline](https://github.com/quantopian/zipline) | 20348 | Apache-2.0 | Python |  |
+| [bbfamily/abu](https://github.com/bbfamily/abu) | 19487 | GPL-3.0 | Python |  |
+| [UFund-Me/Qbot](https://github.com/UFund-Me/Qbot) | 18978 | MIT | Jupyter Notebook | sentiment_news |
+| [questdb/questdb](https://github.com/questdb/questdb) | 17626 | Apache-2.0 | Java |  |
+| [RyanCodrai/turbovec](https://github.com/RyanCodrai/turbovec) | 17613 | MIT | Rust |  |
+| [AI4Finance-Foundation/FinRL](https://github.com/AI4Finance-Foundation/FinRL) | 17424 | MIT | Jupyter Notebook |  |
+| [paperswithbacktest/awesome-systematic-trading](https://github.com/paperswithbacktest/awesome-systematic-trading) | 16760 | 无 | Python |  |
+| [myhhub/stock](https://github.com/myhhub/stock) | 15777 | Apache-2.0 | Python |  |
+| [goldmansachs/gs-quant](https://github.com/goldmansachs/gs-quant) | 15344 | Apache-2.0 | Python |  |
+| [OpenByteInc/QuantDinger](https://github.com/OpenByteInc/QuantDinger) | 14737 | Apache-2.0 | Python | ml |
+| [Jakeschincariol/day-trader-skill](https://github.com/Jakeschincariol/day-trader-skill) | 13767 | MIT | Python | sentiment_news |
+| [simonlin1212/a-stock-data](https://github.com/simonlin1212/a-stock-data) | 12882 | Apache-2.0 | Python | event,macro_xasset,ml |
+| [TA-Lib/ta-lib-python](https://github.com/TA-Lib/ta-lib-python) | 12589 | BSD-2-Clause | Cython |  |
+| [je-suis-tm/quant-trading](https://github.com/je-suis-tm/quant-trading) | 11532 | Apache-2.0 | Python | macro_xasset,momentum,options,volatility |
+| [yutiansut/QUANTAXIS](https://github.com/yutiansut/QUANTAXIS) | 11464 | MIT | Python |  |
+| [tradermonty/claude-trading-skills](https://github.com/tradermonty/claude-trading-skills) | 11417 | MIT | Python | seasonal |
+| [StockSharp/StockSharp](https://github.com/StockSharp/StockSharp) | 11329 | NOASSERTION | C# | macro_xasset,options |

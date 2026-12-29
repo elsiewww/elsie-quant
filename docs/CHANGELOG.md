@@ -2,6 +2,26 @@
 
 每条：日期、做了什么、证据、上没上线。
 
+## 2026-12-29 (am)
+- papers: minvar_sector (long-only min-variance sectors levered to target vol, 8 variants), 0 pass; total 418.
+
+## 2026-12-28 (pm)
+- papers: bab_sector (Frazzini-Pedersen BAB on sectors, 8 variants), 0 pass; worse than lowvol_sector; total 410. Dispatched papers.yml (not run by 20:41 UTC).
+
+## 2026-12-28 (pm)
+- 新观察账户 lowvol（$5,000，12-29 起实跑）：论文线程交来的 lowvol_sector(top=3, L=1.5, n=252)，每月最后一个交易日选 9 个行业 ETF 里 252 日波动最低的 3 个，等权 1.5 倍。验证期跑输 SPY，按 PRD 不上线，只当 probation 观察：不从其他账户挪钱，不在 backtest_ok 里，所以不会成为上真钱的候选。books.py 加了 `borrow`（允许借到 0.5 倍净值，借款按 BIL+0.5%/年计息）；selfcheck 允许 lowvol 毛敞口 1.6 倍；回撤上限 45%。本地回放 01-02→12-14：+4.3%。
+- 核对 ^VIX 休市日问题：data.load_panel 早已去掉没有 SPY 收盘价的日子（books、selfcheck 都走它），账户不受影响。
+
+## 2026-12-28 (am)
+- papers: lowvol_sector (levered low-vol sector rotation, 8 variants): 2 pass training gates (top3, n252, L1.5/2.0; train Sharpe 0.94, P 0.958/0.955), status probation (validation Sharpe 0.64/0.58 < SPY 1.10). Handed to the trading thread as a paper-only candidate.
+- fix: Mkt drops days with no SPY close (^VIX holiday quotes made 2026 holiday rows; rolling-vol strategies went to cash for 2026). Train unchanged; all families rerun.
+
+## 2026-12-27 (pm)
+- papers: ulcer (Ulcer-index leverage sizing, 8 variants), 0 pass; total 394.
+
+## 2026-12-27 (am)
+- papers: vol_of_vol (VIX-change std gate, 8 variants), 0 pass, train Sharpe ≤ 0.52; total 386.
+
 ## 2026-12-26 (pm)
 - papers: sector_season (Heston-Sadka seasonality on sectors, 6 variants), 0 pass, train Sharpe ≤ 0.50; total 378.
 

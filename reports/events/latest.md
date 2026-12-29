@@ -1,4 +1,4 @@
-# 事件扫描 2026-12-24
+# 事件扫描 2026-12-28
 
 模拟研究，不是投资建议。
 
@@ -6,22 +6,22 @@
 
 ## 今天的操作
 
-- already ran 2026-12-24
+- already ran 2026-12-28
 
 ## 实跑追踪：事件后 5 天相对 SPY
 
 | rule                 |   count |    mean |
 |:---------------------|--------:|--------:|
-| gapup_any            |       3 | -0.0009 |
-| loud_rip             |       3 | -0.0148 |
-| nonearn_gapup_any    |       2 | -0.0003 |
+| loud_rip             |       6 |  0.0014 |
+| gapup_any            |       4 | -0.0027 |
+| earn_gapup_any       |       3 | -0.0051 |
 | gapup_weak           |       2 |  0.0012 |
-| earn_gapup_any       |       2 | -0.0038 |
-| gapdn_any            |       1 | -0.0791 |
+| intraday_news_up     |       2 |  0.0118 |
+| nonearn_gapup_any    |       2 | -0.0003 |
 | earn_gapup_strong    |       1 | -0.0053 |
 | earn_gapdn_any       |       1 | -0.0791 |
 | dollar_spike_short   |       1 |  0.0324 |
-| gapup_strong         |       1 | -0.0053 |
+| gapdn_any            |       1 | -0.0791 |
 | gapup_big            |       1 | -0.0053 |
-| intraday_news_up     |       1 | -0.0043 |
+| gapup_strong         |       1 | -0.0053 |
 | nonearn_gapup_strong |       1 | -0.0053 |

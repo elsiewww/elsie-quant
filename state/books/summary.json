@@ -1,69 +1,64 @@
 {
  "trader": {
   "days": 0,
-  "equity": 96075.36,
-  "day_pnl": 101.79,
-  "asof": "2026-12-24",
+  "equity": 96080.98,
+  "day_pnl": 5.62,
+  "asof": "2026-12-28",
   "ret": -0.0392,
   "trades_today": [],
-  "queued": []
+  "queued": [
+   {
+    "ticker": "IWM",
+    "dq": -89,
+    "tag": "short_rally",
+    "stop": 270.29505492741896,
+    "rmult": 2,
+    "note": "200 日线下方，反弹到 20 日线失败"
+   }
+  ]
  },
  "small": {
   "days": 0,
-  "equity": 5903.24,
-  "day_pnl": 38.35,
-  "asof": "2026-12-24",
-  "ret": -0.0161,
-  "trades_today": [
-   {
-    "date": "2026-12-24",
-    "ticker": "BIL",
-    "side": "SELL",
-    "qty": 18.3781,
-    "px": 91.2793,
-    "tag": "core",
-    "pnl": -3.22,
-    "note": "",
-    "live": true
-   },
-   {
-    "date": "2026-12-24",
-    "ticker": "SPY",
-    "side": "BUY",
-    "qty": 2.2758,
-    "px": 736.9883,
-    "tag": "core",
-    "pnl": null,
-    "note": "",
-    "live": true
-   }
-  ],
+  "equity": 5890.64,
+  "day_pnl": -12.6,
+  "asof": "2026-12-28",
+  "ret": -0.0182,
+  "trades_today": [],
   "queued": []
  },
  "trend": {
   "days": 0,
-  "equity": 99235.16,
-  "day_pnl": 43.24,
-  "asof": "2026-12-24",
-  "ret": -0.0076,
+  "equity": 99256.78,
+  "day_pnl": 21.62,
+  "asof": "2026-12-28",
+  "ret": -0.0074,
   "trades_today": [],
   "queued": []
  },
  "aggr": {
   "days": 0,
-  "equity": 4392.51,
-  "day_pnl": 1.93,
-  "asof": "2026-12-24",
-  "ret": -0.1215,
+  "equity": 4393.47,
+  "day_pnl": 0.96,
+  "asof": "2026-12-28",
+  "ret": -0.1213,
   "trades_today": [],
   "queued": []
  },
  "aggr_vt": {
   "days": 0,
-  "equity": 4759.09,
-  "day_pnl": 2.08,
-  "asof": "2026-12-24",
-  "ret": -0.0482,
+  "equity": 4760.13,
+  "day_pnl": 1.04,
+  "asof": "2026-12-28",
+  "ret": -0.048,
+  "trades_today": [],
+  "queued": []
+ },
+ "lowvol": {
+  "days": 0,
+  "equity": 5480.46,
+  "day_pnl": -1.53,
+  "asof": "2026-12-28",
+  "ret": 0.0961,
   "trades_today": [],
   "queued": []
  }

@@ -1,13 +1,13 @@
 {
- "asof": "2026-12-24",
+ "asof": "2026-12-28",
  "tqqq_check": {
   "days": 63,
-  "gap21": -0.0013,
-  "gap63": -0.0003,
-  "synthetic21": 0.1857,
-  "tqqq21": 0.1841
+  "gap21": -0.0007,
+  "gap63": 0.0008,
+  "synthetic21": 0.1981,
+  "tqqq21": 0.1973
  },
- "books_checked": 7,
+ "books_checked": 8,
  "issues": [],
  "feed_behind": []
 }
