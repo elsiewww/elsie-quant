@@ -103,6 +103,20 @@ def last_closes(tickers):
     return out, spy
 
 
+def spy_now():
+    """SPY closes from the daily ETF snapshot, adjusted as of today. Books store the SPY close they saw each day,
+    and later dividends rewrite the adjusted history, so comparing against the stored values drifts (BACKLOG 12-29)."""
+    out = {}
+    try:
+        with gzip.open(P("data", "etf_prices.csv.gz"), "rt", encoding="utf-8") as fh:
+            for r in csv.DictReader(fh):
+                if r["ticker"] == "SPY" and r["close"]:
+                    out[r["date"][:10]] = num(r["close"])
+    except Exception:
+        pass
+    return out
+
+
 def paper():
     acct = jload(P("state", "paper_account.json"), {}) or {}
     hist = {}
@@ -194,6 +208,7 @@ def books(factor_book):
     raw = [b for b in raw if b and "key" in b]
     tick = {t for b in raw if b for t in b.get("pos", {})}
     closes, _ = last_closes(tick)
+    spyd_now = spy_now()
     order = {"aggr": 0, "aggr_vt": 1, "trader": 2, "small": 3, "trend": 4, "lowvol": 5, "vix_switch": 6, "vix_switch_late": 7}
     for b in sorted((b for b in raw if b), key=lambda b: order.get(b["key"], 9)):
         h = b["hist"]
@@ -212,7 +227,7 @@ def books(factor_book):
         out.append({"key": b["key"], "name": b["name"], "desc": b["desc"], "start": b["start_cash"], "equity": eq,
                     "ret": eq / b["start_cash"] - 1, "day_pnl": (h[-1]["equity"] - h[-2]["equity"]) if len(h) > 1 else 0,
                     "max_dd": _mdd(vals), "cash": b["cash"], "asof": b.get("last"),
-                    "hist": [[x["date"], x["equity"]] for x in h], "spy": [[x["date"], x["spy"]] for x in h],
+                    "hist": [[x["date"], x["equity"]] for x in h], "spy": [[x["date"], spyd_now.get(x["date"], x["spy"])] for x in h],
                     "positions": pos, "option": opt, "orders": b["orders"], "trades": b["trades"][-60:],
                     "n_trades": len(b["trades"]), "stats": trade_stats(b["trades"]),
                     "live_from": b.get("live_from", "2026-12-15")})
