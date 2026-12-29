@@ -1,0 +1,20 @@
+book,late,fill,cagr,sharpe,maxdd,y2026
+SPY,0,,0.14,0.767,-0.337,0.095
+vix,0,signal close,0.369,0.954,-0.44,-0.083
+qqq,0,signal close,0.276,0.726,-0.56,-0.173
+half,0,signal close,0.343,0.907,-0.423,-0.113
+vix,0,next open,0.356,0.925,-0.417,0.19
+qqq,0,next open,0.242,0.667,-0.598,-0.092
+half,0,next open,0.32,0.86,-0.433,0.063
+vix,1,signal close,0.286,0.792,-0.551,0.308
+qqq,1,signal close,0.245,0.67,-0.607,-0.195
+half,1,signal close,0.287,0.792,-0.526,0.049
+vix,1,next open,0.256,0.731,-0.582,0.219
+qqq,1,next open,0.273,0.716,-0.584,-0.188
+half,1,next open,0.285,0.788,-0.517,0.014
+vix,2,signal close,0.317,0.849,-0.605,0.392
+qqq,2,signal close,0.272,0.712,-0.646,-0.123
+half,2,signal close,0.315,0.842,-0.562,0.125
+vix,2,next open,0.347,0.901,-0.58,0.248
+qqq,2,next open,0.241,0.662,-0.69,-0.063
+half,2,next open,0.316,0.84,-0.539,0.101
