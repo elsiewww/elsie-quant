@@ -1,0 +1,629 @@
+{
+ "CRWD": {
+  "currentPrice": 262.76,
+  "marketCap": 270799552512,
+  "enterpriseValue": 262710853632,
+  "forwardPE": 158.31776,
+  "trailingPE": 2189.6667,
+  "enterpriseToRevenue": 45.726,
+  "totalRevenue": 5745319936,
+  "revenueGrowth": 0.283,
+  "freeCashflow": 2082280704,
+  "shortPercentOfFloat": 0.031400003,
+  "targetMeanPrice": 257.894,
+  "targetMedianPrice": 260.0,
+  "numberOfAnalystOpinions": 50,
+  "beta": 1.168,
+  "fiftyTwoWeekHigh": 286.99,
+  "forwardEps": 1.6597,
+  "calendar": "{'Earnings Date': [datetime.date(2027, 3, 2)], 'Is Earnings Date Estimate': True, 'Earnings High': 0.38, 'Earnings Low': 0.35607, 'Earnings Average': 0.36069, 'Revenue High': 1700387000, 'Revenue Low': 1640055000, 'Revenue Average': 1643453330}",
+  "next_year_eps": {
+   "0q": 0.36069,
+   "+1q": 0.36307,
+   "0y": 1.28336,
+   "+1y": 1.6597
+  },
+  "revenue_estimate": {
+   "avg": {
+    "0q": 1643453330,
+    "+1q": 1727225020,
+    "0y": 6083406100,
+    "+1y": 7543286310
+   },
+   "growth": {
+    "0q": 0.259,
+    "+1q": 0.2465,
+    "0y": 0.2642,
+    "+1y": 0.24
+   }
+  }
+ },
+ "PANW": {
+  "currentPrice": 508.43,
+  "marketCap": 417421033472,
+  "enterpriseValue": 410247299072,
+  "forwardPE": 103.16707,
+  "trailingPE": 891.9825,
+  "enterpriseToRevenue": 32.949,
+  "totalRevenue": 12451000320,
+  "revenueGrowth": 0.392,
+  "freeCashflow": 4480000000,
+  "shortPercentOfFloat": 0.028499998,
+  "targetMeanPrice": 436.18463,
+  "targetMedianPrice": 434.0,
+  "numberOfAnalystOpinions": 54,
+  "beta": 0.932,
+  "fiftyTwoWeekHigh": 513.6797,
+  "forwardEps": 4.92822,
+  "calendar": "{'Earnings Date': [datetime.date(2027, 2, 16)], 'Is Earnings Date Estimate': True, 'Earnings High': 1.11, 'Earnings Low': 1.0, 'Earnings Average': 1.02785, 'Revenue High': 3646300000, 'Revenue Low': 3532600000, 'Revenue Average': 3546277760}",
+  "next_year_eps": {
+   "0q": 1.02785,
+   "+1q": 0.2925,
+   "0y": 4.28224,
+   "+1y": 2.16096
+  },
+  "revenue_estimate": {
+   "avg": {
+    "0q": 3546277760,
+    "+1q": 3618898380,
+    "0y": 14564261260,
+    "+1y": 16775515420
+   },
+   "growth": {
+    "0q": 0.3671,
+    "+1q": 0.20549999,
+    "0y": 0.2687,
+    "+1y": 0.1518
+   }
+  }
+ },
+ "ZS": {
+  "currentPrice": 293.2708,
+  "marketCap": 48134160384,
+  "enterpriseValue": 45545611264,
+  "forwardPE": 51.555218,
+  "trailingPE": null,
+  "enterpriseToRevenue": 12.962,
+  "totalRevenue": 3513736960,
+  "revenueGrowth": 0.205,
+  "freeCashflow": 1077319808,
+  "shortPercentOfFloat": 0.038399998,
+  "targetMeanPrice": 260.4959,
+  "targetMedianPrice": 260.0,
+  "numberOfAnalystOpinions": 39,
+  "beta": 0.796,
+  "fiftyTwoWeekHigh": 309.58,
+  "forwardEps": 5.68848,
+  "calendar": "{'Earnings Date': [datetime.date(2027, 2, 25)], 'Is Earnings Date Estimate': True, 'Earnings High': 1.33, 'Earnings Low': 1.09, 'Earnings Average': 1.19864, 'Revenue High': 988372000, 'Revenue Low': 949348000, 'Revenue Average': 961917800}",
+  "next_year_eps": {
+   "0q": 1.19864,
+   "+1q": 1.23926,
+   "0y": 4.97295,
+   "+1y": 5.6897
+  },
+  "revenue_estimate": {
+   "avg": {
+    "0q": 961917800,
+    "+1q": 995872630,
+    "0y": 3946134630,
+    "+1y": 4595103600
+   },
+   "growth": {
+    "0q": 0.1792,
+    "+1q": 0.171,
+    "0y": 0.17709999,
+    "+1y": 0.16450001
+   }
+  }
+ },
+ "FTNT": {
+  "currentPrice": 207.53,
+  "marketCap": 152474320896,
+  "enterpriseValue": 144753295360,
+  "forwardPE": 53.19345,
+  "trailingPE": 67.82026,
+  "enterpriseToRevenue": 18.368,
+  "totalRevenue": 7880900096,
+  "revenueGrowth": 0.205,
+  "freeCashflow": 2487812608,
+  "shortPercentOfFloat": 0.0201,
+  "targetMeanPrice": 154.52081,
+  "targetMedianPrice": 145.0,
+  "numberOfAnalystOpinions": 37,
+  "beta": 1.013,
+  "fiftyTwoWeekHigh": 209.69,
+  "forwardEps": 3.90142,
+  "calendar": "{'Earnings Date': [datetime.date(2027, 2, 4)], 'Is Earnings Date Estimate': True, 'Earnings High': 0.99, 'Earnings Low': 0.92, 'Earnings Average': 0.94007, 'Revenue High': 2249000000, 'Revenue Low': 2147265000, 'Revenue Average': 2200298890}",
+  "next_year_eps": {
+   "0q": 0.94007,
+   "+1q": 0.85566,
+   "0y": 3.56433,
+   "+1y": 3.90351
+  },
+  "revenue_estimate": {
+   "avg": {
+    "0q": 2200298890,
+    "+1q": 2076301610,
+    "0y": 8174203030,
+    "+1y": 9131098130
+   },
+   "growth": {
+    "0q": 0.155,
+    "+1q": 0.122600004,
+    "0y": 0.2022,
+    "+1y": 0.1171
+   }
+  }
+ },
+ "NET": {
+  "currentPrice": 398.23,
+  "marketCap": 142722547712,
+  "enterpriseValue": 140720799744,
+  "forwardPE": 213.06432,
+  "trailingPE": null,
+  "enterpriseToRevenue": 51.493,
+  "totalRevenue": 2732836096,
+  "revenueGrowth": 0.392,
+  "freeCashflow": 801445504,
+  "shortPercentOfFloat": 0.0308,
+  "targetMeanPrice": 379.3088,
+  "targetMedianPrice": 389.0,
+  "numberOfAnalystOpinions": 34,
+  "beta": 1.295,
+  "fiftyTwoWeekHigh": 403.26,
+  "forwardEps": 1.86906,
+  "calendar": "{'Earnings Date': [datetime.date(2027, 2, 9)], 'Is Earnings Date Estimate': True, 'Earnings High': 0.52, 'Earnings Low': 0.43384, 'Earnings Average': 0.48743, 'Revenue High': 876103000, 'Revenue Low': 846000000, 'Revenue Average': 873089200}",
+  "next_year_eps": {
+   "0q": 0.48743,
+   "+1q": 0.39232,
+   "0y": 1.40688,
+   "+1y": 1.9412
+  },
+  "revenue_estimate": {
+   "avg": {
+    "0q": 873089200,
+    "+1q": 890135340,
+    "0y": 2989199920,
+    "+1y": 4194247600
+   },
+   "growth": {
+    "0q": 0.42080003,
+    "+1q": 0.39139998,
+    "0y": 0.3788,
+    "+1y": 0.4031
+   }
+  }
+ },
+ "OKTA": {
+  "currentPrice": 242.34,
+  "marketCap": 42400952320,
+  "enterpriseValue": 38211604480,
+  "forwardPE": 54.403164,
+  "trailingPE": 131.70651,
+  "enterpriseToRevenue": 12.073,
+  "totalRevenue": 3164999936,
+  "revenueGrowth": 0.124,
+  "freeCashflow": 1035249984,
+  "shortPercentOfFloat": 0.0494,
+  "targetMeanPrice": 227.5669,
+  "targetMedianPrice": 230.0,
+  "numberOfAnalystOpinions": 42,
+  "beta": 0.702,
+  "fiftyTwoWeekHigh": 244.99,
+  "forwardEps": 4.45452,
+  "calendar": "{'Earnings Date': [datetime.date(2027, 3, 3)], 'Is Earnings Date Estimate': True, 'Earnings High': 1.05, 'Earnings Low': 0.96, 'Earnings Average': 0.98284, 'Revenue High': 852451000, 'Revenue Low': 838600000, 'Revenue Average': 840090830}",
+  "next_year_eps": {
+   "0q": 0.98284,
+   "+1q": 1.00422,
+   "0y": 3.98598,
+   "+1y": 4.45452
+  },
+  "revenue_estimate": {
+   "avg": {
+    "0q": 840090830,
+    "+1q": 846871140,
+    "0y": 3244158780,
+    "+1y": 3604607180
+   },
+   "growth": {
+    "0q": 0.1039,
+    "+1q": 0.107,
+    "0y": 0.1114,
+    "+1y": 0.111099996
+   }
+  }
+ },
+ "S": {
+  "currentPrice": 36.37,
+  "marketCap": 12617356288,
+  "enterpriseValue": 11854101504,
+  "forwardPE": 78.90911,
+  "trailingPE": null,
+  "enterpriseToRevenue": 10.268,
+  "totalRevenue": 1154466944,
+  "revenueGrowth": 0.215,
+  "freeCashflow": 300426752,
+  "shortPercentOfFloat": 0.086899996,
+  "targetMeanPrice": 32.8,
+  "targetMedianPrice": 34.0,
+  "numberOfAnalystOpinions": 30,
+  "beta": 0.546,
+  "fiftyTwoWeekHigh": 36.415,
+  "forwardEps": 0.46091,
+  "calendar": "{'Earnings Date': [datetime.date(2027, 3, 11)], 'Is Earnings Date Estimate': True, 'Earnings High': 0.15, 'Earnings Low': 0.09, 'Earnings Average': 0.11148, 'Revenue High': 327954000, 'Revenue Low': 325655000, 'Revenue Average': 326089300}",
+  "next_year_eps": {
+   "0q": 0.11148,
+   "+1q": 0.09213,
+   "0y": 0.34458,
+   "+1y": 0.48334
+  },
+  "revenue_estimate": {
+   "avg": {
+    "0q": 326089300,
+    "+1q": 330682720,
+    "0y": 1209462980,
+    "+1y": 1431492660
+   },
+   "growth": {
+    "0q": 0.2026,
+    "+1q": 0.19530001,
+    "0y": 0.2079,
+    "+1y": 0.18360001
+   }
+  }
+ },
+ "CHKP": {
+  "currentPrice": 189.3,
+  "marketCap": 19327649792,
+  "enterpriseValue": 18714234880,
+  "forwardPE": 17.160387,
+  "trailingPE": 22.779783,
+  "enterpriseToRevenue": 6.789,
+  "totalRevenue": 2756699904,
+  "revenueGrowth": -0.011,
+  "freeCashflow": 716437504,
+  "shortPercentOfFloat": 0.0689,
+  "targetMeanPrice": 163.03067,
+  "targetMedianPrice": 160.0,
+  "numberOfAnalystOpinions": 30,
+  "beta": 0.38,
+  "fiftyTwoWeekHigh": 195.41,
+  "forwardEps": 11.03122,
+  "calendar": "{'Earnings Date': [datetime.date(2027, 2, 18)], 'Is Earnings Date Estimate': True, 'Earnings High': 2.83134, 'Earnings Low': 2.7137, 'Earnings Average': 2.76837, 'Revenue High': 768000000, 'Revenue Low': 720281280, 'Revenue Average': 745143910}",
+  "next_year_eps": {
+   "0q": 2.76837,
+   "+1q": 2.58377,
+   "0y": 10.30245,
+   "+1y": 11.03122
+  },
+  "revenue_estimate": {
+   "avg": {
+    "0q": 745143910,
+    "+1q": 691556860,
+    "0y": 2762478920,
+    "+1y": 2908191140
+   },
+   "growth": {
+    "0q": 0.00029999999,
+    "+1q": 0.0346,
+    "0y": 0.0136,
+    "+1y": 0.052699998
+   }
+  }
+ },
+ "RBRK": {
+  "currentPrice": 149.52,
+  "marketCap": 31275661312,
+  "enterpriseValue": 29439692800,
+  "forwardPE": 172.08559,
+  "trailingPE": null,
+  "enterpriseToRevenue": 17.804,
+  "totalRevenue": 1653526016,
+  "revenueGrowth": 0.318,
+  "freeCashflow": 523513888,
+  "shortPercentOfFloat": 0.0685,
+  "targetMeanPrice": 125.27586,
+  "targetMedianPrice": 123.0,
+  "numberOfAnalystOpinions": 29,
+  "beta": 1.169,
+  "fiftyTwoWeekHigh": 150.64,
+  "forwardEps": 0.86887,
+  "calendar": "{'Earnings Date': [datetime.date(2027, 3, 11)], 'Is Earnings Date Estimate': True, 'Earnings High': 0.12, 'Earnings Low': 0.07, 'Earnings Average': 0.08249, 'Revenue High': 458008000, 'Revenue Low': 456548050, 'Revenue Average': 457197230}",
+  "next_year_eps": {
+   "0q": 0.08249,
+   "+1q": 0.17667,
+   "0y": 0.70632,
+   "+1y": 0.86887
+  },
+  "revenue_estimate": {
+   "avg": {
+    "0q": 457197230,
+    "+1q": 472549120,
+    "0y": 1733194600,
+    "+1y": 2096897530
+   },
+   "growth": {
+    "0q": 0.21049999,
+    "+1q": 0.2208,
+    "0y": 0.3168,
+    "+1y": 0.20979999
+   }
+  }
+ },
+ "QLYS": {
+  "currentPrice": 247.06,
+  "marketCap": 8624719872,
+  "enterpriseValue": 8005107712,
+  "forwardPE": 28.304232,
+  "trailingPE": 41.176666,
+  "enterpriseToRevenue": 11.101,
+  "totalRevenue": 721144000,
+  "revenueGrowth": 0.107,
+  "freeCashflow": 255080992,
+  "shortPercentOfFloat": 0.1165,
+  "targetMeanPrice": 204.86278,
+  "targetMedianPrice": 198.5,
+  "numberOfAnalystOpinions": 18,
+  "beta": 0.56,
+  "fiftyTwoWeekHigh": 255.98,
+  "forwardEps": 8.72873,
+  "calendar": "{'Earnings Date': [datetime.date(2027, 2, 2)], 'Is Earnings Date Estimate': True, 'Earnings High': 2.11, 'Earnings Low': 2.05, 'Earnings Average': 2.08113, 'Revenue High': 193000000, 'Revenue Low': 191900000, 'Revenue Average': 192143230}",
+  "next_year_eps": {
+   "0q": 2.08113,
+   "+1q": 2.08882,
+   "0y": 8.10798,
+   "+1y": 8.72873
+  },
+  "revenue_estimate": {
+   "avg": {
+    "0q": 192143230,
+    "+1q": 192759930,
+    "0y": 738045580,
+    "+1y": 802385680
+   },
+   "growth": {
+    "0q": 0.0962,
+    "+1q": 0.0975,
+    "0y": 0.103,
+    "+1y": 0.0872
+   }
+  }
+ },
+ "TENB": {
+  "currentPrice": 59.7315,
+  "marketCap": 6242397184,
+  "enterpriseValue": 6403092992,
+  "forwardPE": 24.186613,
+  "trailingPE": 459.47308,
+  "enterpriseToRevenue": 5.998,
+  "totalRevenue": 1067486016,
+  "revenueGrowth": 0.095,
+  "freeCashflow": 266911872,
+  "shortPercentOfFloat": 0.1765,
+  "targetMeanPrice": 50.5,
+  "targetMedianPrice": 49.0,
+  "numberOfAnalystOpinions": 20,
+  "beta": 0.887,
+  "fiftyTwoWeekHigh": 59.77,
+  "forwardEps": 2.46961,
+  "calendar": "{'Earnings Date': [datetime.date(2027, 2, 3)], 'Is Earnings Date Estimate': True, 'Earnings High': 0.58707, 'Earnings Low': 0.56, 'Earnings Average': 0.57398, 'Revenue High': 280000000, 'Revenue Low': 278000000, 'Revenue Average': 278809580}",
+  "next_year_eps": {
+   "0q": 0.57398,
+   "+1q": 0.55759,
+   "0y": 2.17748,
+   "+1y": 2.46961
+  },
+  "revenue_estimate": {
+   "avg": {
+    "0q": 278809580,
+    "+1q": 281861500,
+    "0y": 1085709240,
+    "+1y": 1166803140
+   },
+   "growth": {
+    "0q": 0.070199996,
+    "+1q": 0.0756,
+    "0y": 0.0864,
+    "+1y": 0.0747
+   }
+  }
+ },
+ "VRNS": {
+  "currentPrice": 49.73,
+  "marketCap": 5733797888,
+  "enterpriseValue": 5630467584,
+  "forwardPE": 121.065315,
+  "trailingPE": null,
+  "enterpriseToRevenue": 7.864,
+  "totalRevenue": 715979008,
+  "revenueGrowth": 0.173,
+  "freeCashflow": 158130624,
+  "shortPercentOfFloat": 0.0854,
+  "targetMeanPrice": 49.63462,
+  "targetMedianPrice": 49.75,
+  "numberOfAnalystOpinions": 13,
+  "beta": 0.718,
+  "fiftyTwoWeekHigh": 50.31,
+  "forwardEps": 0.41077,
+  "calendar": "{'Earnings Date': [datetime.date(2027, 2, 9)], 'Is Earnings Date Estimate': True, 'Earnings High': 0.1, 'Earnings Low': -0.01, 'Earnings Average': 0.04001, 'Revenue High': 202000000, 'Revenue Low': 197400000, 'Revenue Average': 199329360}",
+  "next_year_eps": {
+   "0q": 0.04001,
+   "+1q": 0.08244,
+   "0y": 0.20516,
+   "+1y": 0.40968
+  },
+  "revenue_estimate": {
+   "avg": {
+    "0q": 199329360,
+    "+1q": 206886630,
+    "0y": 741322490,
+    "+1y": 868012620
+   },
+   "growth": {
+    "0q": 0.1497,
+    "+1q": 0.195,
+    "0y": 0.1889,
+    "+1y": 0.1709
+   }
+  }
+ },
+ "GEN": {
+  "currentPrice": 33.235,
+  "marketCap": 19717531648,
+  "enterpriseValue": 26850068480,
+  "forwardPE": 9.972066,
+  "trailingPE": 16.870558,
+  "enterpriseToRevenue": 5.136,
+  "totalRevenue": 5228000256,
+  "revenueGrowth": 0.122,
+  "freeCashflow": 1811250048,
+  "shortPercentOfFloat": 0.056599997,
+  "targetMeanPrice": 33.808,
+  "targetMedianPrice": 34.04,
+  "numberOfAnalystOpinions": 10,
+  "beta": 1.213,
+  "fiftyTwoWeekHigh": 33.255,
+  "forwardEps": 3.33281,
+  "calendar": "{'Dividend Date': datetime.date(2026, 12, 9), 'Ex-Dividend Date': datetime.date(2026, 11, 16), 'Earnings Date': [datetime.date(2027, 2, 4)], 'Is Earnings Date Estimate': True, 'Earnings High': 0.745, 'Earnings Low': 0.74, 'Earnings Average': 0.74141, 'Revenue High': 1383000000, 'Revenue Low': 1361000000, 'Revenue Average': 1376652350}",
+  "next_year_eps": {
+   "0q": 0.74141,
+   "+1q": 0.76509,
+   "0y": 2.95703,
+   "+1y": 3.33281
+  },
+  "revenue_estimate": {
+   "avg": {
+    "0q": 1376652350,
+    "+1q": 1409044440,
+    "0y": 5488306560,
+    "+1y": 5862149720
+   },
+   "growth": {
+    "0q": 0.1102,
+    "+1q": 0.09819999,
+    "0y": 0.09770001,
+    "+1y": 0.0681
+   }
+  }
+ },
+ "CIBR": {
+  "currentPrice": null,
+  "marketCap": null,
+  "enterpriseValue": null,
+  "forwardPE": null,
+  "trailingPE": 34.561752,
+  "enterpriseToRevenue": null,
+  "totalRevenue": null,
+  "revenueGrowth": null,
+  "freeCashflow": null,
+  "shortPercentOfFloat": null,
+  "targetMeanPrice": null,
+  "targetMedianPrice": null,
+  "numberOfAnalystOpinions": null,
+  "beta": null,
+  "fiftyTwoWeekHigh": 121.42,
+  "forwardEps": null,
+  "calendar": "{}",
+  "error": "'avg'"
+ },
+ "HACK": {
+  "currentPrice": null,
+  "marketCap": null,
+  "enterpriseValue": null,
+  "forwardPE": null,
+  "trailingPE": 37.66579,
+  "enterpriseToRevenue": null,
+  "totalRevenue": null,
+  "revenueGrowth": null,
+  "freeCashflow": null,
+  "shortPercentOfFloat": null,
+  "targetMeanPrice": null,
+  "targetMedianPrice": null,
+  "numberOfAnalystOpinions": null,
+  "beta": null,
+  "fiftyTwoWeekHigh": 157.17,
+  "forwardEps": null,
+  "calendar": "{}",
+  "error": "'avg'"
+ },
+ "BUG": {
+  "currentPrice": null,
+  "marketCap": null,
+  "enterpriseValue": null,
+  "forwardPE": null,
+  "trailingPE": 44.175304,
+  "enterpriseToRevenue": null,
+  "totalRevenue": null,
+  "revenueGrowth": null,
+  "freeCashflow": null,
+  "shortPercentOfFloat": null,
+  "targetMeanPrice": null,
+  "targetMedianPrice": null,
+  "numberOfAnalystOpinions": null,
+  "beta": null,
+  "fiftyTwoWeekHigh": 63.375,
+  "forwardEps": null,
+  "calendar": "{}",
+  "error": "'avg'"
+ },
+ "SPY": {
+  "currentPrice": null,
+  "marketCap": null,
+  "enterpriseValue": null,
+  "forwardPE": null,
+  "trailingPE": 22.335037,
+  "enterpriseToRevenue": null,
+  "totalRevenue": null,
+  "revenueGrowth": null,
+  "freeCashflow": null,
+  "shortPercentOfFloat": null,
+  "targetMeanPrice": null,
+  "targetMedianPrice": null,
+  "numberOfAnalystOpinions": null,
+  "beta": null,
+  "fiftyTwoWeekHigh": 781.62,
+  "forwardEps": null,
+  "calendar": "{}",
+  "error": "'avg'"
+ },
+ "QQQ": {
+  "currentPrice": null,
+  "marketCap": null,
+  "enterpriseValue": null,
+  "forwardPE": null,
+  "trailingPE": 25.337606,
+  "enterpriseToRevenue": null,
+  "totalRevenue": null,
+  "revenueGrowth": null,
+  "freeCashflow": null,
+  "shortPercentOfFloat": null,
+  "targetMeanPrice": null,
+  "targetMedianPrice": null,
+  "numberOfAnalystOpinions": null,
+  "beta": null,
+  "fiftyTwoWeekHigh": 762.86,
+  "forwardEps": null,
+  "calendar": "{}",
+  "error": "'avg'"
+ },
+ "IGV": {
+  "currentPrice": null,
+  "marketCap": null,
+  "enterpriseValue": null,
+  "forwardPE": null,
+  "trailingPE": 31.735361,
+  "enterpriseToRevenue": null,
+  "totalRevenue": null,
+  "revenueGrowth": null,
+  "freeCashflow": null,
+  "shortPercentOfFloat": null,
+  "targetMeanPrice": null,
+  "targetMedianPrice": null,
+  "numberOfAnalystOpinions": null,
+  "beta": null,
+  "fiftyTwoWeekHigh": 113.7,
+  "forwardEps": null,
+  "calendar": "{}",
+  "error": "'avg'"
+ }
+}
