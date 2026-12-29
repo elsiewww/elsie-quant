@@ -2,6 +2,9 @@
 
 每条：日期、做了什么、证据、上没上线。
 
+## 2026-12-29 (pm)
+- papers: conservative_sector (low vol + momentum sector ranks, 8 variants), 0 pass; total 426.
+
 ## 2026-12-29
 
 - 新加两个影子账户（期权线程交来，registry 里 vrp(t=SPY,L=3,rv_n=10,iv_n=10) 没过门槛，不算进上真钱的候选，go_live.backtest_ok 不含它们）：
