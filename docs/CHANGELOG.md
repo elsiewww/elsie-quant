@@ -2,6 +2,9 @@
 
 每条：日期、做了什么、证据、上没上线。
 
+## 2026-12-29 (am)
+- papers: minvar_sector (long-only min-variance sectors levered to target vol, 8 variants), 0 pass; total 418.
+
 ## 2026-12-28 (pm)
 - papers: bab_sector (Frazzini-Pedersen BAB on sectors, 8 variants), 0 pass; worse than lowvol_sector; total 410. Dispatched papers.yml (not run by 20:41 UTC).
 
