@@ -2,6 +2,13 @@
 
 每条：日期、做了什么、证据、上没上线。
 
+## 2026-12-29
+
+- 新加两个影子账户（期权线程交来，registry 里 vrp(t=SPY,L=3,rv_n=10,iv_n=10) 没过门槛，不算进上真钱的候选，go_live.backtest_ok 不含它们）：
+  - `vix_switch`：每天收盘 ^VIX 10 日均值 > SPY 10 日实现波动（日对数收益 std × √252 × 100）就下一个开盘满仓 UPRO，否则 BIL。$5,000，12-30 起实跑，01-02 起重放。
+  - `vix_switch_late`：同一规则，信号晚一天，用来量期权线程回测里“晚一天夏普从 0.88 掉到 0.72”的差距。
+  - 每笔成交的备注写信号是哪天收盘、VIX10 和 RV10，成交价是下一开盘 +5bp 滑点 +1bp 佣金；账户里 `signal` 字段存最新信号。回撤上限 0.70。
+
 ## 2026-12-29 (am)
 - papers: minvar_sector (long-only min-variance sectors levered to target vol, 8 variants), 0 pass; total 418.
 

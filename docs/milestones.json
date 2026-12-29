@@ -15,7 +15,7 @@
   "aggr": 0.6,
   "aggr_vt": 0.5,
   "events": 0.25,
-  "lowvol": 0.45
+  "lowvol": 0.45, "vix_switch": 0.7, "vix_switch_late": 0.7
  },
  "milestones": [
   {

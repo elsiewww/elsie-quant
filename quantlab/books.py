@@ -61,6 +61,17 @@ BOOKS = {
                "desc": "观察账户（probation，不算进上真钱的候选）：每月最后一个交易日，在 9 个行业 ETF 里选过去 252 日波动最低的 3 个，"
                        "等权，总仓位 1.5 倍（多出的 0.5 按现金利率 +0.5% 借）。论文：Baker, Bradley & Wurgler 2011；Frazzini & Pedersen 2014。"
                        "回测训练期 2010–22 年化 +19.9%、回撤 −42%；验证期 2023–26 年化 +10.2%，跑输 SPY 的 +17.1%。"},
+    # 12-29 期权线程交来（PR 4 backtest/options/combo.py，registry 里 vrp(t=SPY,L=3,rv_n=10,iv_n=10) status=fail）：影子账户，没过门槛。
+    "vix_switch": {"name": "影子·没过门槛：VIX 对实现波动 → UPRO", "cash": 5_000, "live_from": "2026-12-30",
+                   "needs": ["UPRO", "BIL", "SPY", "^VIX"],
+                   "desc": "影子账户（shadow, not passed，不算进上真钱的候选）：每天收盘，^VIX 近 10 日均值 > SPY 近 10 日实现波动"
+                           "（日对数收益标准差 × √252 × 100）就下一个开盘满仓 UPRO（3 倍标普），否则全部 BIL。"
+                           "信号用当天收盘，成交价是下一个交易日开盘价加 5bp 滑点、1bp 佣金。期权线程回测 2008–26 年化 +35%、"
+                           "夏普 0.88（SPY 0.72）、最大回撤 −66%，2026 年 −10%；晚一天交易夏普掉到 0.72。"},
+    "vix_switch_late": {"name": "影子·晚一天：同上，信号用前一天收盘", "cash": 5_000, "live_from": "2026-12-30",
+                        "needs": ["UPRO", "BIL", "SPY", "^VIX"],
+                        "desc": "和“影子·没过门槛”同一条规则，但用前一个交易日收盘的信号（再晚一天成交），用来量晚一天差多少。"
+                                "影子账户，不算进上真钱的候选。"},
 }
 
 
@@ -458,7 +469,41 @@ def strat_lowvol(bk, p, ind, d):
     _target_orders(bk, p, d, {t: gross / 3 * 0.995 for t in pick}, "lowvol", frac=True, band=0.02)
 
 
-STRATS = {"trader": strat_trader, "small": strat_small, "trend": strat_trend,
+def _vrp_up(p, d, lag=0):
+    """vrp(t=SPY, iv_n=10, rv_n=10): 10-day mean of ^VIX above SPY's 10-day realised vol (std of daily log
+    returns, ddof=1, x sqrt(252) x 100), using the close `lag` trading days before d. None if data is missing."""
+    i = p.close.index.get_loc(d) - lag
+    if i < 11:
+        return None
+    vix = p.close["^VIX"].iloc[i - 9:i + 1].dropna()
+    lr = np.log(p.close["SPY"].iloc[i - 10:i + 1]).diff().dropna()
+    if len(vix) < 8 or len(lr) < 10:
+        return None
+    return float(vix.mean()) > float(lr.std() * math.sqrt(252) * 100), float(vix.mean()), float(lr.std() * math.sqrt(252) * 100)
+
+
+def _strat_vix(bk, p, d, lag, tag):
+    r = _vrp_up(p, d, lag)
+    if r is None:
+        return
+    up, vix, rv = r
+    sig = str(p.close.index[p.close.index.get_loc(d) - lag].date())
+    bk["signal"] = {"signal_close": sig, "vix10": round(vix, 2), "rv10": round(rv, 2), "hold": "UPRO" if up else "BIL"}
+    _target_orders(bk, p, d, {"UPRO": 0.995} if up else {"BIL": 0.995}, tag, frac=True)
+    for o in bk["orders"]:
+        if o["tag"] == tag and not o.get("note"):
+            o["note"] = f"信号 {sig} 收盘：VIX10 {vix:.1f} vs RV10 {rv:.1f}；下一开盘成交"
+
+
+def strat_vix_switch(bk, p, ind, d):
+    _strat_vix(bk, p, d, 0, "vrp")
+
+
+def strat_vix_switch_late(bk, p, ind, d):
+    _strat_vix(bk, p, d, 1, "vrp_late")
+
+
+STRATS = {"vix_switch": strat_vix_switch, "vix_switch_late": strat_vix_switch_late, "trader": strat_trader, "small": strat_small, "trend": strat_trend,
           "aggr": strat_aggr, "aggr_vt": strat_aggr_vt, "lowvol": strat_lowvol}
 
 
