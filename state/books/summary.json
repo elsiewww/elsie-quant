@@ -1,85 +1,86 @@
 {
  "trader": {
-  "days": 0,
-  "equity": 95926.27,
-  "day_pnl": -154.71,
-  "asof": "2026-12-29",
-  "ret": -0.0407,
-  "trades_today": [
-   {
-    "date": "2026-12-29",
-    "ticker": "IWM",
-    "side": "SHORT",
-    "qty": 89,
-    "px": 266.6966,
-    "tag": "short_rally",
-    "pnl": null,
-    "note": "200 日线下方，反弹到 20 日线失败",
-    "live": true
-   }
-  ],
-  "queued": []
- },
- "small": {
-  "days": 0,
-  "equity": 5872.95,
-  "day_pnl": -17.69,
-  "asof": "2026-12-29",
-  "ret": -0.0212,
+  "days": 1,
+  "equity": 96191.93,
+  "day_pnl": 265.66,
+  "asof": "2026-12-30",
+  "ret": -0.0381,
   "trades_today": [],
   "queued": []
  },
+ "small": {
+  "days": 1,
+  "equity": 5821.93,
+  "day_pnl": -51.02,
+  "asof": "2026-12-30",
+  "ret": -0.0297,
+  "trades_today": [],
+  "queued": [
+   {
+    "ticker": "SPY",
+    "dq": -2.301372047440654,
+    "tag": "core",
+    "frac": true
+   },
+   {
+    "ticker": "BIL",
+    "dq": 18.3646,
+    "tag": "core",
+    "frac": true
+   }
+  ]
+ },
  "trend": {
-  "days": 0,
-  "equity": 99267.59,
-  "day_pnl": 10.81,
-  "asof": "2026-12-29",
-  "ret": -0.0073,
+  "days": 1,
+  "equity": 99289.22,
+  "day_pnl": 21.63,
+  "asof": "2026-12-30",
+  "ret": -0.0071,
   "trades_today": [],
   "queued": []
  },
  "aggr": {
-  "days": 0,
-  "equity": 4393.95,
-  "day_pnl": 0.48,
-  "asof": "2026-12-29",
-  "ret": -0.1212,
+  "days": 1,
+  "equity": 4394.91,
+  "day_pnl": 0.96,
+  "asof": "2026-12-30",
+  "ret": -0.121,
   "trades_today": [],
   "queued": []
  },
  "aggr_vt": {
-  "days": 0,
-  "equity": 4760.65,
-  "day_pnl": 0.52,
-  "asof": "2026-12-29",
-  "ret": -0.0479,
+  "days": 1,
+  "equity": 4761.7,
+  "day_pnl": 1.05,
+  "asof": "2026-12-30",
+  "ret": -0.0477,
   "trades_today": [],
   "queued": []
  },
  "lowvol": {
-  "days": 0,
-  "equity": 5475.57,
-  "day_pnl": -4.89,
-  "asof": "2026-12-29",
-  "ret": 0.0951,
+  "days": 1,
+  "equity": 5376.57,
+  "day_pnl": -99.0,
+  "asof": "2026-12-30",
+  "ret": 0.0753,
   "trades_today": [],
   "queued": []
  },
  "vix_switch": {
-  "days": 0,
-  "equity": 5766.52,
-  "day_pnl": 0.63,
-  "asof": "2026-12-29",
-  "ret": 0.1533,
+  "days": 1,
+  "equity": 5767.77,
+  "day_pnl": 1.25,
+  "asof": "2026-12-30",
+  "ret": 0.1536,
   "trades_today": [],
   "queued": []
  },
  "vix_switch_late": {
-  "days": 0,
-  "equity": 5934.64,
-  "day_pnl": 0.64,
-  "asof": "2026-12-29",
-  "ret": 0.1869,
+  "days": 1,
+  "equity": 5935.94,
+  "day_pnl": 1.3,
+  "asof": "2026-12-30",
+  "ret": 0.1872,
   "trades_today": [],
   "queued": []
  }
