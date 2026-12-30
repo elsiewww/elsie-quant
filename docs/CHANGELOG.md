@@ -2,6 +2,9 @@
 
 每条：日期、做了什么、证据、上没上线。
 
+## 2026-12-30
+- papers: fip_sector (frog-in-the-pan sector momentum, 8 variants), 0 pass; total 434.
+
 ## 2026-12-29 (pm)
 - papers: conservative_sector (low vol + momentum sector ranks, 8 variants), 0 pass; total 426.
 
