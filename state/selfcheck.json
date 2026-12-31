@@ -1,13 +1,15 @@
 {
- "asof": "2026-12-30",
+ "asof": "2026-12-31",
  "tqqq_check": {
   "days": 63,
-  "gap21": 0.0021,
-  "gap63": 0.0007,
-  "synthetic21": 0.0305,
-  "tqqq21": 0.0327
+  "gap21": -0.0004,
+  "gap63": -0.0013,
+  "synthetic21": -0.054,
+  "tqqq21": -0.0544
  },
  "books_checked": 10,
- "issues": [],
+ "issues": [
+  "events: marked to 2026-12-30, latest trading day is 2026-12-31"
+ ],
  "feed_behind": []
 }
