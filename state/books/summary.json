@@ -1,6 +1,6 @@
 {
  "trader": {
-  "days": 1,
+  "days": 0,
   "equity": 96191.93,
   "day_pnl": 265.66,
   "asof": "2026-12-30",
@@ -9,7 +9,7 @@
   "queued": []
  },
  "small": {
-  "days": 1,
+  "days": 0,
   "equity": 5821.93,
   "day_pnl": -51.02,
   "asof": "2026-12-30",
@@ -31,7 +31,7 @@
   ]
  },
  "trend": {
-  "days": 1,
+  "days": 0,
   "equity": 99289.22,
   "day_pnl": 21.63,
   "asof": "2026-12-30",
@@ -40,7 +40,7 @@
   "queued": []
  },
  "aggr": {
-  "days": 1,
+  "days": 0,
   "equity": 4394.91,
   "day_pnl": 0.96,
   "asof": "2026-12-30",
@@ -49,7 +49,7 @@
   "queued": []
  },
  "aggr_vt": {
-  "days": 1,
+  "days": 0,
   "equity": 4761.7,
   "day_pnl": 1.05,
   "asof": "2026-12-30",
@@ -58,7 +58,7 @@
   "queued": []
  },
  "lowvol": {
-  "days": 1,
+  "days": 0,
   "equity": 5376.57,
   "day_pnl": -99.0,
   "asof": "2026-12-30",
@@ -67,7 +67,7 @@
   "queued": []
  },
  "vix_switch": {
-  "days": 1,
+  "days": 0,
   "equity": 5767.77,
   "day_pnl": 1.25,
   "asof": "2026-12-30",
@@ -76,7 +76,7 @@
   "queued": []
  },
  "vix_switch_late": {
-  "days": 1,
+  "days": 0,
   "equity": 5935.94,
   "day_pnl": 1.3,
   "asof": "2026-12-30",
