@@ -984,6 +984,20 @@ def s_high52_sector(m, top=3, L=1.5, n=252):
     return w, {s_: m.ret[s_] for s_ in sec}
 
 
+def s_skew_sector(m, top=3, L=1.5, n=63):
+    """Amaya, Christoffersen, Jacobs & Vasquez (2015, JFE) 'Does realized skewness predict
+    the cross-section of equity returns?': assets with low realized skewness earn more
+    than lottery-like high-skew assets. Sector version: n-day skewness of daily returns,
+    hold the `top` lowest-skew SPDR sectors equally at L-x. Monthly."""
+    sec = ["XLB", "XLE", "XLF", "XLI", "XLK", "XLP", "XLU", "XLV", "XLY"]
+    sk = m.ret[sec].rolling(n).skew()
+    rk = sk.rank(axis=1, method="first")
+    w = (rk <= top).astype(float) * (L / top)
+    w = w.where(sk.notna().all(axis=1), 0.0, axis=0)
+    w = w.loc[w.index.isin(_month_ends(m))].reindex(m.idx).ffill().fillna(0)
+    return w, {s_: m.ret[s_] for s_ in sec}
+
+
 FAMILIES = {
     "trend": [dict(t=t, L=L, n=n) for t in ("QQQ", "SPY") for L in (2, 3) for n in (150, 200, 250)],
     "vrp": [dict(t=t, L=3, rv_n=rv, iv_n=iv, trend_n=tn) for t in ("SPY", "QQQ")
@@ -1045,6 +1059,7 @@ FAMILIES = {
     "conservative_sector": [dict(top=k, L=L, n=n) for k in (2, 3) for L in (1.5, 2.0) for n in (126, 252)],
     "fip_sector": [dict(top=k, L=L, keep=q) for k in (2, 3) for L in (1.5, 2.0) for q in (5, 9)],
     "high52_sector": [dict(top=k, L=L, n=n) for k in (2, 3) for L in (1.5, 2.0) for n in (126, 252)],
+    "skew_sector": [dict(top=k, L=L, n=n) for k in (2, 3) for L in (1.5, 2.0) for n in (63, 252)],
     "mom_vm": [dict(t=t, target=tg, n=n) for t in ("MTUM", "QQQ") for tg in (0.20, 0.30) for n in (63, 126)],
     "opex": [dict(t=t, L=L, base=b) for t in ("SPY", "QQQ") for L in (2, 3) for b in (0.0, 1.0)],
     "sb_corr": [dict(L=L, n=n, eq=e) for L in (2, 3) for n in (63, 126) for e in (0.55, 0.7)],
@@ -1060,7 +1075,7 @@ FUNCS = {"trend": s_trend, "vrp": s_vrp, "tsmom": s_tsmom, "sector_mom": s_secto
          "xasset": s_xasset, "corr_stress": s_corr_stress, "vix_spike": s_vix_spike, "halloween": s_halloween,
          "breadth": s_breadth, "beta_rotation": s_beta_rotation, "timing_ens": s_timing_ens,
          "mtsmom": s_mtsmom, "vaa": s_vaa, "daa": s_daa, "rsi2": s_rsi2, "macd": s_macd,
-         "quarter_month": s_quarter_month, "factor_mom": s_factor_mom, "sb_corr": s_sb_corr, "opex": s_opex, "mom_vm": s_mom_vm, "dd_control": s_dd_control, "high52_sector": s_high52_sector, "fip_sector": s_fip_sector, "conservative_sector": s_conservative_sector, "minvar_sector": s_minvar_sector, "bab_sector": s_bab_sector, "lowvol_sector": s_lowvol_sector, "ulcer": s_ulcer, "vol_of_vol": s_vol_of_vol, "sector_season": s_sector_season, "kelly": s_kelly, "dispersion": s_dispersion, "rp_tsmom": s_rp_tsmom, "risk_parity4": s_risk_parity4, "risk_parity": s_risk_parity, "bond_vol": s_bond_vol, "pre_holiday": s_pre_holiday, "macro_vote": s_macro_vote, "lead_ratio": s_lead_ratio, "dollar_gate": s_dollar_gate, "metal_gold": s_metal_gold, "industry_lead": s_industry_lead, "turn_of_year": s_turn_of_year, "risk_appetite": s_risk_appetite, "vixm_rsi": s_vixm_rsi}
+         "quarter_month": s_quarter_month, "factor_mom": s_factor_mom, "sb_corr": s_sb_corr, "opex": s_opex, "mom_vm": s_mom_vm, "dd_control": s_dd_control, "skew_sector": s_skew_sector, "high52_sector": s_high52_sector, "fip_sector": s_fip_sector, "conservative_sector": s_conservative_sector, "minvar_sector": s_minvar_sector, "bab_sector": s_bab_sector, "lowvol_sector": s_lowvol_sector, "ulcer": s_ulcer, "vol_of_vol": s_vol_of_vol, "sector_season": s_sector_season, "kelly": s_kelly, "dispersion": s_dispersion, "rp_tsmom": s_rp_tsmom, "risk_parity4": s_risk_parity4, "risk_parity": s_risk_parity, "bond_vol": s_bond_vol, "pre_holiday": s_pre_holiday, "macro_vote": s_macro_vote, "lead_ratio": s_lead_ratio, "dollar_gate": s_dollar_gate, "metal_gold": s_metal_gold, "industry_lead": s_industry_lead, "turn_of_year": s_turn_of_year, "risk_appetite": s_risk_appetite, "vixm_rsi": s_vixm_rsi}
 SOURCES = {
     "trend": "Faber 2007; Gayed & Bilello 2016 (leverage for the long run)",
     "vrp": "Quantpedia 2025, leveraged ETFs in low-volatility environments",
@@ -1111,6 +1126,7 @@ SOURCES = {
     "conservative_sector": "Van Vliet & Blitz 2018 JPM 'The Conservative Formula' (low vol + momentum), sector level",
     "fip_sector": "Da, Gurun & Warachka 2014 RFS 'Frog in the Pan' (information discreteness), sector level",
     "high52_sector": "George & Hwang 2004 JF '52-Week High and Momentum Investing', sector level",
+    "skew_sector": "Amaya, Christoffersen, Jacobs & Vasquez 2015 JFE realized skewness, sector level",
     "dd_control": "Grossman & Zhou 1993, optimal investment with drawdown control",
     "mom_vm": "Barroso & Santa-Clara 2015; Feng, Huang & Su (Alpha Architect 2026-12-18)",
     "opex": "Stivers & Sun 2013, option-expiration week effect",

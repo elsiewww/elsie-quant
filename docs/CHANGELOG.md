@@ -2,6 +2,9 @@
 
 每条：日期、做了什么、证据、上没上线。
 
+## 2026-12-31
+- papers: skew_sector (low realized skewness sectors, 8 variants), 0 pass, all 8 beat SPY Sharpe in train (best P 0.90); total 450.
+
 ## 2026-12-30 (pm)
 - papers: high52_sector (52-week-high sector momentum, 8 variants), 0 pass; total 442.
 
