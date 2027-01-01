@@ -1,19 +1,12 @@
-# 事件扫描 2026-12-31
+# 事件扫描 2026-12-30
 
 模拟研究，不是投资建议。
 
 事件账户净值 $5,000.00（起始 $5,000），持仓 0，排队 0。可交易规则：已验证 0 条，观察 0 条。
 
-## 大盘 / 跨资产事件
+## 今天的操作
 
-- yield_spike_short（SPY -0.85%）
-
-## 有新闻、价格真的动了的股票
-
-| 股票 | 类型 | 跳空 | 当日 | 量比 | 新闻 |
-|---|---|---|---|---|---|
-| FCX | gapup_any | +11.5% | +12.5% | 3.5 | Stock Market Midday, Dec. 31: Markets Slide as Headwinds Mount, Copper Stocks Gain / Trekor Metals Soars 14%, Freeport Up 9% as Trump’s 15% Copper Tariff Lifts  |
-| LYV | loud_drop | -0.2% | -3.3% | 2.0 | Is Live Nation Entertainment Stock Outperforming the S&P 500? / Live Nation: 3 Key Takeaways for Long-Term Investors / How Hard Was It To Hold Live Nation Stock |
+- already ran 2026-12-30
 
 ## 实跑追踪：事件后 5 天相对 SPY
 
