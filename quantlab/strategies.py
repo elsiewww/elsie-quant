@@ -1028,6 +1028,17 @@ def s_sector_reversal(m, top=3, L=1.5, n=5):
     return w, {s_: m.ret[s_] for s_ in sec}
 
 
+def s_dip_lever(m, a="SPY", d=0.10, L=2.0, base=1.0):
+    """Cheapness timing: Asness, Ilmanen & Maloney (2017, JOIM) 'Market Timing: Sin a
+    Little' find a small value-timing tilt helps; the drawdown from the 52-week high is
+    used here as a price-only cheapness proxy. Hold `base`-x of `a`; raise to L-x while
+    the drawdown from the 252-day high exceeds d. Decided at the close."""
+    px = m.close[a]
+    dd = px / px.rolling(252).max() - 1
+    w = pd.Series(np.where(dd < -d, L, base), index=m.idx).where(dd.notna(), 0.0)
+    return pd.DataFrame({a: w}), {a: m.ret[a]}
+
+
 FAMILIES = {
     "trend": [dict(t=t, L=L, n=n) for t in ("QQQ", "SPY") for L in (2, 3) for n in (150, 200, 250)],
     "vrp": [dict(t=t, L=3, rv_n=rv, iv_n=iv, trend_n=tn) for t in ("SPY", "QQQ")
@@ -1092,6 +1103,7 @@ FAMILIES = {
     "skew_sector": [dict(top=k, L=L, n=n) for k in (2, 3) for L in (1.5, 2.0) for n in (63, 252)],
     "max_sector": [dict(top=k, L=L, n=n) for k in (2, 3) for L in (1.5, 2.0) for n in (21, 63)],
     "sector_reversal": [dict(top=k, L=L, n=n) for k in (2, 3) for L in (1.5, 2.0) for n in (5, 21)],
+    "dip_lever": [dict(a=a, d=d, L=L) for a in ("SPY", "QQQ") for d in (0.10, 0.20) for L in (2.0, 3.0)],
     "mom_vm": [dict(t=t, target=tg, n=n) for t in ("MTUM", "QQQ") for tg in (0.20, 0.30) for n in (63, 126)],
     "opex": [dict(t=t, L=L, base=b) for t in ("SPY", "QQQ") for L in (2, 3) for b in (0.0, 1.0)],
     "sb_corr": [dict(L=L, n=n, eq=e) for L in (2, 3) for n in (63, 126) for e in (0.55, 0.7)],
@@ -1107,7 +1119,7 @@ FUNCS = {"trend": s_trend, "vrp": s_vrp, "tsmom": s_tsmom, "sector_mom": s_secto
          "xasset": s_xasset, "corr_stress": s_corr_stress, "vix_spike": s_vix_spike, "halloween": s_halloween,
          "breadth": s_breadth, "beta_rotation": s_beta_rotation, "timing_ens": s_timing_ens,
          "mtsmom": s_mtsmom, "vaa": s_vaa, "daa": s_daa, "rsi2": s_rsi2, "macd": s_macd,
-         "quarter_month": s_quarter_month, "factor_mom": s_factor_mom, "sb_corr": s_sb_corr, "opex": s_opex, "mom_vm": s_mom_vm, "dd_control": s_dd_control, "sector_reversal": s_sector_reversal, "max_sector": s_max_sector, "skew_sector": s_skew_sector, "high52_sector": s_high52_sector, "fip_sector": s_fip_sector, "conservative_sector": s_conservative_sector, "minvar_sector": s_minvar_sector, "bab_sector": s_bab_sector, "lowvol_sector": s_lowvol_sector, "ulcer": s_ulcer, "vol_of_vol": s_vol_of_vol, "sector_season": s_sector_season, "kelly": s_kelly, "dispersion": s_dispersion, "rp_tsmom": s_rp_tsmom, "risk_parity4": s_risk_parity4, "risk_parity": s_risk_parity, "bond_vol": s_bond_vol, "pre_holiday": s_pre_holiday, "macro_vote": s_macro_vote, "lead_ratio": s_lead_ratio, "dollar_gate": s_dollar_gate, "metal_gold": s_metal_gold, "industry_lead": s_industry_lead, "turn_of_year": s_turn_of_year, "risk_appetite": s_risk_appetite, "vixm_rsi": s_vixm_rsi}
+         "quarter_month": s_quarter_month, "factor_mom": s_factor_mom, "sb_corr": s_sb_corr, "opex": s_opex, "mom_vm": s_mom_vm, "dd_control": s_dd_control, "dip_lever": s_dip_lever, "sector_reversal": s_sector_reversal, "max_sector": s_max_sector, "skew_sector": s_skew_sector, "high52_sector": s_high52_sector, "fip_sector": s_fip_sector, "conservative_sector": s_conservative_sector, "minvar_sector": s_minvar_sector, "bab_sector": s_bab_sector, "lowvol_sector": s_lowvol_sector, "ulcer": s_ulcer, "vol_of_vol": s_vol_of_vol, "sector_season": s_sector_season, "kelly": s_kelly, "dispersion": s_dispersion, "rp_tsmom": s_rp_tsmom, "risk_parity4": s_risk_parity4, "risk_parity": s_risk_parity, "bond_vol": s_bond_vol, "pre_holiday": s_pre_holiday, "macro_vote": s_macro_vote, "lead_ratio": s_lead_ratio, "dollar_gate": s_dollar_gate, "metal_gold": s_metal_gold, "industry_lead": s_industry_lead, "turn_of_year": s_turn_of_year, "risk_appetite": s_risk_appetite, "vixm_rsi": s_vixm_rsi}
 SOURCES = {
     "trend": "Faber 2007; Gayed & Bilello 2016 (leverage for the long run)",
     "vrp": "Quantpedia 2025, leveraged ETFs in low-volatility environments",
@@ -1161,6 +1173,7 @@ SOURCES = {
     "skew_sector": "Amaya, Christoffersen, Jacobs & Vasquez 2015 JFE realized skewness, sector level",
     "max_sector": "Bali, Cakici & Whitelaw 2011 JFE 'Maxing out' (MAX effect), sector level",
     "sector_reversal": "Jegadeesh 1990 JF / Lehmann 1990 QJE short-term reversal; Da, Liu & Schaumburg 2014 MS, weekly sector level",
+    "dip_lever": "Asness, Ilmanen & Maloney 2017 JOIM 'Market Timing: Sin a Little' (drawdown as cheapness proxy)",
     "dd_control": "Grossman & Zhou 1993, optimal investment with drawdown control",
     "mom_vm": "Barroso & Santa-Clara 2015; Feng, Huang & Su (Alpha Architect 2026-12-18)",
     "opex": "Stivers & Sun 2013, option-expiration week effect",

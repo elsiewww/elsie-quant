@@ -2,6 +2,9 @@
 
 每条：日期、做了什么、证据、上没上线。
 
+## 2027-01-01 (pm)
+- papers: dip_lever (lever up after a drawdown, 8 variants), 0 pass; total 474.
+
 ## 2027-01-01
 - papers: sector_reversal (weekly short-term reversal across sectors, 8 variants), 0 pass; total 466.
 
