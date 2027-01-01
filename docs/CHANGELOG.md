@@ -2,6 +2,9 @@
 
 每条：日期、做了什么、证据、上没上线。
 
+## 2027-01-01
+- papers: sector_reversal (weekly short-term reversal across sectors, 8 variants), 0 pass; total 466.
+
 ## 2026-12-31 (pm)
 - papers: max_sector (MAX effect sectors, 8 variants), 0 pass (best P 0.94); total 458. Stop adding low-risk sector variants.
 
