@@ -1039,6 +1039,23 @@ def s_dip_lever(m, a="SPY", d=0.10, L=2.0, base=1.0):
     return pd.DataFrame({a: w}), {a: m.ret[a]}
 
 
+def s_sector_trend(m, L=1.5, n=210, full=True):
+    """Faber (2007, JWM) 'A Quantitative Approach to Tactical Asset Allocation', applied
+    to the nine original SPDR sectors: each sector gets L/9 of capital when it closes
+    above its n-day SMA at month end, else that slice sits in cash (full=True). With
+    full=False the capital is spread over the sectors in trend instead (L / count)."""
+    sec = ["XLB", "XLE", "XLF", "XLI", "XLK", "XLP", "XLU", "XLV", "XLY"]
+    px = m.close[sec]
+    up = (px > px.rolling(n).mean()).astype(float)
+    if full:
+        w = up * (L / len(sec))
+    else:
+        w = up.div(up.sum(axis=1).replace(0, np.nan), axis=0).fillna(0) * L
+    w = w.where(px.rolling(n).mean().notna().all(axis=1), 0.0, axis=0)
+    w = w.loc[w.index.isin(_month_ends(m))].reindex(m.idx).ffill().fillna(0)
+    return w, {s_: m.ret[s_] for s_ in sec}
+
+
 FAMILIES = {
     "trend": [dict(t=t, L=L, n=n) for t in ("QQQ", "SPY") for L in (2, 3) for n in (150, 200, 250)],
     "vrp": [dict(t=t, L=3, rv_n=rv, iv_n=iv, trend_n=tn) for t in ("SPY", "QQQ")
@@ -1104,6 +1121,7 @@ FAMILIES = {
     "max_sector": [dict(top=k, L=L, n=n) for k in (2, 3) for L in (1.5, 2.0) for n in (21, 63)],
     "sector_reversal": [dict(top=k, L=L, n=n) for k in (2, 3) for L in (1.5, 2.0) for n in (5, 21)],
     "dip_lever": [dict(a=a, d=d, L=L) for a in ("SPY", "QQQ") for d in (0.10, 0.20) for L in (2.0, 3.0)],
+    "sector_trend": [dict(L=L, n=n, full=f) for L in (1.5, 2.0) for n in (105, 210) for f in (True, False)],
     "mom_vm": [dict(t=t, target=tg, n=n) for t in ("MTUM", "QQQ") for tg in (0.20, 0.30) for n in (63, 126)],
     "opex": [dict(t=t, L=L, base=b) for t in ("SPY", "QQQ") for L in (2, 3) for b in (0.0, 1.0)],
     "sb_corr": [dict(L=L, n=n, eq=e) for L in (2, 3) for n in (63, 126) for e in (0.55, 0.7)],
@@ -1119,7 +1137,7 @@ FUNCS = {"trend": s_trend, "vrp": s_vrp, "tsmom": s_tsmom, "sector_mom": s_secto
          "xasset": s_xasset, "corr_stress": s_corr_stress, "vix_spike": s_vix_spike, "halloween": s_halloween,
          "breadth": s_breadth, "beta_rotation": s_beta_rotation, "timing_ens": s_timing_ens,
          "mtsmom": s_mtsmom, "vaa": s_vaa, "daa": s_daa, "rsi2": s_rsi2, "macd": s_macd,
-         "quarter_month": s_quarter_month, "factor_mom": s_factor_mom, "sb_corr": s_sb_corr, "opex": s_opex, "mom_vm": s_mom_vm, "dd_control": s_dd_control, "dip_lever": s_dip_lever, "sector_reversal": s_sector_reversal, "max_sector": s_max_sector, "skew_sector": s_skew_sector, "high52_sector": s_high52_sector, "fip_sector": s_fip_sector, "conservative_sector": s_conservative_sector, "minvar_sector": s_minvar_sector, "bab_sector": s_bab_sector, "lowvol_sector": s_lowvol_sector, "ulcer": s_ulcer, "vol_of_vol": s_vol_of_vol, "sector_season": s_sector_season, "kelly": s_kelly, "dispersion": s_dispersion, "rp_tsmom": s_rp_tsmom, "risk_parity4": s_risk_parity4, "risk_parity": s_risk_parity, "bond_vol": s_bond_vol, "pre_holiday": s_pre_holiday, "macro_vote": s_macro_vote, "lead_ratio": s_lead_ratio, "dollar_gate": s_dollar_gate, "metal_gold": s_metal_gold, "industry_lead": s_industry_lead, "turn_of_year": s_turn_of_year, "risk_appetite": s_risk_appetite, "vixm_rsi": s_vixm_rsi}
+         "quarter_month": s_quarter_month, "factor_mom": s_factor_mom, "sb_corr": s_sb_corr, "opex": s_opex, "mom_vm": s_mom_vm, "dd_control": s_dd_control, "sector_trend": s_sector_trend, "dip_lever": s_dip_lever, "sector_reversal": s_sector_reversal, "max_sector": s_max_sector, "skew_sector": s_skew_sector, "high52_sector": s_high52_sector, "fip_sector": s_fip_sector, "conservative_sector": s_conservative_sector, "minvar_sector": s_minvar_sector, "bab_sector": s_bab_sector, "lowvol_sector": s_lowvol_sector, "ulcer": s_ulcer, "vol_of_vol": s_vol_of_vol, "sector_season": s_sector_season, "kelly": s_kelly, "dispersion": s_dispersion, "rp_tsmom": s_rp_tsmom, "risk_parity4": s_risk_parity4, "risk_parity": s_risk_parity, "bond_vol": s_bond_vol, "pre_holiday": s_pre_holiday, "macro_vote": s_macro_vote, "lead_ratio": s_lead_ratio, "dollar_gate": s_dollar_gate, "metal_gold": s_metal_gold, "industry_lead": s_industry_lead, "turn_of_year": s_turn_of_year, "risk_appetite": s_risk_appetite, "vixm_rsi": s_vixm_rsi}
 SOURCES = {
     "trend": "Faber 2007; Gayed & Bilello 2016 (leverage for the long run)",
     "vrp": "Quantpedia 2025, leveraged ETFs in low-volatility environments",
@@ -1174,6 +1192,7 @@ SOURCES = {
     "max_sector": "Bali, Cakici & Whitelaw 2011 JFE 'Maxing out' (MAX effect), sector level",
     "sector_reversal": "Jegadeesh 1990 JF / Lehmann 1990 QJE short-term reversal; Da, Liu & Schaumburg 2014 MS, weekly sector level",
     "dip_lever": "Asness, Ilmanen & Maloney 2017 JOIM 'Market Timing: Sin a Little' (drawdown as cheapness proxy)",
+    "sector_trend": "Faber 2007 JWM 'A Quantitative Approach to Tactical Asset Allocation', per-sector 10-month SMA",
     "dd_control": "Grossman & Zhou 1993, optimal investment with drawdown control",
     "mom_vm": "Barroso & Santa-Clara 2015; Feng, Huang & Su (Alpha Architect 2026-12-18)",
     "opex": "Stivers & Sun 2013, option-expiration week effect",
