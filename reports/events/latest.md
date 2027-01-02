@@ -16,7 +16,7 @@
 
 | 股票 | 类型 | 跳空 | 当日 | 量比 | 新闻 |
 |---|---|---|---|---|---|
-| FCX | gapup_any | +11.5% | +12.5% | 3.5 | Why Freeport-McMoRan Stock Crushed it on Thursday / Stock Market Midday, Dec. 31: Markets Slide as Headwinds Mount, Copper Stocks Gain / Trekor Metals Soars 14% |
+| FCX | gapup_any | +11.5% | +12.5% | 3.5 | Trump’s Accounts Bought Freeport 4 Times Before the Copper Tariff / Buy Freeport Stock On The Copper Tariff, Or Wait? / Freeport-McMoran Plummeted 20% in 3 Mont |
 | LYV | loud_drop | -0.2% | -3.3% | 2.0 | Is Live Nation Entertainment Stock Outperforming the S&P 500? / Live Nation: 3 Key Takeaways for Long-Term Investors / How Hard Was It To Hold Live Nation Stock |
 
 ## 实跑追踪：事件后 5 天相对 SPY
