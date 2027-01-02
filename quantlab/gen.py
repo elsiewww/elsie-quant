@@ -4,8 +4,9 @@ Each candidate is a spec string, so a factor can be rebuilt from its name alone:
 
     g.<op>.<field>.<n>[.<m>][_sn][_e10]
 
-    op     mean | std | skew | z | pos | ratio | corr | tsrank
-    field  ret absret ovn intra rng clv dvol vol px xret vret sret vxr
+    op     mean | std | skew | z | pos | ratio | corr | tsrank | max | min
+    field  ret absret ovn intra rng clv dvol vol px xret vret sret vxr hi52
+           (hi52 = close / its 252-day high - 1, George-Hwang 52-week-high distance)
            (sret = return minus its sector's average; vxr = return x abnormal log volume)
            (xret = return minus the day's cross-sectional mean; vret = return / its past 63d volatility)   (corr uses a pair: "ret~dvol")
     _sn    sector-neutral rank       _e10   10-day EMA of the signal
@@ -67,6 +68,8 @@ def field(p, name: str) -> pd.DataFrame:
     if name == "vxr":    # return x abnormal log volume (volume-confirmed moves)
         lv = np.log(v.replace(0, np.nan))
         return c.pct_change(fill_method=None) * (lv - lv.rolling(63, min_periods=30).mean().shift(1))
+    if name == "hi52":   # distance to the 52-week high (George & Hwang 2004)
+        return c / c.rolling(252, min_periods=126).max() - 1
     if name == "absret":
         return c.pct_change(fill_method=None).abs()
     if name == "ovn":
@@ -99,6 +102,10 @@ def _base(op: str, fld: str, a: int, b: int | None):
             return r.skew()
         if op == "z":
             return (x - r.mean()) / r.std().replace(0, np.nan)
+        if op == "max":    # Bali-Cakici-Whitelaw MAX: biggest daily move in the window
+            return r.max()
+        if op == "min":
+            return r.min()
         if op == "tsrank":
             return x.rolling(a, min_periods=max(3, a // 2)).rank(pct=True)
         if op == "pos":
@@ -167,7 +174,19 @@ def space() -> list[str]:
         ext2.append(f"g.tsrank.sret.{n}")
     ext2 = _variants(ext2)
     random.Random(202612182).shuffle(ext2)
-    blocks, merged = [full, ext, ext2], []
+    # 2026-12-18 third extension (M2 needs 1,500 tested by 01-31; space was 1,360):
+    # MAX/MIN effect, idiosyncratic (market- and sector-relative) volatility and skew, 52-week-high distance.
+    ext3 = []
+    for op, fld, n in itertools.product(["max", "min"], ["ret", "xret", "vret"], [5, 10, 21, 63]):
+        ext3.append(f"g.{op}.{fld}.{n}")
+    for op, fld, n in itertools.product(["std", "skew"], ["xret", "vret", "sret"], [21, 63, 126, 252]):
+        ext3.append(f"g.{op}.{fld}.{n}")
+    ext3 += ["g.mean.hi52.5", "g.mean.hi52.21"]
+    for op, n in itertools.product(["z", "tsrank"], [63, 126, 252]):
+        ext3.append(f"g.{op}.hi52.{n}")
+    ext3 = _variants(ext3)
+    random.Random(202612183).shuffle(ext3)
+    blocks, merged = [full, ext, ext2, ext3], []
     for i in range(max(map(len, blocks))):
         for b in blocks:
             merged += b[i:i + 1]
@@ -183,7 +202,8 @@ def _variants(specs):
 
 def describe(name: str) -> str:
     words = {"mean": "average", "std": "volatility", "skew": "skewness", "z": "z-score",
-             "pos": "position in range", "tsrank": "rank within its own history", "ratio": "short/long average ratio", "corr": "rolling correlation"}
+             "pos": "position in range", "tsrank": "rank within its own history", "ratio": "short/long average ratio", "corr": "rolling correlation",
+             "max": "largest value", "min": "smallest value"}
     spec = name.replace("_sn", "").replace("_e10", "")
     p = spec.split(".")
     s = f"{words.get(p[1], p[1])} of {p[2]} over {'/'.join(p[3:])}d"

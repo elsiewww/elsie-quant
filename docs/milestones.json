@@ -1,10 +1,10 @@
 {
  "live_from": "2026-12-15",
  "daily": {
-  "tested": 40
+  "tested": 50
  },
  "weekly": {
-  "tested": 200,
+  "tested": 250,
   "improvements": 1
  },
  "limits": {
