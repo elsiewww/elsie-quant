@@ -8,13 +8,77 @@ SPY 训练期：年化 12.1%，夏普 0.74，回撤 -33.7%；验证期：年化 
 
 ## 通过的
 
-没有。
+| 策略 | 状态 | 训练年化 | 训练夏普 | 训练回撤 | 验证年化 | 验证夏普 | 验证回撤 | P(夏普>SPY) |
+|---|---|---|---|---|---|---|---|---|
+| `lowvol_sector(top=3,L=1.5,n=252)` | probation | 19.9% | 0.94 | -42.0% | 9.3% | 0.59 | -18.9% | 0.96 |
+| `lowvol_sector(top=3,L=2.0,n=252)` | probation | 25.9% | 0.94 | -53.0% | 10.2% | 0.53 | -25.1% | 0.95 |
 
 ## 每一族最好的变体（按训练夏普）和没过的原因
 
 | 族 | 来源 | 最好的变体 | 训练年化 | 训练夏普 | 训练回撤 | 验证年化 | 验证夏普 | P | 族内过 SPY 比例 | 结果 |
 |---|---|---|---|---|---|---|---|---|---|---|
+| autocorr | Hsieh, Chang & Chen 2025, arXiv 2504.20116 | `autocorr(t=QQQ,n=20)` | 17.0% | 0.68 | -41.0% | 48.5% | 1.34 | 0.40 | 0% | 没跑赢 SPY、显著性不够、参数不稳 |
+| bab_sector | Frazzini & Pedersen 2014 JFE 'Betting against beta', sector level, levered to beta 1 | `bab_sector(top=3,n=252,cap=2.0)` | 16.8% | 0.78 | -48.0% | 7.7% | 0.45 | 0.66 | 25% | 显著性不够、参数不稳 |
+| beta_rotation | Gayed 2014 (Dow Award), utilities beta rotation | `beta_rotation(t=SPY,L=3,lb=20,defensive=IEF)` | 26.1% | 0.88 | -39.4% | 24.0% | 0.91 | 0.67 | 50% | 显著性不够、参数不稳 |
+| bond_vol | Bekaert & Hoerova 2014 JoE (variance risk premium & uncertainty); MOVE-leads-VIX practitioner studies; TLT realized vol as proxy | `bond_vol(t=SPY,L=2,n=63)` | 12.4% | 0.70 | -42.4% | 12.7% | 0.59 | 0.45 | 0% | 没跑赢 SPY、显著性不够、参数不稳 |
+| breadth | Zweig 1986; Alpha Architect 2014, sector breadth | `breadth(t=QQQ,L=2,mode=gate)` | 16.7% | 0.69 | -45.6% | 16.8% | 0.62 | 0.45 | 0% | 没跑赢 SPY、显著性不够、参数不稳 |
+| conservative_sector | Van Vliet & Blitz 2018 JPM 'The Conservative Formula' (low vol + momentum), sector level | `conservative_sector(top=3,L=1.5,n=126)` | 16.2% | 0.74 | -44.5% | 5.3% | 0.36 | 0.53 | 25% | 显著性不够、参数不稳 |
+| corr_stress | Quantpedia 2026, correlation acceleration of ETFs | `corr_stress(t=QQQ,thr=0.05,L=3)` | 33.8% | 0.85 | -57.3% | 65.8% | 1.26 | 0.69 | 100% | 显著性不够 |
+| credit_gate | Credit relief gate (Xiong 2026, arXiv 2607.06117) | `credit_gate(t=QQQ,n=50,trend_n=None)` | 22.6% | 0.69 | -83.2% | 47.7% | 1.08 | 0.41 | 0% | 没跑赢 SPY、回撤太大、显著性不够、参数不稳 |
+| daa | Keller & Keuning 2018, Defensive Asset Allocation (canary EEM/AGG) | `daa(top=6,L=1)` | 6.6% | 0.74 | -17.4% | 7.5% | 0.73 | 0.49 | 25% | 没跑赢 SPY、显著性不够、参数不稳 |
+| dd_control | Grossman & Zhou 1993, optimal investment with drawdown control | `dd_control(t=QQQ,L=2,dd=0.12)` | 23.9% | 0.81 | -44.2% | 35.2% | 1.02 | 0.67 | 38% | 显著性不够、参数不稳 |
+| dip_lever | Asness, Ilmanen & Maloney 2017 JOIM 'Market Timing: Sin a Little' (drawdown as cheapness proxy) | `dip_lever(a=QQQ,d=0.1,L=2.0)` | 21.0% | 0.76 | -54.3% | 36.5% | 1.16 | 0.59 | 25% | 显著性不够、参数不稳 |
+| dispersion | Garcia, Mantilla-Garcia & Martellini 2014 JFQA; Stivers 2003 (cross-sectional dispersion) | `dispersion(t=SPY,L=3,n=21)` | 25.0% | 0.91 | -46.3% | 21.2% | 0.80 | 0.72 | 50% | 显著性不够、参数不稳 |
+| dollar_gate | Avdjiev, Du, Koch & Shin 2019 AER:Insights; Lustig, Roussanov & Verdelhan 2014 dollar factor | `dollar_gate(t=QQQ,L=2,n=100,base=1.0)` | 20.7% | 0.77 | -42.1% | 35.5% | 1.13 | 0.61 | 38% | 显著性不够、参数不稳 |
+| dualmom | Antonacci 2014 | `dualmom(lb=252,L=1)` | 11.3% | 0.63 | -28.6% | 10.9% | 0.64 | 0.23 | 0% | 没跑赢 SPY、显著性不够、参数不稳 |
+| ensemble | Signal diversification of trend, VRP and vol management | `ensemble(t=QQQ,L=2)` | 20.4% | 0.85 | -33.7% | 33.3% | 1.19 | 0.73 | 75% | 显著性不够 |
+| factor_mom | Gupta & Kelly 2019; Arnott, Kalesnik & Linnainmaa 2023, factor momentum | `factor_mom(top=2,lb=252,L=1)` | 8.5% | 0.77 | -18.7% | 15.7% | 0.95 | 0.56 | 25% | 没跑赢 SPY、显著性不够、参数不稳 |
+| fip_sector | Da, Gurun & Warachka 2014 RFS 'Frog in the Pan' (information discreteness), sector level | `fip_sector(top=3,L=1.5,keep=5)` | 15.1% | 0.67 | -44.5% | 18.1% | 0.84 | 0.26 | 0% | 没跑赢 SPY、显著性不够、参数不稳 |
+| halloween | Bouman & Jacobsen 2002 (AER), Sell in May | `halloween(t=QQQ,L=2,summer=1.0)` | 20.0% | 0.71 | -55.9% | 31.9% | 0.95 | 0.47 | 0% | 没跑赢 SPY、显著性不够、参数不稳 |
+| hfea | Bogleheads HFEA 2019 (UPRO/TMF risk parity) | `hfea(eq=0.55,trend_n=None)` | 22.9% | 0.87 | -65.9% | 13.6% | 0.55 | 0.74 | 75% | 回撤太大、显著性不够 |
+| high52_sector | George & Hwang 2004 JF '52-Week High and Momentum Investing', sector level | `high52_sector(top=3,L=1.5,n=252)` | 17.3% | 0.78 | -42.5% | 9.7% | 0.56 | 0.67 | 25% | 显著性不够、参数不稳 |
+| industry_lead | Hong, Torous & Valkanov 2007 (JFE), industries lead stock markets | `industry_lead(t=QQQ,L=2,lead=SMH,lb=63)` | 24.6% | 0.87 | -52.0% | 44.1% | 1.37 | 0.76 | 50% | 显著性不够、参数不稳 |
+| kelly | Merton 1969; Rotando & Thorp 1992 'The Kelly criterion and the stock market' | `kelly(t=QQQ,frac=1.0,lb=252)` | 25.1% | 0.70 | -69.8% | 30.4% | 0.78 | 0.43 | 0% | 没跑赢 SPY、回撤太大、显著性不够、参数不稳 |
+| lead_ratio | Gayed & Bilello 2015-16 intermarket risk-on/off ratios; Hong, Torous & Valkanov 2007 JFE | `lead_ratio(t=QQQ,L=2,lead=EEM,n=100)` | 19.7% | 0.90 | -25.4% | 22.6% | 0.85 | 0.74 | 33% | 显著性不够、参数不稳 |
+| lowvol_sector | Baker, Bradley & Wurgler 2011 FAJ; Frazzini & Pedersen 2014 JFE betting against beta (sector level, levered) | `lowvol_sector(top=3,L=1.5,n=252)` | 19.9% | 0.94 | -42.0% | 9.3% | 0.59 | 0.96 | 100% | 通过 |
+| macd | Appel 1979 MACD crossover; open-source repos | `macd(t=QQQ,L=3)` | 19.6% | 0.68 | -60.8% | 25.1% | 0.80 | 0.42 | 0% | 没跑赢 SPY、回撤太大、显著性不够、参数不稳 |
+| macro_vote | Grinold 1989 fundamental law (breadth); votes from lead_ratio, dollar_gate, risk_appetite, trend families | `macro_vote(t=QQQ,L=2,mode=prop)` | 16.1% | 0.80 | -35.7% | 30.1% | 1.28 | 0.64 | 38% | 显著性不够、参数不稳 |
+| max_sector | Bali, Cakici & Whitelaw 2011 JFE 'Maxing out' (MAX effect), sector level | `max_sector(top=2,L=1.5,n=63)` | 19.6% | 0.92 | -43.3% | -1.0% | 0.05 | 0.91 | 75% | 显著性不够 |
+| metal_gold | Copper/gold growth gauge (Gundlach); Erb & Harvey 2013 'The golden dilemma' | `metal_gold(t=QQQ,L=3,n=50,base=0.0)` | 21.0% | 0.70 | -74.7% | 35.1% | 1.02 | 0.45 | 0% | 没跑赢 SPY、回撤太大、显著性不够、参数不稳 |
+| minvar_sector | Clarke, de Silva & Thorley 2006 JPM minimum-variance; Ledoit & Wolf 2004 shrinkage | `minvar_sector(n=126,target=0.12,shrink=0.0)` | 11.4% | 0.78 | -35.3% | 9.5% | 0.71 | 0.64 | 75% | 没跑赢 SPY、显著性不够 |
+| mom_vm | Barroso & Santa-Clara 2015; Feng, Huang & Su (Alpha Architect 2026-12-18) | `mom_vm(t=QQQ,target=0.2,n=63)` | 17.5% | 0.80 | -37.7% | 24.8% | 1.09 | 0.69 | 50% | 显著性不够、参数不稳 |
+| mtsmom | Moskowitz, Ooi & Pedersen 2012; Pitkajarvi et al. 2020, on 26 ETFs | `mtsmom(lb=126,target=0.1,L=1)` | 8.7% | 0.77 | -29.2% | 5.3% | 0.51 | 0.56 | 25% | 没跑赢 SPY、显著性不够、参数不稳 |
+| opex | Stivers & Sun 2013, option-expiration week effect | `opex(t=QQQ,L=2,base=1.0)` | 12.1% | 0.56 | -51.0% | 22.3% | 0.89 | 0.08 | 0% | 没跑赢 SPY、显著性不够、参数不稳 |
+| overnight | Cliff, Cooper & Gulen 2008; Lou, Polk & Skouras 2019 | `overnight(t=IWM)` | -12.8% | -0.96 | -86.1% | -14.4% | -1.09 | 0.00 | 0% | 没跑赢 SPY、回撤太大、显著性不够、参数不稳 |
+| pre_holiday | Ariel 1990 JF 'High stock returns before holidays'; Kim & Park 1994 | `pre_holiday(t=QQQ,L=3,base=1.0)` | 14.9% | 0.73 | -35.4% | 27.4% | 1.18 | 0.51 | 0% | 没跑赢 SPY、显著性不够、参数不稳 |
+| quarter_month | Quantpedia 2026-12-04, earnings-calendar seasonality in SPY | `quarter_month(t=QQQ,L=2,comp=2)` | 24.3% | 0.88 | -42.2% | 19.9% | 0.73 | 0.77 | 100% | 显著性不够 |
+| risk_appetite | Gayed & Bilello 2015 intermarket ratios; risk-appetite vote of 3 ratios | `risk_appetite(t=QQQ,L=3,n=50,need=2)` | 11.0% | 0.46 | -84.1% | 30.4% | 0.82 | 0.16 | 0% | 没跑赢 SPY、回撤太大、显著性不够、参数不稳 |
+| risk_parity | Asness, Frazzini & Pedersen 2012 FAJ 'Leverage aversion and risk parity' | `risk_parity(eq=QQQ,target=0.12,trend_n=200)` | 13.2% | 0.96 | -22.1% | 14.8% | 1.07 | 0.78 | 100% | 显著性不够 |
+| risk_parity4 | Asness, Frazzini & Pedersen 2012 FAJ, with commodities (DBC) as the fourth asset class | `risk_parity4(eq=QQQ,target=0.12,trend_n=200)` | 11.9% | 0.86 | -22.8% | 12.5% | 0.95 | 0.68 | 25% | 没跑赢 SPY、显著性不够、参数不稳 |
+| rp_tsmom | Clare, Seaton, Smith & Thomas 2016 JBEF 'The trend is our friend: risk parity, momentum and trend following' | `rp_tsmom(eq=QQQ,target=0.12,lb=126)` | 12.3% | 0.88 | -22.0% | 14.4% | 1.01 | 0.69 | 100% | 显著性不够 |
+| rsi2 | Connors & Alvarez 2009 RSI(2); open-source repos (je-suis-tm/quant-trading) | `rsi2(t=SPY,L=3,lo=10)` | 7.2% | 0.44 | -40.4% | 26.0% | 1.33 | 0.14 | 0% | 没跑赢 SPY、显著性不够、参数不稳 |
+| sb_corr | Brixton et al. (AQR 2023), a changing stock-bond correlation | `sb_corr(L=2,n=126,eq=0.55)` | 16.6% | 0.93 | -45.6% | 7.3% | 0.40 | 0.83 | 100% | 显著性不够 |
+| sector_intramonth | Quantpedia 2026, sectoral intramonth momentum cycle | `sector_intramonth(top=3,lb=252)` | 3.0% | 0.31 | -28.1% | -0.4% | 0.01 | 0.03 | 0% | 没跑赢 SPY、显著性不够、参数不稳 |
+| sector_mom | Moskowitz & Grinblatt 1999; Faber 2010 | `sector_mom(top=3,lb=126,trend_n=None,L=1)` | 12.9% | 0.78 | -31.4% | 5.0% | 0.40 | 0.60 | 12% | 显著性不够、参数不稳 |
+| sector_reversal | Jegadeesh 1990 JF / Lehmann 1990 QJE short-term reversal; Da, Liu & Schaumburg 2014 MS, weekly sector level | `sector_reversal(top=3,L=1.5,n=21)` | 11.5% | 0.51 | -63.8% | 24.4% | 1.01 | 0.02 | 0% | 没跑赢 SPY、回撤太大、显著性不够、参数不稳 |
+| sector_season | Heston & Sadka 2008 JFE return seasonality, applied to sectors (Quantpedia) | `sector_season(top=2,L=1)` | 7.0% | 0.49 | -33.7% | 6.0% | 0.42 | 0.07 | 0% | 没跑赢 SPY、显著性不够、参数不稳 |
 | sector_trend | Faber 2007 JWM 'A Quantitative Approach to Tactical Asset Allocation', per-sector 10-month SMA | `sector_trend(L=1.5,n=210,full=True)` | 12.4% | 0.80 | -22.8% | 9.2% | 0.71 | 0.65 | 25% | 显著性不够、参数不稳 |
+| skew_sector | Amaya, Christoffersen, Jacobs & Vasquez 2015 JFE realized skewness, sector level | `skew_sector(top=3,L=1.5,n=252)` | 21.6% | 0.87 | -44.5% | 11.6% | 0.60 | 0.90 | 100% | 显著性不够 |
+| timing_ens | Combination of 4 timing signals; Out-of-Sample Alphas (ASU 2025) on combining | `timing_ens(t=QQQ,L=3)` | 30.5% | 0.90 | -42.4% | 45.3% | 1.13 | 0.79 | 100% | 显著性不够 |
+| tom | Lakonishok & Smidt 1988; McConnell & Xu 2008 | `tom(t=QQQ,L=3,before=2,after=4)` | 18.1% | 0.66 | -36.6% | -3.3% | 0.08 | 0.42 | 0% | 没跑赢 SPY、显著性不够、参数不稳 |
+| trend | Faber 2007; Gayed & Bilello 2016 (leverage for the long run) | `trend(t=QQQ,L=2,n=150)` | 21.4% | 0.80 | -40.5% | 32.9% | 1.02 | 0.62 | 33% | 显著性不够、参数不稳 |
+| tsmom | Moskowitz, Ooi & Pedersen 2012 | `tsmom(lb=252,target=0.1,L=1)` | 4.7% | 0.83 | -13.5% | 6.9% | 1.06 | 0.66 | 50% | 没跑赢 SPY、显著性不够、参数不稳 |
+| turn_of_year | Keim 1983; Reinganum 1983, turn-of-the-year small-cap effect | `turn_of_year(L=2,base=QQQ,base_L=2)` | 26.5% | 0.77 | -62.8% | 35.9% | 0.94 | 0.65 | 33% | 回撤太大、显著性不够、参数不稳 |
+| ulcer | Martin & McCann 1989 Ulcer Index (downside-only risk) used for position sizing | `ulcer(t=QQQ,target=0.05,n=126)` | 19.8% | 0.75 | -49.2% | 14.3% | 0.63 | 0.56 | 25% | 显著性不够、参数不稳 |
+| vaa | Keller & Keuning 2017, Vigilant Asset Allocation (G12) | `vaa(top=3,B=1,L=1)` | 5.1% | 0.80 | -16.1% | 1.1% | 0.20 | 0.55 | 25% | 没跑赢 SPY、显著性不够、参数不稳 |
+| vix_spike | Connors & Alvarez 2009; Whaley 2000, VIX spike mean reversion | `vix_spike(t=QQQ,k=1.4,hold=5)` | 15.3% | 0.62 | -59.1% | 36.6% | 1.11 | 0.30 | 0% | 没跑赢 SPY、显著性不够、参数不稳 |
+| vixband | VIX regime filter (common practitioner rule) | `vixband(t=SPY,vmax=25)` | 19.5% | 0.72 | -41.1% | 19.1% | 0.67 | 0.45 | 0% | 没跑赢 SPY、显著性不够、参数不稳 |
+| vixm_rsi | Quantpedia 2026-12-16, timing volatility with RSI (VIXM) | `vixm_rsi(t=SPY,L=1,n=5,thr=85,w=0.5)` | 11.4% | 0.71 | -31.8% | 22.8% | 1.38 | 0.22 | 0% | 没跑赢 SPY、显著性不够、参数不稳 |
+| vol_of_vol | Park 2015 RFS; Huang, Schlag, Shaliastovich & Thimme 2019 RFS (vol-of-vol), VIX-change std as VVIX proxy | `vol_of_vol(t=QQQ,L=2,n=63)` | 10.3% | 0.52 | -58.7% | -9.8% | -0.26 | 0.19 | 0% | 没跑赢 SPY、显著性不够、参数不稳 |
+| volmanaged | Moreira & Muir 2017, volatility-managed portfolios | `volmanaged(t=QQQ,target=0.3,trend_n=None)` | 24.9% | 0.85 | -41.3% | 33.8% | 1.06 | 0.75 | 25% | 显著性不够、参数不稳 |
+| vrp | Quantpedia 2025, leveraged ETFs in low-volatility environments | `vrp(t=SPY,L=3,rv_n=10,iv_n=10,trend_n=None)` | 36.9% | 0.98 | -43.9% | 30.0% | 0.88 | 0.92 | 67% | 显著性不够 |
+| vrp_vm | VRP gate + Moreira & Muir 2017 | `vrp_vm(t=QQQ,target=0.45,rv_n=20,iv_n=10)` | 25.8% | 0.85 | -43.3% | 25.7% | 0.88 | 0.68 | 25% | 显著性不够、参数不稳 |
+| xasset | Pitkajarvi, Suominen & Vaittinen 2020 (JFE), cross-asset TSMOM | `xasset(t=QQQ,bond=TLT,lb=252,L=1)` | 12.3% | 0.80 | -28.6% | 7.8% | 1.07 | 0.68 | 19% | 显著性不够、参数不稳 |
 
 ## 记录
 
@@ -181,3 +245,8 @@ SPY 训练期：年化 12.1%，夏普 0.74，回撤 -33.7%；验证期：年化 
 - 平时 1 倍 SPY 或 QQQ；离 252 天高点跌超过 10% 或 20% 时加到 2 或 3 倍。来源 Asness, Ilmanen & Maloney 2017 JOIM（小幅按便宜程度择时），这里用回撤代替估值。8 个变体，0 个通过。
 - 训练期 Sharpe 0.59–0.76，P ≤ 0.60；3 倍 SPY 跌 10% 就加的那一个回撤 −67%、QQQ 的 −72%，超过 −60%。2020 年和 2022 年在下跌中途加杠杆，回撤更深。验证期（2023 年以后一路涨）倒是 Sharpe 1.0–1.4，不算数。
 - 累计 474 个变体，通过 2 个（lowvol_sector，probation）。
+
+### 2027-01-02 上午：每个板块各自看趋势（sector_trend）
+- 9 个老牌板块每个月底各自看收盘价在不在 105 或 210 天均线上面：在上面的拿 L/9（不在的那份放现金），或者把 L 倍平分给在上面的几个。L 取 1.5 或 2。来源 Faber 2007 JWM。8 个变体，0 个通过。
+- 训练期 Sharpe 0.66–0.80，P ≤ 0.65。“不在趋势的放现金”那一种回撤很小（−20% 到 −30%），但年化只有 9–16%；平分的年化高一些，Sharpe 反而低。验证期 Sharpe 0.50–0.74，全部跑输 SPY。
+- 累计 482 个变体，通过 2 个（lowvol_sector，probation）。
